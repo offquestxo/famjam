@@ -1,8 +1,0 @@
-services:
-  - type: web
-    name: famjam
-    runtime: node
-    plan: starter
-    buildCommand: npm ci --omit=dev
-    startCommand: npm start
-    healthCheckPath: /healthz

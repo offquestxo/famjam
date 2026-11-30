@@ -10,25 +10,16 @@
     "workers/*"
   ],
   "scripts": {
-    "start": "node server/index.js",
-    "dev:legacy": "node --watch server/index.js",
-    "test": "node test/bots.js",
-    "test:browser": "python3 test/browser_test.py",
+    "test": "npm run test:all",
+    "test:browser": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/browser_test.py",
     "build": "rm -rf workers/party/public && npm run build -w @famjam/host && npm run build -w @famjam/controller",
     "dev": "npm run build && npm run dev -w @famjam/party",
     "typecheck": "tsc -p packages/engine && tsc -p packages/content && tsc -p packages/ui && tsc -p workers/party",
     "test:engine": "npm test -w @famjam/engine",
     "test:party": "npm test -w @famjam/party",
-    "test:all": "npm run typecheck && npm run test:engine && npm run build && npm run test:party",
-    "test:browser:do": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} SHOTS=shots-do python3 test/browser_test.py"
-  },
-  "dependencies": {
-    "express": "^5.3.0",
-    "qrcode": "^1.5.4",
-    "socket.io": "^4.8.4"
+    "test:all": "npm run typecheck && npm run test:engine && npm run build && npm run test:party"
   },
   "devDependencies": {
-    "socket.io-client": "^4.8.4",
     "typescript": "^7.0.2"
   },
   "engines": {
