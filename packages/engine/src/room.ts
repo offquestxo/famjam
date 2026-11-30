@@ -13,23 +13,15 @@ import type {
 } from './types.ts';
 import { AWARDS, engineFor, GAMES, lobbyQuestions } from './registry.ts';
 import { drawItems, nextRandom, shuffle, sub } from './util.ts';
+import { AVATAR_GLYPHS, CUSTOM_KINDS, MAX_CUSTOM, MAX_LOBBY_ANSWERS, REACT_GAP_MS, REACTIONS, teamNames } from './constants.ts';
 import { packsOf } from '@famjam/content';
 
 export const MAX_PLAYERS = 16;
 export const IDLE_MS = 2 * 3600e3;          // close a room idle for 2 hours…
 export const NO_HOST_IDLE_MS = 30 * 60e3;   // …or with no TV for 30 minutes
-/** Avatar slots. Art comes from the owner; until then each slot shows its fallback glyph. */
-export const AVATAR_GLYPHS = ['😀', '😎', '🤠', '🥳', '🤓', '😺', '🐶', '🦊', '🐼', '🦁', '🐸', '🐵', '🦄', '🐙', '🦖', '🚀'];
-/** Floating reactions players can send to the TV: a fixed, family-safe set. */
-export const REACTIONS = ['❤️', '😂', '😮', '👏', '🔥', '🎉', '😱', '👍'];
-export const REACT_GAP_MS = 600;
-export const MAX_LOBBY_ANSWERS = 10;
-export const MAX_CUSTOM = 300;
 const SEEN_CAP = 3000;
-export const CUSTOM_KINDS: CustomKind[] = ['fact', 'joke', 'word', 'prompt'];
 export const DEFAULT_SETTINGS: Settings = { teams: 'off', units: 'imperial', translation: 'KJV', divineName: 'GOD', doodleTime: 80, packsOff: {} };
 const TEAM_COLORS = ['#ff4d6d', '#4d96ff'];
-export const teamNames = (mode: Settings['teams']) => mode === 'age' ? ['Kids', 'Adults'] : ['Red Team', 'Blue Team'];
 const COLORS = ['#ff4d6d', '#4d96ff', '#ffc93c', '#2ec4b6', '#9b5de5', '#ff8c42', '#06d6a0', '#f15bb5',
   '#00bbf9', '#e63946', '#8ac926', '#ffca3a', '#6a4c93', '#1982c4', '#ff595e', '#c77dff'];
 
