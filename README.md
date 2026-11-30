@@ -22,7 +22,21 @@ The TV (or laptop) shows the game. Everyone plays from their phone or iPad, with
 
 Scripture is quoted from the King James Version, which is public domain.
 
-## Run it locally
+## Run it locally (new stack: Cloudflare Durable Objects)
+
+```bash
+npm install
+npm run dev          # builds the TV + phone apps, then wrangler dev on http://localhost:8787
+```
+
+- **TV / laptop:** `http://localhost:8787/host`. **Phones (same Wi-Fi):** `http://<computer-ip>:8787/play` (wrangler prints the IP).
+- `npm run dev` serves the unreviewed sample content (`CONTENT_DRAFTS=1`). A deployed worker serves owner-approved content only.
+- Tests: `npm run test:all` (typecheck, engine unit tests, build, then bots/edge/sleep tests against wrangler dev).
+- Browser test against the new stack: start `npm run dev`, then `npm run test:browser:do`.
+
+Layout: `packages/engine` (pure game engines), `packages/content` (content + review status), `packages/ui` (shared client code, network layer), `apps/host` + `apps/controller` (Vite apps), `workers/party` (Durable Object room server). See HANDOFF.md section 2.
+
+## Run the old prototype (Express + Socket.io, kept until the port is signed off)
 
 ```bash
 npm install

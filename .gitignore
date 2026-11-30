@@ -7,3 +7,5 @@ workers/party/public/
 *.tsbuildinfo
 .dev.vars
 .claude/
+test/shots-do/
+test/shots-legacy/
