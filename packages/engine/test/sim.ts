@@ -1,0 +1,114 @@
+// In-memory room driver for tests: a fake clock, a host and bot players that act
+// on their views exactly like test/bots.js does over the network.
+import { reduce, createRoom, nextAlarm, views, type RoomEvent, type RoomState, type Effect } from '../src/index.ts';
+
+function deepFreeze<T>(o: T): T {
+  if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); for (const v of Object.values(o)) deepFreeze(v); }
+  return o;
+}
+
+export interface Bot { name: string; age: 'kid' | 'teen' | 'adult'; pid: string; conn: string; view: any; acted: string }
+
+export class Sim {
+  now = 1_000_000;
+  state: RoomState;
+  bots: Bot[] = [];
+  hostEvents: { evt: string; data: any }[] = [];
+  seen = new Set<string>();
+  steps = 0;
+  sketchWord: string | null = null;
+  rand: () => number;
+
+  constructor(seed = 42, public opts: { roundTrip?: boolean } = {}) {
+    this.state = createRoom({ code: 'TEST', hostToken: 'tok', seed, speed: 0.03, drafts: true, now: this.now });
+    let x = seed;
+    this.rand = () => { x = (x * 1103515245 + 12345) & 0x7fffffff; return x / 0x7fffffff; };
+    this.send({ t: 'hostConnect', now: this.now });
+  }
+
+  send(ev: RoomEvent) {
+    // Frozen input: any mutation of the previous state throws.
+    const r = reduce(deepFreeze(this.state), ev);
+    // Optionally simulate hibernation on every step: only what survives JSON comes back.
+    this.state = this.opts.roundTrip ? { ...JSON.parse(JSON.stringify({ ...r.state, blobs: undefined })), blobs: JSON.parse(JSON.stringify(r.state.blobs)) } : r.state;
+    this.steps++;
+    for (const e of r.effects) this.effect(e);
+    if (r.broadcast) this.render();
+    return r;
+  }
+
+  effect(e: Effect) {
+    if (e.t === 'toHost') { this.hostEvents.push({ evt: e.evt, data: e.data }); this.seen.add(e.evt); }
+  }
+
+  render() {
+    const v = views(this.state, this.now);
+    this.seen.add(`${v.host.view.type}:${v.host.view.phase || ''}`);
+    for (const pv of v.players) { const b = this.bots.find(x => x.pid === pv.pid); if (b) b.view = pv.msg; }
+  }
+
+  join(name: string, age: Bot['age']) {
+    const conn = 'c-' + name;
+    const r = this.send({ t: 'join', now: this.now, conn, data: { name, age, emoji: '🙂' } });
+    const pid = (r.reply as any).pid as string;
+    const b: Bot = { name, age, pid, conn, view: null, acted: '' };
+    this.bots.push(b);
+    this.render();
+    return b;
+  }
+
+  hostView() { return views(this.state, this.now).host.view; }
+
+  /** One bot decision per phase, as in test/bots.js. */
+  act(bot: Bot) {
+    if (!bot.view) return false;
+    const v = bot.view.view;
+    const key = [bot.view.gameKey, v.type, v.phase, v.round, v.role].join('|');
+    if (bot.acted === key) return false;
+    const rnd = <T>(a: T[]) => a[Math.floor(this.rand() * a.length)];
+    const act = (msg: any) => { bot.acted = key; this.send({ t: 'act', now: this.now, pid: bot.pid, msg }); return true; };
+    const fast = (msg: any) => { this.send({ t: 'fast', now: this.now, pid: bot.pid, msg }); };
+    switch (v.type) {
+      case 'quiz': if (v.phase === 'question' && v.chosen == null) return act({ t: 'answer', choice: Math.floor(this.rand() * v.options.length) }); break;
+      case 'bluff':
+        if (v.phase === 'write' && !v.submitted) return act({ t: 'write', text: 'zzfake ' + bot.name + v.round });
+        if (v.phase === 'vote' && !v.voted && v.options.length) return act({ t: 'vote', id: rnd<any>(v.options).id });
+        break;
+      case 'doodle':
+        if (v.phase === 'draw' && !v.submitted) return act({ t: 'submit', img: 'data:image/jpeg;base64,AAAA' + bot.name });
+        if (v.phase === 'vote' && !v.voted) { const c = v.choices.filter((x: any) => !x.mine); if (c.length) return act({ t: 'vote', pid: rnd<any>(c).pid }); }
+        break;
+      case 'sketch':
+        if (v.phase === 'draw' && v.role === 'drawer') { this.sketchWord = v.word; bot.acted = key; fast({ t: 'stroke', s: { id: 'a', c: '#000', w: 4, p: [[0.1, 0.1], [0.5, 0.5]] } }); return true; }
+        if (v.phase === 'draw' && v.role === 'guesser' && !v.correct && this.sketchWord) {
+          bot.acted = key;
+          this.send({ t: 'act', now: this.now, pid: bot.pid, msg: { t: 'guess', text: 'wronggg' } });
+          this.send({ t: 'act', now: this.now, pid: bot.pid, msg: { t: 'guess', text: this.sketchWord } });
+          return true;
+        }
+        break;
+      case 'timeline': if (v.phase === 'order' && !v.submitted) return act({ t: 'order', ids: [...v.items.map((x: any) => x.id)].sort(() => this.rand() - 0.5) }); break;
+      case 'mostlikely': if (v.phase === 'vote' && !v.voted) return act({ t: 'vote', pid: rnd<any>(v.choices).id }); break;
+      case 'guesstimate': if (v.phase === 'guess' && v.guess == null) return act({ t: 'guess', n: String(Math.floor(this.rand() * 3000)) }); break;
+      case 'kart': bot.acted = key; fast({ t: 'in', s: { l: 0, r: 1, g: 1, b: 0, i: 0 } }); return true;
+    }
+    return false;
+  }
+
+  /** Let bots act, then jump the clock to the next alarm. Repeat until the game ends. */
+  playUntilFinal(maxSteps = 5000) {
+    for (let i = 0; i < maxSteps; i++) {
+      if (this.state.state === 'final') return true;
+      let acted = false;
+      for (const b of this.bots) acted = this.act(b) || acted;
+      if (acted) continue;
+      this.now = Math.max(this.now, nextAlarm(this.state));
+      this.send({ t: 'tick', now: this.now });
+    }
+    return this.state.state === 'final';
+  }
+
+  start(game: string) {
+    return this.send({ t: 'control', now: this.now, by: { role: 'host' }, msg: { t: 'start', game } });
+  }
+}
