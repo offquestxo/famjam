@@ -1,0 +1,13 @@
+{
+  "name": "@famjam/party",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --ip 0.0.0.0",
+    "deploy": "wrangler deploy",
+    "test": "node --experimental-strip-types test/run.ts"
+  },
+  "dependencies": { "@famjam/engine": "*", "@famjam/content": "*", "partyserver": "^0.5.10" },
+  "devDependencies": { "wrangler": "^4.169.1", "@cloudflare/workers-types": "^5.20261129.1", "partysocket": "^1.3.0", "ws": "^8.23.1" }
+}

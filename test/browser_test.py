@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'test', os.environ.get('SHOTS', 'shots')); os.makedirs(OUT, exist_ok=True)
-PORT = 4011; URL = f'http://localhost:{PORT}'
+PORT = 4011; URL = os.environ.get('BASE_URL') or f'http://localhost:{PORT}'  # BASE_URL: test an already-running server
 GAMES = sys.argv[1].split(',') if len(sys.argv) > 1 else ['family-trivia', 'mystery-box', 'doodle-duel', 'sketch-guess', 'most-likely', 'guesstimate', 'bible-trivia', 'finish-verse', 'who-said-it', 'bible-bluff', 'bible-sketch', 'bible-timeline', 'party-kart']
 errors = []
 
@@ -45,11 +45,11 @@ async def phone_bot(page, name, stop):
         await asyncio.sleep(0.35)
 
 async def main():
-    srv = subprocess.Popen(['node', 'server/index.js'], cwd=ROOT, env={**os.environ, 'PORT': str(PORT), 'SPEED': '0.35'})
+    srv = None if os.environ.get('BASE_URL') else subprocess.Popen(['node', 'server/index.js'], cwd=ROOT, env={**os.environ, 'PORT': str(PORT), 'SPEED': '0.35'})
     time.sleep(1)
     try:
         async with async_playwright() as p:
-            br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+            br = await p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None, args=['--no-sandbox'])
             host = await (await br.new_context(viewport={'width': 1600, 'height': 900})).new_page()
             host.on('pageerror', lambda e: errors.append('HOST: ' + str(e)))
             await host.goto(URL + '/host' + os.environ.get('HOSTQ', '')); await host.wait_for_selector('.roomcode')
@@ -96,7 +96,7 @@ async def main():
                 await host.click('[data-act="lobby"]'); await asyncio.sleep(0.6)
             await br.close()
     finally:
-        srv.terminate()
+        if srv: srv.terminate()
     print('JS errors:', errors or 'none')
 
 asyncio.run(main())

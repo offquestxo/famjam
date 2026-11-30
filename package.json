@@ -1,25 +1,39 @@
 {
   "name": "famjam",
   "version": "1.0.0",
+  "private": true,
   "description": "Web party games for the whole family: TV is the screen, phones are the controllers.",
-  "main": "server/index.js",
+  "license": "UNLICENSED",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "workers/*"
+  ],
   "scripts": {
     "start": "node server/index.js",
-    "dev": "node --watch server/index.js",
+    "dev:legacy": "node --watch server/index.js",
     "test": "node test/bots.js",
-    "test:browser": "python3 test/browser_test.py"
+    "test:browser": "python3 test/browser_test.py",
+    "build": "npm run build -w @famjam/clients",
+    "dev": "npm run dev -w @famjam/party",
+    "typecheck": "tsc -b",
+    "test:engine": "npm test -w @famjam/engine",
+    "test:party": "npm test -w @famjam/party"
   },
-  "license": "UNLICENSED",
   "dependencies": {
     "express": "^5.3.0",
     "qrcode": "^1.5.4",
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
-    "socket.io-client": "^4.8.4"
+    "socket.io-client": "^4.8.4",
+    "typescript": "^7.0.2"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
-  "private": true
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261127.1": true
+  }
 }
