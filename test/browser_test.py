@@ -10,6 +10,10 @@ OUT = os.path.join(ROOT, 'test', os.environ.get('SHOTS', 'shots')); os.makedirs(
 URL = os.environ.get('BASE_URL', 'http://127.0.0.1:8787')
 GAMES = sys.argv[1].split(',') if len(sys.argv) > 1 else ['family-trivia', 'mystery-box', 'doodle-duel', 'sketch-guess', 'most-likely', 'guesstimate', 'bible-trivia', 'finish-verse', 'who-said-it', 'bible-bluff', 'bible-sketch', 'bible-timeline', 'party-kart']
 errors = []
+failed = []
+def check(name, ok):
+    print(('OK  ' if ok else 'FAIL'), name, flush=True)
+    if not ok: failed.append(name)
 
 async def phone_bot(page, name, stop):
     while not stop.is_set():
@@ -52,8 +56,8 @@ async def main():
         br = await p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None, args=['--no-sandbox'])
         host = await (await br.new_context(viewport={'width': 1600, 'height': 900})).new_page()
         host.on('pageerror', lambda e: errors.append('HOST: ' + str(e)))
-        await host.goto(URL + '/host' + os.environ.get('HOSTQ', '')); await host.wait_for_selector('.roomcode')
-        code = (await host.inner_text('.roomcode')).strip()
+        await host.goto(URL + '/host' + os.environ.get('HOSTQ', '')); await host.wait_for_selector('.tv-code')
+        code = (await host.inner_text('.tv-code')).strip()
         phones = []
         for name, age, vp in [('Ava', 'kid', {'width': 390, 'height': 844}), ('Ben', 'teen', {'width': 390, 'height': 844}), ('Grandpa', 'adult', {'width': 820, 'height': 1180})]:
             ctx = await br.new_context(viewport=vp, has_touch=True)
@@ -61,9 +65,24 @@ async def main():
             pg.on('pageerror', lambda e, n=name: errors.append(n + ': ' + str(e)))
             await pg.goto(f'{URL}/play?room={code}')
             await pg.wait_for_selector('#name'); await pg.fill('#name', name)
-            await pg.click(f'[data-age="{age}"]'); await pg.click('#go')
+            await pg.click(f'[data-age="{age}"]'); await pg.click(f'[data-avatar="{len(phones) * 5}"]'); await pg.click('#go')
             phones.append(pg)
         await asyncio.sleep(1)
+        # Phase 2 shared systems through the real UI.
+        await phones[0].fill('#secret', 'Broccoli'); await phones[0].click('#secret-send')
+        await phones[1].click('button[aria-label^="React"] >> nth=0')
+        await asyncio.sleep(0.3)
+        check('lobby answer counted on TV', await host.locator('text=✍️1').count() == 1)
+        check('reaction floats on TV', await host.locator('.fj-float').count() >= 1)
+        check('avatars shown', await host.locator('.tv-chip .fj-avatar').count() == 3)
+        check('art placeholders labelled', await host.locator('[data-art="owl.wave"], [data-art="owl.cheer"]').count() == 1)
+        await host.click('#open-settings'); await host.click('text=Kids vs Adults')
+        await host.click('text=Family content'); await host.fill('#custom-text', 'Grandpa can whistle with his nose'); await host.click('#custom-add')
+        await asyncio.sleep(0.4)
+        await host.screenshot(path=f'{OUT}/00_host_settings.png')
+        check('custom fact saved on the TV', 'whistle' in (await host.evaluate("localStorage.getItem('fj_memory')") or ''))
+        await host.click('#close-settings'); await asyncio.sleep(0.3)
+        check('Kids vs Adults teams', await host.locator('.tv-team').count() == 2)
         await phones[1].screenshot(path=f'{OUT}/00_phone_join_lobby.png')
         await phones[0].screenshot(path=f'{OUT}/00_phone_leader.png')
         await host.screenshot(path=f'{OUT}/00_host_lobby.png')
@@ -84,17 +103,21 @@ async def main():
                     shots += 1
                 if g == 'party-kart' and time.time() - t0 > float(os.environ.get('KARTSHOT', 12)) and shots < 9:
                     await host.screenshot(path=f'{OUT}/{gi+1:02d}_{g}_race_host.png'); await phones[2].screenshot(path=f'{OUT}/{gi+1:02d}_{g}_race_pad.png'); shots = 9
-                if await host.locator('.podium').count(): break
+                if await host.locator('.tv-podium').count(): break
                 await asyncio.sleep(0.3)
-            if g == 'party-kart' and not await host.locator('.podium').count():
+            if g == 'party-kart' and not await host.locator('.tv-podium').count():
                 await host.evaluate("document.querySelector('[data-act=\"end\"]') && document.querySelector('[data-act=\"end\"]').click()")
                 await asyncio.sleep(1)
-            ok = await host.locator('.podium').count() > 0
+            ok = await host.locator('.tv-podium').count() > 0
+            await asyncio.sleep(0.5)
             await host.screenshot(path=f'{OUT}/{gi+1:02d}_{g}_zfinal.png')
+            await phones[gi % 3].screenshot(path=f'{OUT}/{gi+1:02d}_{g}_zfinal_phone.png')
             stop.set(); await asyncio.gather(*bots)
-            print(('OK  ' if ok else 'FAIL'), g, f'{time.time()-t0:.0f}s', 'shots', shots, flush=True)
-            await host.click('[data-act="lobby"]'); await asyncio.sleep(0.6)
+            awards = await host.locator('.tv-award').count()
+            check(f'{g} {time.time()-t0:.0f}s shots {shots} awards {awards}', ok)
+            await host.click('#to-lobby'); await asyncio.sleep(0.6)
         await br.close()
     print('JS errors:', errors or 'none')
+    if errors or failed: sys.exit(1)
 
 asyncio.run(main())

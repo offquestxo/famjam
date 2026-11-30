@@ -57,6 +57,31 @@ export async function edgeSuite(s: Server): Promise<[string, boolean][]> {
   await until(() => !!tv2.view, 3000);
   check('host reclaims room with token', tv2.view?.code === room.code && tv2.view.view.type === 'bluff');
 
+  // Phase 2 shared systems over the wire (back in the lobby).
+  await tv2.request('control', { t: 'lobby' });
+  await until(() => b.c.view?.view?.type === 'lobby', 3000);
+  const games = await (await fetch(s.url + '/api/games')).json();
+  check('game list carries packs', games.every((g: any) => Array.isArray(g.packs)) && games.find((g: any) => g.key === 'mystery-box').packs.includes('sample'));
+  const q = b.c.view.view.question;
+  const ans = await b.c.request('lobby', { t: 'answer', text: 'Pizza' });
+  await until(() => tv2.view.view.answered?.[b.c.pid!] === 1, 3000);
+  check('lobby question answered', !!q && ans.ok === true && tv2.view.view.answered[b.c.pid!] === 1 && !JSON.stringify(tv2.view).includes('Pizza'));
+  let reaction: any = null;
+  tv2.on('reaction', d => { reaction = d; });
+  b.c.send('react', { e: 1 });
+  await until(() => !!reaction, 3000);
+  check('reaction reaches the TV', reaction?.e === '😂' && reaction.player.name === 'Bob');
+  let memory: any = null;
+  tv2.on('memory', d => { memory = d; });
+  const set = await tv2.request('control', { t: 'settings', patch: { teams: 'age', units: 'metric' } });
+  await until(() => !!memory && tv2.view.teams?.length === 2, 3000);
+  check('settings change: teams formed and the TV is told to save', !set.error && memory.settings.units === 'metric' && b.c.view.me.team === 1);
+  const fromPhone = await b.c.request('lobby', { t: 'custom', kind: 'joke', text: 'The great pancake incident' });
+  await until(() => tv2.view.custom?.length === 1, 3000);
+  check('phone adds family content', fromPhone.ok === true && tv2.view.custom[0].by === 'player');
+  const denied = await b.c.request('control', { t: 'settings', patch: { units: 'imperial' } });
+  check('phones cannot change settings', /Only the TV/.test(denied.error || ''));
+
   // Kick: player is removed and told so.
   let kicked = false;
   b.c.on('kicked', () => { kicked = true; });

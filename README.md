@@ -36,6 +36,10 @@ npm run dev          # builds the TV + phone apps, then wrangler dev on port 878
 
 **Who controls the game:** the TV does (click a game card; Skip / End game in the footer). The first player to join is the **party leader 👑** and can also pick games, skip and end from their phone.
 
+**Settings (⚙️ on the TV lobby):** teams (off, Kids vs Adults, random, players choose), Doodle Duel draw time, units, Bible translation (KJV/WEB), divine name, content packs per game, and family content (facts, inside jokes, drawing words, prompts). The TV remembers these, and which questions it has already shown, in its browser storage and hands them to each new room.
+
+**In the lobby, phones** answer secret questions (used by later games' family rounds), pick a team when teams are "players choose", add family content, and send emoji reactions that float up on the TV.
+
 **Demo mode for filming:** open `/host?autopilot=1`. Karts with nobody pressing gas drive themselves.
 
 ## Tests
@@ -45,6 +49,10 @@ npm test                 # typecheck, engine unit tests, build, then bots / edge
 npm run test:browser     # Playwright: TV + 3 phones through the real UI (start npm run dev first); screenshots in test/shots
 ```
 
+## Art
+
+Every picture in the apps is a named slot. Until its art exists, a slot shows a labelled placeholder with its key and size. To add art, save a file named by its key into `art/` (for example `art/owl/owl.wave.png`) and rebuild; no code changes. `npm run art:manifest` writes `art/MANIFEST.csv` (key, size, format, where used, prompt column) and lists which slots are still empty. See `art/README.md`.
+
 ## How it's built
 
 See HANDOFF.md section 2 for the architecture.
@@ -52,9 +60,10 @@ See HANDOFF.md section 2 for the architecture.
 ```
 packages/engine      Pure game engines: reduce(state, event) -> state + effects. No I/O.
 packages/content     Content items with review status; only approved items are served in production
-packages/ui          Shared client code: network layer (partysocket), styles, drawing pad, sounds
-apps/host            TV app (Vite)
-apps/controller      Phone app (Vite)
+packages/ui          Shared client code: network layer, themes (family light, family stage, Bible), art slots + manifest, React parts (Art, Avatar, Owl, Reactions), legacy helpers
+art/                 Owner's art drop folder (files named by slot key)
+apps/host            TV app (Vite + React shell; legacy game screens in host.js until each game's phase)
+apps/controller      Phone app (Vite + React shell; legacy game screens in play.js until each game's phase)
 apps/site            Marketing site + admin (Phase 9; empty)
 workers/party        Cloudflare Worker + one Durable Object per room code
 ```

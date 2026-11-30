@@ -7,3 +7,4 @@ Read HANDOFF.md first: it is the full product brief, architecture and build orde
 - Engines in packages/engine must stay pure: state + event in, state + effects out; no I/O, no Date.now, no Math.random.
 - Every decision in HANDOFF.md was made by the owner. Ask before changing scope.
 - Bible content: only owner-approved items ever ship.
+- Art: never hard-code image paths. Use a slot key from packages/ui/src/art/manifest.ts (`<Art k=…>`); files go in art/ named by key.
