@@ -1,17 +1,17 @@
-// Host (TV) screen.
+// Host (TV) game screens (legacy, embedded until each game's own phase rebuilds it).
+// The React shell (src/App.tsx) owns the lobby, settings and final screens and shows
+// this one only while a game is running.
 (function () {
   const { esc, avatar, timerHtml } = FJ;
-  const socket = FJ.net.host(); // creates or reclaims the room (see packages/ui/src/net.ts)
+  const socket = FJ.socket; // shared with the React shell (see setup.ts)
   const $main = document.getElementById('main');
   const $header = document.getElementById('header');
   const $footer = document.getElementById('footer');
-  let state = null, games = [], tab = FJ.store.get('tab', 'Family');
+  let state = null;
   let lastKey = '', lastPlayers = 0;
   let sketch = { canvas: null, round: -1, strokes: [] };
   let doodles = { round: -1, imgs: {} };
   let race = null;
-
-  fetch('/api/games').then(r => r.json()).then(g => { games = g; render(); });
 
   socket.on('view', v => {
     FJ.offset = v.serverNow - Date.now();
@@ -61,26 +61,16 @@
     const b = e.target.closest('[data-act]'); if (!b) return;
     const a = b.dataset.act;
     if (a === 'start') control({ t: 'start', game: b.dataset.game });
-    else if (a === 'tab') { tab = b.dataset.tab; FJ.store.set('tab', tab); render(); }
-    else if (a === 'kick') control({ t: 'kick', pid: b.dataset.pid });
     else if (a === 'fullscreen') { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); }
     else if (a === 'mute') { FJ.muted = !FJ.muted; render(); }
     else control({ t: a });
   });
 
-  const joinUrl = () => `${location.origin}/play?room=${state.code}`;
-  // QR code is made in the browser.
-  const qr = { url: '', src: '' };
-  function qrSrc() {
-    const u = joinUrl();
-    if (qr.url !== u) { qr.url = u; qr.src = ''; FJ.qr(u).then(src => { if (qr.url === u) { qr.src = src; render(); } }); }
-    return qr.src;
-  }
-
   function render() {
     if (!state) return;
     const v = state.view;
     if (v.type !== 'kart' && race) { race.stop(); race = null; }
+    if (state.state !== 'game') { $header.innerHTML = ''; $main.innerHTML = ''; $footer.innerHTML = ''; return; }
     renderFooter(v);
     const r = R[v.type] || R.unknown;
     r(v);
@@ -97,7 +87,6 @@
       <span class="muted">Join at <b style="color:#fff">${esc(location.host)}/play</b> · code</span><span class="code">${esc(state.code)}</span>
       <span class="pill">👥 ${state.players.filter(p => p.connected).length}</span><span class="grow"></span>
       ${inGame ? `<button class="btn ghost" data-act="next">Skip ▶</button><button class="btn ghost" data-act="end">End game</button>` : ''}
-      ${state.state === 'final' ? `<button class="btn ghost" data-act="lobby">Back to games</button>` : ''}
       <button class="btn ghost" data-act="mute" title="Sound">${FJ.muted ? '🔇' : '🔊'}</button>
       <button class="btn ghost" data-act="fullscreen" title="Full screen">⛶</button>`;
   }
@@ -116,40 +105,6 @@
 
   const R = {
     unknown(v) { header({}); $main.innerHTML = `<div class="center grow big">Loading…</div>`; },
-
-    lobby() {
-      $header.innerHTML = `<span class="logo" style="font-size:34px">🎉 Fam<b>Jam</b></span><span class="grow"></span><span class="muted" style="font-size:20px">Pick a game to start</span>`;
-      const players = state.players.filter(p => p.connected);
-      const list = games.filter(g => g.category === tab);
-      $main.innerHTML = `<div class="lobby">
-        <div class="joinbox">
-          <div class="url">On your phone or iPad, go to<br><b>${esc(location.host)}/play</b></div>
-          <div class="muted">and enter the code</div>
-          <div class="roomcode">${esc(state.code)}</div>
-          <img src="${qrSrc()}" alt="QR code to join">
-          <div class="muted">or scan to join</div>
-          <div class="players">${players.length ? players.map(p => `<span class="pchip">${avatar(p)}${esc(p.name)}${state.leaderId === p.id ? ' 👑' : ''}<button data-act="kick" data-pid="${p.id}" title="Remove player" style="background:none;opacity:.5;font-size:14px;padding:0 0 0 6px">✕</button></span>`).join('') : '<span class="muted">Waiting for players…</span>'}</div>
-        </div>
-        <div class="gamepick">
-          <div class="tabs">${['Family', 'Bible'].map(t => `<button class="${t === tab ? 'on' : ''}" data-act="tab" data-tab="${t}">${t === 'Family' ? '🏠 Family' : '📖 Bible'} games</button>`).join('')}</div>
-          <div class="ggrid">${list.map(g => `<button class="gcard" data-act="start" data-game="${g.key}"><span class="ge">${g.emoji}</span><span class="gn">${esc(g.name)}</span><span class="gb">${esc(g.blurb)}</span><span class="gm">${g.minPlayers > 1 ? g.minPlayers + '+ players' : '1+ players'}</span></button>`).join('')}</div>
-        </div></div>`;
-    },
-
-    final(v) {
-      $header.innerHTML = `<span style="font-size:34px">${esc(v.emoji)}</span><span class="title">${esc(v.game)} · Final results</span>`;
-      const b = v.board || [];
-      const order = [b[1], b[0], b[2]];
-      const heights = [150, 210, 110];
-      $main.innerHTML = `<div class="center grow">
-        <div class="podium">${order.map((p, i) => p ? `<div class="step">${avatar(p)}<div class="nm">${esc(p.name)}</div><div class="pts">${p.score}</div><div class="block" style="height:${heights[i]}px;${i === 1 ? 'background:var(--gold);color:var(--bg1)' : ''}">${[2, 1, 3][i]}</div></div>` : '').join('')}</div>
-        <div class="row" style="flex-wrap:wrap;justify-content:center;max-width:1000px">${b.slice(3).map((p, i) => `<span class="pchip">${i + 4}. ${avatar(p)}${esc(p.name)} · ${p.score}</span>`).join('')}</div>
-        <div class="row" style="margin-top:26px"><button class="btn primary" data-act="start" data-game="${esc(state.gameKey || '')}">Play again</button><button class="btn" data-act="lobby">Pick another game</button></div>
-      </div>`;
-      // "Play again" needs the key of the game that just ended.
-      const again = $main.querySelector('[data-act="start"]');
-      const g = games.find(x => x.name === v.game); if (g) again.dataset.game = g.key; else again.remove();
-    },
 
     quiz(v) {
       header(v, v.phase === 'question' ? `<span class="pill" style="font-size:20px">✋ ${v.answered}/${v.total} answered</span>` : '');
