@@ -1,6 +1,6 @@
 // The game list: each game = an engine + content. Rounds/timers are the prototype's
 // values for now; HANDOFF.md's per-game numbers arrive with each game's own phase.
-import { loadContent, type Content } from '@famjam/content';
+import { loadContent, packsOf, type Content } from '@famjam/content';
 import type { GameEngine } from './types.ts';
 import { makeQuiz } from './games/quiz.ts';
 import { makeBluff } from './games/bluff.ts';
@@ -12,6 +12,62 @@ import { makeGuesstimate } from './games/guesstimate.ts';
 import { makeKart } from './games/kart.ts';
 
 export interface GameInfo { key: string; name: string; emoji: string; category: 'Family' | 'Bible'; minPlayers: number; blurb: string }
+
+/**
+ * An end-of-game title (HANDOFF.md, per game), won by the player with the best value of
+ * one tracked stat. Only titles the current game rules can measure are listed; the rest
+ * (Category Champ, Crowd Favorite, Picasso…) arrive with the features they need.
+ */
+export interface AwardDef { title: string; desc: string; stat: string; best: 'max' | 'min'; atLeast?: number }
+
+const A = {
+  correct: (title: string): AwardDef => ({ title, desc: 'Most correct answers', stat: 'correct', best: 'max' }),
+  fast: (title: string): AwardDef => ({ title, desc: 'Fastest correct answer', stat: 'fastMs', best: 'min' }),
+};
+export const AWARDS: Record<string, AwardDef[]> = {
+  'family-trivia': [
+    { title: 'Fastest Fingers', desc: 'Fastest correct answer', stat: 'fastMs', best: 'min' },
+    { title: 'Streak Master', desc: 'Most correct answers in a row', stat: 'bestStreak', best: 'max', atLeast: 2 },
+    { title: 'Comeback Kid', desc: 'Climbed the most places from their lowest point', stat: 'comeback', best: 'max', atLeast: 1 },
+  ],
+  'mystery-box': [
+    { title: 'Master Liar', desc: 'Fooled the most players', stat: 'fooled', best: 'max' },
+    { title: 'Truth Detector', desc: 'Found the truth most often', stat: 'found', best: 'max' },
+  ],
+  'doodle-duel': [
+    { title: 'Speed Sketcher', desc: 'First to finish a drawing most often', stat: 'firstDone', best: 'max' },
+  ],
+  'sketch-guess': [
+    { title: 'Mind Reader', desc: 'Most words guessed', stat: 'guessed', best: 'max' },
+    { title: 'Master Artist', desc: 'Most players guessed their drawing', stat: 'drawnGuessed', best: 'max' },
+    { title: 'Lightning', desc: 'Fastest correct guess', stat: 'guessMs', best: 'min' },
+  ],
+  'guesstimate': [
+    { title: 'Human Calculator', desc: 'Closest guess most often', stat: 'closest', best: 'max' },
+    { title: 'Bullseye', desc: 'Most exact answers', stat: 'exact', best: 'max' },
+    { title: 'Moonshot', desc: 'The wildest guess of the game', stat: 'wildPct', best: 'max', atLeast: 1 },
+  ],
+  'bible-trivia': [
+    A.correct("Solomon's Wisdom"),
+    A.fast('Swift as an Eagle'),
+    { title: 'Faithful Servant', desc: 'Answered the most questions', stat: 'answered', best: 'max' },
+  ],
+  'finish-verse': [A.correct('Hidden in My Heart'), A.fast('Quick Draw Scribe')],
+  'who-said-it': [A.correct('Voice Recognizer'), A.fast('Swift Witness')],
+  'bible-bluff': [
+    { title: 'Discerning Spirit', desc: 'Found the truth most often', stat: 'found', best: 'max' },
+    { title: 'Scholar', desc: 'Knew the real answer most often', stat: 'typedTruth', best: 'max' },
+  ],
+  'bible-sketch': [
+    { title: 'Bezalel', desc: 'Most players guessed their drawing', stat: 'drawnGuessed', best: 'max' },
+    { title: 'Prophet', desc: 'Most words guessed', stat: 'guessed', best: 'max' },
+    { title: 'Quick Witness', desc: 'Fastest correct guess', stat: 'guessMs', best: 'min' },
+  ],
+  'bible-timeline': [
+    { title: 'Chronicler', desc: 'Most perfect timelines', stat: 'perfect', best: 'max' },
+    { title: 'Swift Scribe', desc: 'Fastest perfect timeline', stat: 'perfectMs', best: 'min' },
+  ],
+};
 interface Entry extends GameInfo {
   /** Builds the engine from the content this server may serve, or returns null when there is none. */
   make(c: Content, meta: { name: string; emoji: string; blurb: string }): GameEngine | null;
@@ -49,6 +105,18 @@ const ENTRIES: Entry[] = [
 ];
 
 export const GAMES: GameInfo[] = ENTRIES.map(({ make: _m, ...info }) => info);
+
+/** The game list for clients, with the packs each game can serve here. */
+export function gameList(drafts: boolean): (GameInfo & { packs: string[] })[] {
+  return GAMES.map(g => ({ ...g, packs: packsOf(g.key, { includeDrafts: drafts }) }));
+}
+
+const lobbyCache = new Map<boolean, Content['lobby']>();
+/** Lobby questions this room may ask. */
+export function lobbyQuestions(drafts: boolean): Content['lobby'] {
+  if (!lobbyCache.has(drafts)) lobbyCache.set(drafts, loadContent({ includeDrafts: drafts }).lobby);
+  return lobbyCache.get(drafts)!;
+}
 
 const contentCache = new Map<boolean, Content>();
 const engineCache = new Map<string, GameEngine | null>();

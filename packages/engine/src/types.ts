@@ -1,3 +1,5 @@
+import type { Served } from '@famjam/content';
+
 // Room + game state types. Everything here is plain JSON: no Maps, Sets,
 // functions or class instances, so it can be saved to Durable Object storage
 // and restored after the room hibernates.
@@ -7,6 +9,9 @@ export type Age = 'kid' | 'teen' | 'adult';
 export interface Player {
   id: string;
   name: string;
+  /** Avatar slot 0–15 (owner's illustrated characters; also the PartyKart driver). */
+  avatar: number;
+  /** Fallback glyph for the avatar slot, used until its art exists. */
   emoji: string;
   color: string;
   age: Age;
@@ -14,16 +19,46 @@ export interface Player {
   connected: boolean;
   /** Id of the connection currently speaking for this player (null when away). */
   conn: string | null;
+  /** Team index (0 or 1) when teams are on. */
+  team: number | null;
+  /** Lobby question this player is being asked (content id), or null. */
+  lobbyQ: string | null;
+  /** Secret lobby answers. Kept in the room only; later games use them for family rounds. */
+  answers: LobbyAnswer[];
 }
-export interface PlayerSub { id: string; name: string; emoji: string; color: string }
-export interface PlayerPub extends PlayerSub { age: Age; score: number; connected: boolean }
+export interface LobbyAnswer { id: string; q: string; a: string }
+export interface PlayerSub { id: string; name: string; avatar: number; emoji: string; color: string }
+export interface PlayerPub extends PlayerSub { age: Age; score: number; connected: boolean; team: number | null }
+
+export type TeamMode = 'off' | 'age' | 'random' | 'choose';
+export interface Settings {
+  /** Off, Kids vs Adults (teens join the kids), random, or players choose. */
+  teams: TeamMode;
+  units: 'imperial' | 'metric';
+  translation: 'KJV' | 'WEB';
+  divineName: 'Jehovah' | 'Yahweh' | 'GOD';
+  /** Doodle Duel draw time in seconds; 0 = until everyone submits. */
+  doodleTime: 0 | 60 | 80;
+  /** Packs turned off, per game key. New packs are on by default. */
+  packsOff: Record<string, string[]>;
+}
+
+export type CustomKind = 'fact' | 'joke' | 'word' | 'prompt';
+/** Family custom content (facts, inside jokes, words, prompts). Saved on the TV device between rooms. */
+export interface CustomItem { id: string; kind: CustomKind; text: string; by: 'host' | 'player' }
+
+export interface TeamScore { id: number; name: string; color: string; score: number; members: string[] }
+export interface AwardWon { title: string; desc: string; player: PlayerSub }
 
 export interface Timer { at: number; key: string }
 
-export interface FinalInfo { game: string; emoji: string; board: PlayerPub[] }
+export interface FinalInfo {
+  game: string; key: string; emoji: string; category: 'Family' | 'Bible'; board: PlayerPub[];
+  awards: AwardWon[]; teams: TeamScore[] | null;
+}
 
 export interface RoomState {
-  v: 1;
+  v: 2;
   code: string;
   hostToken: string;
   /** mulberry32 state; advanced on every random draw. */
@@ -44,6 +79,16 @@ export interface RoomState {
   lastActive: number;
   hostConnected: boolean;
   totals: Record<string, number>;
+  settings: Settings;
+  custom: CustomItem[];
+  /** No-repeat memory: content ids already played, per game key. Mirrored to the TV device. */
+  seen: Record<string, string[]>;
+  /** The TV has sent its saved memory (settings, custom content, seen lists) for this room. */
+  restored: boolean;
+  /** Per-player stats for this game's awards. */
+  stats: Record<string, Record<string, number>>;
+  /** Last reaction time per player (rate limit). */
+  reactAt: Record<string, number>;
   /**
    * Large, immutable values (drawings, sketch strokes). Stored under their own
    * storage keys, and replaced (never mutated) so a changed value is a new reference.
@@ -59,7 +104,7 @@ export type Effect =
 
 export type By = { role: 'host' } | { role: 'player'; pid: string };
 
-export interface JoinData { name?: unknown; emoji?: unknown; age?: unknown; pid?: unknown }
+export interface JoinData { name?: unknown; avatar?: unknown; emoji?: unknown; age?: unknown; pid?: unknown }
 
 export type RoomEvent =
   | { t: 'hostConnect'; now: number }
@@ -68,6 +113,10 @@ export type RoomEvent =
   | { t: 'leave'; now: number; conn: string; pid: string }
   | { t: 'control'; now: number; by: By; msg: any }
   | { t: 'act'; now: number; pid: string; msg: any }
+  /** Player actions outside games: lobby answers, team pick, custom content. */
+  | { t: 'lobby'; now: number; pid: string; msg: any }
+  /** Floating emoji reaction. */
+  | { t: 'react'; now: number; pid: string; msg: any }
   | { t: 'fast'; now: number; pid: string; msg: any }
   | { t: 'hostact'; now: number; msg: any }
   | { t: 'tick'; now: number };
@@ -100,6 +149,14 @@ export interface Api {
   end(): void;
   blob<T>(key: string): T | undefined;
   setBlob(key: string, value: unknown): void;
+  readonly settings: Settings;
+  /**
+   * n content payloads for this game: only from packs the host has on, unseen items first.
+   * When a pack runs out, its seen list starts over.
+   */
+  draw<P>(items: readonly Served<P>[], n: number): P[];
+  /** Record an award stat: add (default), or keep the min/max value seen. */
+  stat(pid: string, key: string, n: number, mode?: 'add' | 'min' | 'max'): void;
 }
 
 export interface GameHandlers {

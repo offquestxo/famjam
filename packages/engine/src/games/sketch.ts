@@ -2,12 +2,12 @@
 // everyone else types guesses. Faster correct guesses score more.
 // Strokes live in the 'strokes' room blob so a TV that reconnects (or a room that
 // wakes from hibernation) can redraw the picture so far.
-import type { SketchWord } from '@famjam/content';
+import type { SketchWord, Served } from '@famjam/content';
 import type { GameEngine } from '../types.ts';
-import { shuffle, sample, norm, sub } from '../util.ts';
+import { shuffle, norm, sub } from '../util.ts';
 import type { GameMeta } from './meta.ts';
 
-export interface SketchCfg extends GameMeta { maxRounds?: number; content: SketchWord[] }
+export interface SketchCfg extends GameMeta { maxRounds?: number; content: Served<SketchWord>[] }
 export interface Stroke { id: string; c: string; w: number; p: [number, number][] }
 interface S {
   phase: 'intro' | 'draw' | 'reveal'; round: number; endsAt: number; duration: number;
@@ -24,7 +24,7 @@ export function makeSketch(cfg: SketchCfg): GameEngine<S> {
     init(api) {
       const drawers = shuffle(api.connectedPlayers().map(p => p.id), api.rng).slice(0, cfg.maxRounds || 8);
       return {
-        phase: 'intro', round: 0, endsAt: 0, duration: 0, drawers, rounds: drawers.length, words: sample(cfg.content, drawers.length, api.rng),
+        phase: 'intro', round: 0, endsAt: 0, duration: 0, drawers, rounds: drawers.length, words: api.draw(cfg.content, drawers.length),
         correct: {}, feed: [], hintLevel: 0, guessesBy: {}, points: 0,
       };
     },
@@ -105,7 +105,9 @@ export function makeSketch(cfg: SketchCfg): GameEngine<S> {
             const pts = 300 + Math.round(700 * left);
             s.correct[pid] = pts;
             p.score += pts;
-            const d = api.player(drawer()); if (d) d.score += 200;
+            const d = api.player(drawer()); if (d) { d.score += 200; api.stat(d.id, 'drawnGuessed', 1); }
+            api.stat(pid, 'guessed', 1);
+            api.stat(pid, 'guessMs', api.now - (s.endsAt - s.duration), 'min');
             s.feed.push({ ...sub(p), correct: true });
             if (guessers().every(g => g.id in s.correct)) reveal();
           } else s.feed.push({ ...sub(p), text });

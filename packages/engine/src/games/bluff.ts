@@ -1,10 +1,10 @@
 // Bluffing game: everyone writes a fake answer, then votes for the real one.
-import type { BluffItem } from '@famjam/content';
+import type { BluffItem, Served } from '@famjam/content';
 import type { GameEngine } from '../types.ts';
-import { shuffle, sample, norm, sub } from '../util.ts';
+import { shuffle, norm, sub } from '../util.ts';
 import type { GameMeta } from './meta.ts';
 
-export interface BluffCfg extends GameMeta { rounds?: number; writeTime?: number; content: BluffItem[] }
+export interface BluffCfg extends GameMeta { rounds?: number; writeTime?: number; content: Served<BluffItem>[] }
 interface Option { id: string; text: string; authors: string[]; truth: boolean }
 interface S {
   phase: 'intro' | 'write' | 'vote' | 'reveal'; round: number; endsAt: number; duration: number;
@@ -17,7 +17,7 @@ export function makeBluff(cfg: BluffCfg): GameEngine<S> {
   const rounds = cfg.rounds || 5;
   return {
     init(api) {
-      return { phase: 'intro', round: 0, endsAt: 0, duration: 0, prompts: sample(cfg.content, rounds, api.rng), writes: {}, rejected: [], votes: {}, options: [], results: null };
+      return { phase: 'intro', round: 0, endsAt: 0, duration: 0, prompts: api.draw(cfg.content, rounds), writes: {}, rejected: [], votes: {}, options: [], results: null };
     },
     bind(s, api) {
       const cur = () => s.prompts[s.round - 1];
@@ -53,8 +53,8 @@ export function makeBluff(cfg: BluffCfg): GameEngine<S> {
         for (const [pid, oid] of Object.entries(s.votes)) {
           const o = s.options.find(x => x.id === oid);
           if (!o) continue;
-          if (o.truth) add(pid, 1000);
-          else o.authors.forEach(a => add(a, 500));
+          if (o.truth) { add(pid, 1000); api.stat(pid, 'found', 1); }
+          else o.authors.forEach(a => { add(a, 500); api.stat(a, 'fooled', 1); });
         }
         for (const [pid, n] of Object.entries(gained)) { const p = api.player(pid); if (p) p.score += n; }
         s.results = gained;
@@ -75,7 +75,7 @@ export function makeBluff(cfg: BluffCfg): GameEngine<S> {
           if (s.phase === 'write' && msg.t === 'write') {
             const text = String(msg.text || '').replace(/\s+/g, ' ').trim().slice(0, 40);
             if (!text) return false;
-            if (isTruth(text)) { if (!s.rejected.includes(pid)) s.rejected.push(pid); return; }
+            if (isTruth(text)) { if (!s.rejected.includes(pid)) { s.rejected.push(pid); api.stat(pid, 'typedTruth', 1); } return; }
             s.rejected = s.rejected.filter(x => x !== pid);
             s.writes[pid] = text;
             if (everyoneWrote()) startVote();

@@ -1,5 +1,6 @@
 // Helpers shared by the game engines. Randomness always comes from the room's
 // seeded RNG (passed in), never Math.random, so a game is reproducible from its state.
+import type { Served } from '@famjam/content';
 import type { Age, Player, PlayerSub } from './types.ts';
 
 export type Rng = () => number;
@@ -34,7 +35,34 @@ export function norm(s: unknown): string {
 export const TIER_OF_AGE: Record<Age, 'easy' | 'medium' | 'hard'> = { kid: 'easy', teen: 'medium', adult: 'hard' };
 export const TIER_LABEL: Record<string, string> = { easy: 'Kids', medium: 'Teens', hard: 'Adults' };
 
-export function sub(p: Player): PlayerSub { return { id: p.id, name: p.name, emoji: p.emoji, color: p.color }; }
+export function sub(p: Player): PlayerSub { return { id: p.id, name: p.name, avatar: p.avatar, emoji: p.emoji, color: p.color }; }
 
 /** Count of entries in a plain-object map. */
 export const size = (o: object) => Object.keys(o).length;
+
+/**
+ * No-repeat picker. Takes n items from the packs that are on, unseen ones first. When the
+ * pool runs out, its ids leave the seen list (it starts over) and the rest is filled without
+ * repeating inside this pick where the pool allows. Returns the picks and the new seen list.
+ */
+export function drawItems<T extends Pick<Served<unknown>, 'id' | 'pack'>>(
+  items: readonly T[], n: number, packsOff: readonly string[], seenList: readonly string[], rng: Rng,
+): { picked: T[]; seen: string[] } {
+  let pool = items.filter(x => !packsOff.includes(x.pack));
+  if (!pool.length) pool = items.slice(); // the room refuses to start with every pack off; never serve nothing
+  if (!pool.length || n <= 0) return { picked: [], seen: seenList.slice() };
+  const seen = new Set(seenList);
+  let picked = shuffle(pool.filter(x => !seen.has(x.id)), rng).slice(0, n);
+  let kept = seenList.slice();
+  if (picked.length < n) {
+    const ids = new Set(pool.map(x => x.id));
+    kept = kept.filter(id => !ids.has(id));
+    let rest = pool.filter(x => !picked.includes(x));
+    while (picked.length < n) {
+      picked = picked.concat(shuffle(rest.length ? rest : pool, rng).slice(0, n - picked.length));
+      rest = [];
+    }
+  }
+  const ids = picked.map(x => x.id);
+  return { picked, seen: [...kept.filter(id => !ids.includes(id)), ...ids] };
+}

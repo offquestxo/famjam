@@ -6,6 +6,7 @@
 // (local dev and tests: CONTENT_DRAFTS=1). Production serves approved only.
 import * as famSample from './sample/family.ts';
 import * as bibleSample from './sample/bible.ts';
+import { lobby as lobbySample } from './sample/lobby.ts';
 
 export type Status = 'draft' | 'approved' | 'fix' | 'cut';
 export type AgeTier = 'easy' | 'medium' | 'hard' | 'all';
@@ -31,14 +32,16 @@ export interface GuessItem { q: string; a: number; u?: string; note?: string }
 export interface TimelineSet { title: string; items: string[] }
 export type Prompt = string;
 
+/** What a server is given: the payload plus the id and pack (for no-repeat memory and pack choice). */
+export interface Served<P> { id: string; pack: string; ageTier: AgeTier; payload: P }
 export interface Tiered<T> { easy: T[]; medium: T[]; hard: T[] }
 
-function wrap<P>(game: string, pack: string, ageTier: AgeTier, list: readonly P[]): ContentItem<P>[] {
+function wrap<P>(game: string, pack: string, ageTier: AgeTier, list: readonly P[], notes = 'prototype sample'): ContentItem<P>[] {
   return list.map((payload, i) => ({
     id: `${game}/${pack}/${ageTier}/${i}`,
     game, pack, ageTier, payload,
     refs: (payload as { ref?: string }).ref ? [(payload as { ref?: string }).ref as string] : [],
-    notes: 'prototype sample',
+    notes,
     status: 'draft',
     reviewedBy: null,
     reviewedAt: null,
@@ -62,25 +65,29 @@ export const LIBRARY = {
   bibleBluff: wrap<BluffItem>('bible-bluff', 'sample', 'all', bibleSample.bluff),
   bibleSketch: wrap<SketchWord>('bible-sketch', 'sample', 'all', bibleSample.sketch),
   bibleTimeline: wrap<TimelineSet>('bible-timeline', 'sample', 'all', bibleSample.timeline),
+  /** Secret questions players answer in the lobby (family side; faith-life questions are the owner's to write). */
+  lobby: wrap<Prompt>('lobby', 'family', 'all', lobbySample, 'Phase 2 draft for owner review'),
 };
 
 export interface LoadOptions { includeDrafts: boolean }
 
 const servable = (s: Status, o: LoadOptions) => s === 'approved' || (o.includeDrafts && s === 'draft');
 
-function pick<P>(items: ContentItem<P>[], o: LoadOptions): P[] {
-  return items.filter(x => servable(x.status, o)).map(x => x.payload);
+const serve = <P>(x: ContentItem<P>): Served<P> => ({ id: x.id, pack: x.pack, ageTier: x.ageTier, payload: x.payload });
+
+function pick<P>(items: ContentItem<P>[], o: LoadOptions): Served<P>[] {
+  return items.filter(x => servable(x.status, o)).map(serve);
 }
-function pickTiered<P>(items: ContentItem<P>[], o: LoadOptions): Tiered<P> {
-  const ok = items.filter(x => servable(x.status, o));
+function pickTiered<P>(items: ContentItem<P>[], o: LoadOptions): Tiered<Served<P>> {
+  const ok = pick(items, o);
   return {
-    easy: ok.filter(x => x.ageTier === 'easy').map(x => x.payload),
-    medium: ok.filter(x => x.ageTier === 'medium').map(x => x.payload),
-    hard: ok.filter(x => x.ageTier === 'hard').map(x => x.payload),
+    easy: ok.filter(x => x.ageTier === 'easy'),
+    medium: ok.filter(x => x.ageTier === 'medium'),
+    hard: ok.filter(x => x.ageTier === 'hard'),
   };
 }
 
-/** The payloads a server is allowed to use. `fix` and `cut` are never served. */
+/** What a server is allowed to use. `fix` and `cut` are never served. */
 export function loadContent(o: LoadOptions) {
   const L = LIBRARY;
   return {
@@ -100,6 +107,16 @@ export function loadContent(o: LoadOptions) {
       sketch: pick(L.bibleSketch, o),
       timeline: pick(L.bibleTimeline, o),
     },
+    lobby: pick(L.lobby, o),
   };
+}
+
+/** The packs a game can serve, in library order (for the host's pack picker). */
+export function packsOf(game: string, o: LoadOptions): string[] {
+  const out: string[] = [];
+  for (const list of Object.values(LIBRARY) as ContentItem<unknown>[][]) {
+    for (const x of list) if (x.game === game && servable(x.status, o) && !out.includes(x.pack)) out.push(x.pack);
+  }
+  return out;
 }
 export type Content = ReturnType<typeof loadContent>;

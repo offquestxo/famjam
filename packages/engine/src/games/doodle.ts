@@ -1,12 +1,12 @@
 // Doodle Duel: everyone draws the same prompt, then votes for the best drawing.
 // Drawings are large, so they live in room blobs ('doodle:<pid>'), not in the game state,
 // and go to the TV one image per message so no single message gets large.
-import type { Prompt } from '@famjam/content';
+import type { Prompt, Served } from '@famjam/content';
 import type { GameEngine } from '../types.ts';
-import { sample, shuffle, sub } from '../util.ts';
+import { shuffle, sub } from '../util.ts';
 import type { GameMeta } from './meta.ts';
 
-export interface DoodleCfg extends GameMeta { rounds?: number; content: Prompt[] }
+export interface DoodleCfg extends GameMeta { rounds?: number; content: Served<Prompt>[] }
 interface S {
   phase: 'intro' | 'draw' | 'vote' | 'reveal'; round: number; endsAt: number; duration: number;
   prompts: Prompt[]; drew: string[]; order: string[]; votes: Record<string, string>; gained: Record<string, number>;
@@ -17,7 +17,7 @@ export function makeDoodle(cfg: DoodleCfg): GameEngine<S> {
   const rounds = cfg.rounds || 3;
   return {
     init(api) {
-      return { phase: 'intro', round: 0, endsAt: 0, duration: 0, prompts: sample(cfg.content, rounds, api.rng), drew: [], order: [], votes: {}, gained: {} };
+      return { phase: 'intro', round: 0, endsAt: 0, duration: 0, prompts: api.draw(cfg.content, rounds), drew: [], order: [], votes: {}, gained: {} };
     },
     bind(s, api) {
       function setPhase(p: S['phase'], ms: number) { s.phase = p; s.duration = ms; s.endsAt = api.now + ms; }
@@ -33,8 +33,10 @@ export function makeDoodle(cfg: DoodleCfg): GameEngine<S> {
         s.round++;
         if (s.round > rounds) return api.end();
         s.drew = []; s.order = []; s.votes = {}; s.gained = {};
-        setPhase('draw', api.T(80000));
-        api.timer(s.duration, 'vote');
+        // Host setting: 60 s, 80 s, or 0 = until everyone submits (no countdown; the host can skip).
+        const secs = api.settings.doodleTime;
+        if (secs) { setPhase('draw', api.T(secs * 1000)); api.timer(s.duration, 'vote'); }
+        else { s.phase = 'draw'; s.duration = 0; s.endsAt = 0; }
       }
       function startVote() {
         api.clearTimers();
@@ -65,7 +67,7 @@ export function makeDoodle(cfg: DoodleCfg): GameEngine<S> {
             const img = String(msg.img || '');
             if (!img.startsWith('data:image/') || img.length > MAX_IMG) return false;
             api.setBlob('doodle:' + pid, img);
-            if (!s.drew.includes(pid)) s.drew.push(pid);
+            if (!s.drew.includes(pid)) { if (!s.drew.length) api.stat(pid, 'firstDone', 1); s.drew.push(pid); }
             if (allDrew()) startVote();
           } else if (s.phase === 'vote' && msg.t === 'vote') {
             if (msg.pid === pid || !s.order.includes(msg.pid) || pid in s.votes) return false;

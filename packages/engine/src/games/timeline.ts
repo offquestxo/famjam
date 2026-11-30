@@ -1,10 +1,10 @@
 // Timeline: tap events in the order they happened.
-import type { TimelineSet } from '@famjam/content';
+import type { TimelineSet, Served } from '@famjam/content';
 import type { GameEngine } from '../types.ts';
-import { shuffle, sample, sub } from '../util.ts';
+import { shuffle, sub } from '../util.ts';
 import type { GameMeta } from './meta.ts';
 
-export interface TimelineCfg extends GameMeta { rounds?: number; time?: number; content: TimelineSet[] }
+export interface TimelineCfg extends GameMeta { rounds?: number; time?: number; content: Served<TimelineSet>[] }
 interface Item { id: string; text: string }
 interface S {
   phase: 'intro' | 'order' | 'reveal'; round: number; endsAt: number; duration: number;
@@ -15,7 +15,7 @@ export function makeTimeline(cfg: TimelineCfg): GameEngine<S> {
   const rounds = cfg.rounds || 5;
   return {
     init(api) {
-      return { phase: 'intro', round: 0, endsAt: 0, duration: 0, sets: sample(cfg.content, rounds, api.rng), items: [], orders: {}, gained: {} };
+      return { phase: 'intro', round: 0, endsAt: 0, duration: 0, sets: api.draw(cfg.content, rounds), items: [], orders: {}, gained: {} };
     },
     bind(s, api) {
       function setPhase(p: S['phase'], ms: number) { s.phase = p; s.duration = ms; s.endsAt = api.now + ms; }
@@ -56,6 +56,7 @@ export function makeTimeline(cfg: TimelineCfg): GameEngine<S> {
           const ids: string[] = msg.ids.map(String);
           if (ids.length !== s.items.length || new Set(ids).size !== ids.length || !ids.every(id => s.items.some(x => x.id === id))) return false;
           s.orders[pid] = ids;
+          if (ids.every((id, i) => id === 'e' + i)) { api.stat(pid, 'perfect', 1); api.stat(pid, 'perfectMs', api.now - (s.endsAt - s.duration), 'min'); }
           if (allIn()) reveal();
         },
         hostView() {

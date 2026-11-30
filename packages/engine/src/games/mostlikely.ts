@@ -1,10 +1,10 @@
 // Most Likely To: vote for the player who fits the prompt. Match the majority to score.
-import type { Prompt } from '@famjam/content';
+import type { Prompt, Served } from '@famjam/content';
 import type { GameEngine } from '../types.ts';
-import { sample, sub } from '../util.ts';
+import { sub } from '../util.ts';
 import type { GameMeta } from './meta.ts';
 
-export interface MostLikelyCfg extends GameMeta { rounds?: number; content: Prompt[] }
+export interface MostLikelyCfg extends GameMeta { rounds?: number; content: Served<Prompt>[] }
 interface S {
   phase: 'intro' | 'vote' | 'reveal'; round: number; endsAt: number; duration: number;
   prompts: Prompt[]; votes: Record<string, string>; gained: Record<string, number>; top: string[];
@@ -14,7 +14,7 @@ export function makeMostLikely(cfg: MostLikelyCfg): GameEngine<S> {
   const rounds = cfg.rounds || 8;
   return {
     init(api) {
-      return { phase: 'intro', round: 0, endsAt: 0, duration: 0, prompts: sample(cfg.content, rounds, api.rng), votes: {}, gained: {}, top: [] };
+      return { phase: 'intro', round: 0, endsAt: 0, duration: 0, prompts: api.draw(cfg.content, rounds), votes: {}, gained: {}, top: [] };
     },
     bind(s, api) {
       function setPhase(p: S['phase'], ms: number) { s.phase = p; s.duration = ms; s.endsAt = api.now + ms; }

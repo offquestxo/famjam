@@ -2,7 +2,7 @@
 // room's Durable Object (/parties/room/<CODE>). Static TV/phone apps are served
 // from ./public by Workers static assets.
 import { routePartykitRequest, getServerByName } from 'partyserver';
-import { GAMES } from '@famjam/engine';
+import { gameList } from '@famjam/engine';
 import { Room, CODE_RE } from './room.ts';
 
 export { Room };
@@ -36,7 +36,7 @@ export default {
     }
 
     if (url.pathname === '/api/games') {
-      return Response.json(GAMES.map(g => ({ key: g.key, name: g.name, emoji: g.emoji, blurb: g.blurb, category: g.category, minPlayers: g.minPlayers })));
+      return Response.json(gameList(String(env.CONTENT_DRAFTS) === '1'));
     }
     if (url.pathname === '/healthz') return new Response('ok');
 

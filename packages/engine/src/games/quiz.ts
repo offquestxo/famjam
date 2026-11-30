@@ -1,16 +1,18 @@
 // Kahoot-style multiple choice. "tiered" quizzes give each player a question
 // matched to their age group (Kids / Teens / Adults) in the same round.
-import type { QuizItem, Tiered } from '@famjam/content';
+import type { QuizItem, Served, Tiered } from '@famjam/content';
 import type { Api, GameEngine, Player } from '../types.ts';
-import { shuffle, sample, TIER_OF_AGE, TIER_LABEL, sub, size } from '../util.ts';
+import { shuffle, TIER_OF_AGE, TIER_LABEL, sub, size } from '../util.ts';
 import type { GameMeta } from './meta.ts';
 
-export interface QuizCfg extends GameMeta { tiered?: boolean; rounds?: number; time?: number; content: QuizItem[] | Tiered<QuizItem> }
+export interface QuizCfg extends GameMeta { tiered?: boolean; rounds?: number; time?: number; content: Served<QuizItem>[] | Tiered<Served<QuizItem>> }
 interface Card { q: string; options: string[]; answer: number; ref: string | null }
 interface S {
   phase: 'intro' | 'question' | 'reveal'; round: number; endsAt: number; duration: number;
   tiers: string[]; pools: Record<string, QuizItem[]>;
   cards: Record<string, Card>; answers: Record<string, { choice: number; gained: number }>; activeTiers: string[];
+  /** Correct answers in a row, per player (for the Streak award). */
+  streak?: Record<string, number>;
 }
 
 export function makeQuiz(cfg: QuizCfg): GameEngine<S> {
@@ -20,8 +22,8 @@ export function makeQuiz(cfg: QuizCfg): GameEngine<S> {
     init(api) {
       const tiers = cfg.tiered ? ['easy', 'medium', 'hard'] : ['all'];
       const pools: Record<string, QuizItem[]> = {};
-      for (const t of tiers) pools[t] = sample(cfg.tiered ? (cfg.content as Tiered<QuizItem>)[t as 'easy'] : cfg.content as QuizItem[], rounds, api.rng);
-      return { phase: 'intro', round: 0, endsAt: 0, duration: 0, tiers, pools, cards: {}, answers: {}, activeTiers: [] };
+      for (const t of tiers) pools[t] = api.draw(cfg.tiered ? (cfg.content as Tiered<Served<QuizItem>>)[t as 'easy'] : cfg.content as Served<QuizItem>[], rounds);
+      return { phase: 'intro', round: 0, endsAt: 0, duration: 0, tiers, pools, cards: {}, answers: {}, activeTiers: [], streak: {} };
     },
     bind(s, api: Api) {
       const tierOf = (p: Player) => cfg.tiered ? TIER_OF_AGE[p.age] : 'all';
@@ -47,6 +49,13 @@ export function makeQuiz(cfg: QuizCfg): GameEngine<S> {
       function reveal() {
         api.clearTimers();
         for (const [pid, a] of Object.entries(s.answers)) { const p = api.player(pid); if (p) p.score += a.gained; }
+        // Award stats: streaks and each player's lowest place so far (for Comeback).
+        const streak = s.streak || (s.streak = {});
+        for (const p of api.connectedPlayers()) {
+          streak[p.id] = (s.answers[p.id]?.gained || 0) > 0 ? (streak[p.id] || 0) + 1 : 0;
+          api.stat(p.id, 'bestStreak', streak[p.id], 'max');
+        }
+        api.leaderboard().forEach((p, i) => api.stat(p.id, 'lowRank', i + 1, 'max'));
         setPhase('reveal', api.T(7000));
         api.timer(s.duration, 'next');
       }
@@ -71,6 +80,8 @@ export function makeQuiz(cfg: QuizCfg): GameEngine<S> {
           const left = Math.max(0, s.endsAt - api.now) / s.duration;
           const gained = choice === card.answer ? 500 + Math.round(500 * left) : 0;
           s.answers[pid] = { choice, gained };
+          api.stat(pid, 'answered', 1);
+          if (gained) { api.stat(pid, 'correct', 1); api.stat(pid, 'fastMs', api.now - (s.endsAt - s.duration), 'min'); }
           if (allAnswered()) reveal();
         },
         hostView() {

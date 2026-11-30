@@ -1,10 +1,10 @@
 // Guesstimate: guess a number, closest wins.
-import type { GuessItem } from '@famjam/content';
+import type { GuessItem, Served } from '@famjam/content';
 import type { GameEngine } from '../types.ts';
-import { sample, sub } from '../util.ts';
+import { sub } from '../util.ts';
 import type { GameMeta } from './meta.ts';
 
-export interface GuesstimateCfg extends GameMeta { rounds?: number; content: GuessItem[] }
+export interface GuesstimateCfg extends GameMeta { rounds?: number; content: Served<GuessItem>[] }
 interface Ranked { pid: string; n: number; off: number; place: number; gained: number }
 interface S {
   phase: 'intro' | 'guess' | 'reveal'; round: number; endsAt: number; duration: number;
@@ -16,7 +16,7 @@ export function makeGuesstimate(cfg: GuesstimateCfg): GameEngine<S> {
   const rounds = cfg.rounds || 7;
   return {
     init(api) {
-      return { phase: 'intro', round: 0, endsAt: 0, duration: 0, qs: sample(cfg.content, rounds, api.rng), guesses: {}, ranked: [] };
+      return { phase: 'intro', round: 0, endsAt: 0, duration: 0, qs: api.draw(cfg.content, rounds), guesses: {}, ranked: [] };
     },
     bind(s, api) {
       function setPhase(p: S['phase'], ms: number) { s.phase = p; s.duration = ms; s.endsAt = api.now + ms; }
@@ -37,7 +37,12 @@ export function makeGuesstimate(cfg: GuesstimateCfg): GameEngine<S> {
         // Ties share a place.
         let place = 0;
         list.forEach((g, i) => { if (i > 0 && g.off !== list[i - 1].off) place = i; g.place = place; g.gained = (PRIZES[place] || 0) + (g.off === 0 ? 500 : 0); });
-        for (const g of list) { const p = api.player(g.pid); if (p) p.score += g.gained; }
+        for (const g of list) {
+          const p = api.player(g.pid); if (p) p.score += g.gained;
+          if (g.place === 0) api.stat(g.pid, 'closest', 1);
+          if (g.off === 0) api.stat(g.pid, 'exact', 1);
+          api.stat(g.pid, 'wildPct', Math.round(100 * g.off / Math.max(1, Math.abs(a))), 'max');
+        }
         s.ranked = list;
         setPhase('reveal', api.T(9000));
         api.timer(s.duration, 'next');

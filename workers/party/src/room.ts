@@ -8,7 +8,7 @@
 // Wire format (both directions): JSON { evt, data, rid? }. A message with `rid`
 // is a request; the reply comes back as { evt: 'ack', rid, data }.
 import { Server, type Connection, type ConnectionContext, type WSMessage } from 'partyserver';
-import { reduce, createRoom, nextAlarm, views, type RoomEvent, type RoomState, type Effect } from '@famjam/engine';
+import { reduce, createRoom, upgradeRoom, nextAlarm, views, type RoomEvent, type RoomState, type Effect } from '@famjam/engine';
 
 export const CODE_RE = /^[A-HJ-NP-Z]{4}$/;
 const ROOM_KEY = 'room';
@@ -37,7 +37,7 @@ export class Room extends Server<Env> {
     if (!stored) return;
     const blobs: Record<string, unknown> = {};
     for (const [k, v] of await this.ctx.storage.list({ prefix: BLOB_PREFIX })) blobs[k.slice(BLOB_PREFIX.length)] = v;
-    this.room = { ...stored, blobs } as RoomState;
+    this.room = upgradeRoom({ ...stored, blobs });
     this.savedBlobs = { ...blobs };
     this.alarmAt = await this.ctx.storage.getAlarm();
     // No alarm armed (e.g. lost during a crash): re-arm from the saved deadlines.
@@ -105,6 +105,8 @@ export class Room extends Server<Env> {
       if (m.evt === 'act') return this.apply({ t: 'act', now, pid: st.pid, msg: m.data });
       if (m.evt === 'fast') return this.apply({ t: 'fast', now, pid: st.pid, msg: m.data });
       if (m.evt === 'control') return this.apply({ t: 'control', now, by: { role: 'player', pid: st.pid }, msg: m.data }, ack);
+      if (m.evt === 'lobby') return this.apply({ t: 'lobby', now, pid: st.pid, msg: m.data }, ack);
+      if (m.evt === 'react') return this.apply({ t: 'react', now, pid: st.pid, msg: m.data });
       return;
     }
     if (m.evt === 'control') return this.apply({ t: 'control', now, by: { role: 'host' }, msg: m.data }, ack);
