@@ -1,59 +1,24 @@
-// Phone / iPad controller.
+// Phone / iPad game screens (legacy, embedded until each game's own phase rebuilds it).
+// The React shell (src/App.tsx) owns joining, the lobby and the final screen, and shows
+// this one only while a game is running.
 (function () {
-  const { esc, avatar, timerHtml, store } = FJ;
-  const socket = FJ.net.player(); // opens the room connection on join (see packages/ui/src/net.ts)
-  const $app = document.getElementById('app');
-  const params = new URLSearchParams(location.search);
-  let profile = store.get('profile', { name: '', age: 'adult', emoji: FJ.AVATARS[Math.floor(Math.random() * FJ.AVATARS.length)] });
-  let session = store.get('session', null); // {code, pid}
-  let joined = false, state = null, lastSig = '', games = [];
+  const { esc, avatar, timerHtml } = FJ;
+  const socket = FJ.socket; // shared with the React shell (see setup.ts)
+  const $app = document.getElementById('legacy');
+  let state = null, lastSig = '';
   const pads = {}; // persistent drawing pads by key
   let tlPick = []; let tlKey = '';
   let gp = null; // gamepad state
 
-  fetch('/api/games').then(r => r.json()).then(g => { games = g; if (state && state.view.type === 'lobby') render(true); });
-
-  const roomFromUrl = (params.get('room') || '').toUpperCase();
-  if (roomFromUrl && (!session || session.code !== roomFromUrl)) session = { code: roomFromUrl, pid: null };
-
-  socket.on('connect', () => { if (joined || (session && session.pid && profile.name)) join(true); else showJoin(); });
-  socket.on('roomError', d => { joined = false; store.set('session', null); session = null; showJoin(d.error); });
-  socket.on('kicked', () => { joined = false; store.set('session', null); session = null; showJoin('You were removed from the room.'); });
   socket.on('view', v => {
     FJ.offset = v.serverNow - Date.now();
     state = v;
+    if (v.state !== 'game') { stopGamepad(); lastSig = ''; $app.innerHTML = ''; return; }
     render();
   });
-
-  function join(silent) {
-    const code = (session && session.code) || '';
-    socket.emit('player:join', { code, name: profile.name, age: profile.age, emoji: profile.emoji, pid: session && session.pid }, res => {
-      if (res.error) { joined = false; if (silent && session) session.pid = null; showJoin(silent ? '' : res.error); return; }
-      joined = true; session = { code: res.code, pid: res.pid }; store.set('session', session);
-    });
-  }
-
-  function showJoin(err) {
-    state = null; lastSig = '';
-    const code = (session && session.code) || '';
-    $app.innerHTML = `<div class="body" style="gap:18px">
-      <div class="center" style="padding-top:8px"><div class="logo" style="font-size:40px">🎉 Fam<b>Jam</b></div><div class="muted">Join the party on the big screen</div></div>
-      <div><div class="lbl">Room code</div><input class="field code" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(code)}" placeholder="ABCD"></div>
-      <div><div class="lbl">Your name</div><input class="field" id="name" maxlength="14" autocomplete="off" value="${esc(profile.name)}" placeholder="Name"></div>
-      <div><div class="lbl">I am a… (for age-matched questions)</div><div class="choices" id="age">${[['kid', '👶 Kid'], ['teen', '🧑 Teen'], ['adult', '🧓 Adult']].map(([k, l]) => `<button class="choice ${profile.age === k ? 'on' : ''}" data-age="${k}">${l}</button>`).join('')}</div></div>
-      <div><div class="lbl">Pick your avatar</div><div class="emojis" id="emo">${FJ.AVATARS.map(e => `<button class="${profile.emoji === e ? 'on' : ''}" data-e="${e}">${e}</button>`).join('')}</div></div>
-      ${err ? `<div class="pill" style="background:var(--bad);align-self:center">${esc(err)}</div>` : ''}
-      <button class="btn primary" id="go" style="font-size:24px;padding:18px">Join game</button></div>`;
-    $app.querySelector('#age').onclick = e => { const b = e.target.closest('[data-age]'); if (!b) return; profile.age = b.dataset.age; $app.querySelectorAll('[data-age]').forEach(x => x.classList.toggle('on', x === b)); };
-    $app.querySelector('#emo').onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; profile.emoji = b.dataset.e; $app.querySelectorAll('[data-e]').forEach(x => x.classList.toggle('on', x === b)); };
-    $app.querySelector('#go').onclick = () => {
-      const c = $app.querySelector('#code').value.trim().toUpperCase();
-      profile.name = $app.querySelector('#name').value.trim();
-      store.set('profile', profile);
-      if (!session || session.code !== c) session = { code: c, pid: null };
-      join(false);
-    };
-  }
+  const reset = () => { stopGamepad(); state = null; lastSig = ''; $app.innerHTML = ''; };
+  socket.on('kicked', reset);
+  socket.on('roomError', reset);
 
   const act = msg => socket.emit('act', msg);
   const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { /* not supported */ } };
@@ -75,9 +40,9 @@
   // Only rebuild the screen when this player's view actually changed,
   // so typing and drawing aren't interrupted by other players' actions.
   function render(force) {
-    if (!state || !joined && !state.me) return;
+    if (!state || !state.me || state.state !== 'game') return;
     const v = state.view;
-    const sig = JSON.stringify([v, state.me, state.state, v.type === 'lobby' ? state.players.length + state.leaderId : 0]);
+    const sig = JSON.stringify([v, state.me, state.state]);
     if (!force && sig === lastSig) return;
     lastSig = sig;
     if (v.type !== 'kart') stopGamepad();
@@ -97,18 +62,6 @@
 
   const V = {
     wait(v) { screen(msg('📺', 'Look at the big screen!', esc(v.msg || ''))); },
-
-    lobby() {
-      if (state.me.isLeader && games.length) {
-        const groups = ['Family', 'Bible'].map(c => `<div class="lbl" style="margin-top:6px">${c === 'Family' ? '🏠 Family' : '📖 Bible'} games</div><div class="vlist">${games.filter(g => g.category === c).map(g => `<button data-ctl="start" data-game="${g.key}">${g.emoji} ${esc(g.name)}</button>`).join('')}</div>`).join('');
-        screen(`<div class="center"><h2>You're the party leader 👑</h2><div class="muted">Pick a game (or let the host choose on the TV)</div></div>${groups}`);
-      } else screen(msg(state.me.emoji, "You're in!", `${state.players.filter(p => p.connected).length} players in room ${esc(state.code)}.<br>Waiting for a game to start…`));
-    },
-
-    final(v) {
-      const medal = ['🥇', '🥈', '🥉'][v.rank - 1] || '🎮';
-      screen(msg(medal, `You placed #${v.rank} of ${v.total}`, `${v.score} points in ${esc(v.game)}`));
-    },
 
     quiz(v) {
       if (v.phase === 'intro') return screen(msg('🧠', esc(v.title), 'Get ready…'));

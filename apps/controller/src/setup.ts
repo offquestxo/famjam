@@ -1,4 +1,14 @@
-// Runs before the screen script: defines window.FJ (common.js) and plugs in the network layer.
+// Runs before everything else: defines window.FJ (legacy helpers), creates the one socket the
+// React shell and the legacy game screens share, and plugs in avatar art.
 import '@famjam/ui/common.js';
 import { playerSocket } from '@famjam/ui';
-(window as any).FJ.net = { player: playerSocket };
+import { artUrl, avatarKey } from '@famjam/ui/react';
+
+const FJ = (window as any).FJ;
+FJ.socket = playerSocket();
+// 'connect' fires once at start-up, then after every reconnect. Count them so the React
+// shell (which may mount after the first one) can tell the two apart.
+FJ.connects = 0;
+FJ.socket.on('connect', () => { FJ.connects++; });
+FJ.avatarArt = (p: { avatar?: number }) => (p.avatar == null ? null : artUrl(avatarKey(p.avatar)));
+export const socket = FJ.socket as { on(evt: string, fn: (d: any) => void): unknown; emit(evt: string, data?: unknown, ack?: (d: any) => void): void };
