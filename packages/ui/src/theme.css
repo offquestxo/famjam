@@ -1,0 +1,110 @@
+/* FamJam themes (HANDOFF.md section 4). Set data-theme on a .fj element:
+     light  – family layout C: soft lavender ground, white cards (menus, lobby, phones)
+     stage  – family layout A: deep purple stage, glossy cards (in-game TV moments)
+     bible  – parchment and gold; Lora italic for scripture
+   Every colour is a token, so the owner's art direction can retune a theme in one place.
+   Classes are prefixed fj- so they never collide with the legacy game screens (app.css). */
+@import '@fontsource-variable/fredoka';
+@import '@fontsource/lora/400-italic.css';
+@import '@fontsource/lora/500-italic.css';
+
+.fj {
+  --font-ui: 'Fredoka Variable', 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --font-scripture: 'Lora', Georgia, serif;
+  /* Answer colours and shapes: red ▲, blue ◆, yellow ●, teal ■ (same in every theme). */
+  --ans0: #ff4d6d; --ans1: #4d96ff; --ans2: #ffc23d; --ans3: #2ec4b6;
+  --good: #1fb26b; --bad: #e5484d;
+  --r-lg: 24px; --r-md: 16px; --r-sm: 10px;
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background: var(--bg-grad), var(--bg);
+  background-size: cover;
+  min-height: 100%;
+}
+[data-theme='light'] {
+  --bg: #f1ecff; --bg-grad: radial-gradient(1200px 700px at 15% -10%, #ffffff 0%, transparent 60%);
+  --surface: #ffffff; --surface-2: #f6f3ff; --line: #e4dcff;
+  --ink: #2a1f4d; --ink-soft: #6d6491; --accent: #6c4cf1; --accent-ink: #ffffff; --gold: #f5a524;
+  --shadow: 0 10px 30px rgba(76, 52, 168, .12), 0 2px 6px rgba(76, 52, 168, .08);
+  --press: 0 5px 0 #4b2fc4;
+}
+[data-theme='stage'] {
+  --bg: #1b1035; --bg-grad: radial-gradient(1200px 800px at 20% 0%, #3a1f7a 0%, transparent 70%);
+  --surface: rgba(255, 255, 255, .1); --surface-2: rgba(255, 255, 255, .16); --line: rgba(255, 255, 255, .18);
+  --ink: #ffffff; --ink-soft: #c9bfff; --accent: #ffd23f; --accent-ink: #2b1a00; --gold: #ffd23f;
+  --shadow: 0 12px 30px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .25);
+  --press: 0 5px 0 #b8901a;
+}
+[data-theme='bible'] {
+  --bg: #f4e7c8; --bg-grad: radial-gradient(1100px 700px at 80% -10%, #fff6dd 0%, transparent 65%);
+  --surface: #fffaf0; --surface-2: #f8efd9; --line: #e3cf9f;
+  --ink: #3b2a17; --ink-soft: #7a6244; --accent: #b8862b; --accent-ink: #ffffff; --gold: #c9962b;
+  --shadow: 0 10px 28px rgba(120, 82, 20, .16), 0 2px 6px rgba(120, 82, 20, .1);
+  --press: 0 5px 0 #8c6418;
+}
+.fj *, .fj *::before, .fj *::after { box-sizing: border-box; }
+.fj button { font-family: inherit; cursor: pointer; border: 0; color: inherit; background: none; }
+.fj input, .fj select, .fj textarea { font-family: inherit; }
+.fj .fj-scripture { font-family: var(--font-scripture); font-style: italic; }
+.fj .fj-muted { color: var(--ink-soft); }
+.fj h1, .fj h2, .fj h3 { margin: 0; font-weight: 700; line-height: 1.1; }
+
+/* ---------- Building blocks ---------- */
+.fj-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 20px; }
+.fj-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 18px;
+  padding: 12px 20px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); transition: transform .08s; }
+.fj-btn:active { transform: translateY(2px); }
+.fj-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; box-shadow: var(--press); }
+.fj-btn.primary:active { box-shadow: none; transform: translateY(4px); }
+.fj-btn.small { font-size: 15px; padding: 7px 12px; border-radius: var(--r-sm); }
+.fj-btn[disabled] { opacity: .45; pointer-events: none; }
+.fj-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 4px; border-radius: 999px; background: var(--surface);
+  border: 1px solid var(--line); font-weight: 600; box-shadow: var(--shadow); animation: fj-pop .3s; }
+.fj-chip.off { opacity: .45; }
+.fj-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); font-size: 15px; font-weight: 600; }
+.fj-seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 4px; gap: 4px; flex-wrap: wrap; }
+.fj-seg button { padding: 8px 14px; border-radius: 12px; font-weight: 600; font-size: 16px; color: var(--ink-soft); }
+.fj-seg button.on { background: var(--accent); color: var(--accent-ink); }
+.fj-field { width: 100%; padding: 14px 16px; border-radius: var(--r-md); border: 2px solid var(--line); background: var(--surface); color: var(--ink); font-size: 20px; outline: none; }
+.fj-field:focus { border-color: var(--accent); }
+.fj-label { font-size: 14px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.fj-row { display: flex; gap: 12px; align-items: center; }
+.fj-col { display: flex; flex-direction: column; gap: 12px; }
+.fj-grow { flex: 1; }
+.fj-shape0::before { content: '▲'; } .fj-shape1::before { content: '◆'; } .fj-shape2::before { content: '●'; } .fj-shape3::before { content: '■'; }
+@keyframes fj-pop { from { transform: scale(.6); opacity: 0; } }
+
+/* ---------- Art slots ---------- */
+.fj-art { display: block; object-fit: contain; }
+.fj-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; overflow: hidden;
+  border: 2px dashed color-mix(in srgb, var(--ink-soft) 55%, transparent); border-radius: var(--r-md); color: var(--ink-soft);
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--ink-soft) 8%, transparent) 0 10px, transparent 10px 20px); font-size: 12px; line-height: 1.2; padding: 6px; }
+.fj-ph b { font-size: 13px; color: var(--ink); word-break: break-all; }
+.fj-ph .glyph { font-size: 2.2em; line-height: 1; }
+
+/* ---------- Avatars ---------- */
+.fj-avatar { --size: 44px; width: var(--size); height: var(--size); border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  font-size: calc(var(--size) * .55); border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); overflow: hidden; position: relative; }
+.fj-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.fj-avatar .slot { position: absolute; bottom: -2px; right: -2px; font-size: 9px; background: rgba(0, 0, 0, .55); color: #fff; border-radius: 6px; padding: 0 3px; }
+
+/* ---------- Owl ---------- */
+.fj-owl { display: flex; align-items: flex-end; gap: 10px; }
+.fj-owl .fj-ph, .fj-owl img { width: var(--owl, 140px); height: var(--owl, 140px); flex: none; }
+.fj-bubble { position: relative; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 12px 18px; font-size: 20px; font-weight: 600; margin-bottom: 30%; max-width: 420px; }
+.fj-bubble::after { content: ''; position: absolute; left: -10px; bottom: 18px; border: 10px solid transparent; border-right-color: var(--surface); border-left: 0; }
+
+/* ---------- Floating reactions (TV) ---------- */
+.fj-reactions { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+.fj-float { position: absolute; bottom: -80px; display: flex; flex-direction: column; align-items: center; animation: fj-rise 3.2s ease-out forwards; }
+.fj-float .e { font-size: 64px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .25)); }
+.fj-float .fj-avatar { --size: 30px; margin-top: -10px; }
+@keyframes fj-rise { 0% { transform: translateY(0) scale(.6); opacity: 0; } 12% { opacity: 1; transform: translateY(-12vh) scale(1.1); }
+  100% { transform: translateY(-85vh) translateX(var(--drift, 0px)) scale(1); opacity: 0; } }
+
+/* ---------- Toasts ---------- */
+.fj-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 60; background: var(--ink); color: var(--bg); padding: 12px 20px; border-radius: 14px; font-weight: 600; box-shadow: var(--shadow); animation: fj-pop .2s; }
+
+/* ---------- Modal ---------- */
+.fj-modal { position: fixed; inset: 0; z-index: 40; background: rgba(20, 12, 40, .45); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.fj-modal > .fj-card { width: min(1100px, 100%); max-height: 100%; overflow: auto; }

@@ -1,0 +1,13 @@
+// Art lookup: files in the repo's art/ folder, found at build time by name.
+// art/owl/owl.wave.png → key 'owl.wave'. Subfolders are only for tidiness.
+const files = import.meta.glob('../../../../art/**/*.{png,webp,jpg,jpeg,svg,gif}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+const byKey: Record<string, string> = {};
+for (const [path, url] of Object.entries(files)) {
+  const name = path.split('/').pop()!;
+  byKey[name.slice(0, name.lastIndexOf('.'))] = url;
+}
+
+/** URL of the art for a slot, or null when it has not been made yet. */
+export function artUrl(key: string): string | null { return byKey[key] ?? null; }
+export const artKeys = () => Object.keys(byKey);

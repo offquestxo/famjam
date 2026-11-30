@@ -1,0 +1,52 @@
+// Art slots: show the owner's file for a key, or a labelled placeholder until it exists.
+import type { CSSProperties, ReactNode } from 'react';
+import { AVATAR_GLYPHS } from '@famjam/engine/constants';
+import { artUrl } from '../art/art.ts';
+import { MANIFEST, avatarKey, type OwlPose } from '../art/manifest.ts';
+
+/** Manifest size for a key (exact key, or the family it belongs to, e.g. avatar.07 → avatar.{01-16}). */
+export function slotSize(key: string): string {
+  const exact = MANIFEST.find(s => s.key === key);
+  if (exact) return exact.size;
+  const fam = MANIFEST.find(s => s.key.includes('{') && key.startsWith(s.key.slice(0, s.key.indexOf('{'))));
+  return fam ? fam.size : '';
+}
+
+export function Art({ k, width, height, glyph, label, className = '', style }: {
+  k: string; width?: number | string; height?: number | string; glyph?: ReactNode; label?: string; className?: string; style?: CSSProperties;
+}) {
+  const url = artUrl(k);
+  if (url) return <img className={`fj-art ${className}`} src={url} alt={label || ''} style={{ width, height, ...style }} draggable={false} />;
+  return (
+    <div className={`fj-ph ${className}`} style={{ width, height, ...style }} title={`Art slot ${k} (${slotSize(k)})`} data-art={k}>
+      {glyph != null && <span className="glyph">{glyph}</span>}
+      {label && <span>{label}</span>}
+      <b>{k}</b><span>{slotSize(k)}</span>
+    </div>
+  );
+}
+
+export interface AvatarLike { avatar?: number; emoji?: string; color?: string; name?: string }
+
+/** A player's avatar: their character art, or the slot's fallback glyph on their colour. */
+export function Avatar({ p, size = 44, showSlot = false }: { p: AvatarLike; size?: number; showSlot?: boolean }) {
+  const slot = p.avatar ?? Math.max(0, AVATAR_GLYPHS.indexOf(p.emoji || ''));
+  const url = artUrl(avatarKey(slot));
+  return (
+    <span className="fj-avatar" style={{ '--size': size + 'px', background: p.color || '#ccc' } as CSSProperties} title={p.name} data-art={avatarKey(slot)}>
+      {url ? <img src={url} alt="" draggable={false} /> : AVATAR_GLYPHS[slot] || p.emoji}
+      {showSlot && !url && <span className="slot">{slot + 1}</span>}
+    </span>
+  );
+}
+
+/** The owl host. Bible games dress it in its Bible outfit. Captions show in a speech bubble. */
+export function Owl({ pose = 'idle', bible = false, caption, size = 140 }: { pose?: OwlPose; bible?: boolean; caption?: ReactNode; size?: number }) {
+  const k = bible ? `owl.bible.${pose}` : `owl.${pose}`;
+  return (
+    <div className="fj-owl" style={{ '--owl': size + 'px' } as CSSProperties}>
+      <Art k={k} glyph="🦉" />
+      {caption && <div className="fj-bubble">{caption}</div>}
+    </div>
+  );
+}

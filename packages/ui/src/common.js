@@ -9,7 +9,13 @@
     get(k, d) { try { const v = localStorage.getItem('fj_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('fj_' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
   };
-  FJ.avatar = (p, extra = '') => p ? `<span class="avatar ${extra}" style="background:${FJ.esc(p.color)}">${FJ.esc(p.emoji)}</span>` : '';
+  // Character art when the slot has it (FJ.avatarArt is set by the app), else the slot's glyph.
+  FJ.avatar = (p, extra = '') => {
+    if (!p) return '';
+    const url = FJ.avatarArt && FJ.avatarArt(p);
+    const inner = url ? `<img src="${FJ.esc(url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` : FJ.esc(p.emoji);
+    return `<span class="avatar ${extra}" style="background:${FJ.esc(p.color)};overflow:hidden">${inner}</span>`;
+  };
   FJ.timerHtml = v => v && v.endsAt ? `<div class="timer" data-ends="${v.endsAt}" data-dur="${v.duration}"><span></span></div>` : '';
 
   // One animation loop keeps every countdown ring in sync with the server clock.

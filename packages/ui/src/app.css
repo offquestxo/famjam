@@ -1,7 +1,7 @@
 :root {
   --bg1: #1b1035; --bg2: #3a1f7a; --ink: #ffffff; --muted: #c9bfff; --card: rgba(255,255,255,.08); --card2: rgba(255,255,255,.14);
   --a0: #ff4d6d; --a1: #4d96ff; --a2: #ffb627; --a3: #2ec4b6; --good: #22c55e; --bad: #ef4444; --gold: #ffd23f;
-  --radius: 18px; --font: 'Fredoka', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius: 18px; --font: 'Fredoka Variable', 'Fredoka', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }

@@ -1,0 +1,87 @@
+// The asset manifest: every art slot the apps use, by key.
+//
+// To add art, save a file named by its key into the repo's art/ folder (any subfolder),
+// e.g. art/owl/owl.wave.png, then rebuild. The slot shows it with no code change.
+// Missing art shows a labelled placeholder. `npm run art:manifest` writes art/MANIFEST.csv.
+//
+// Keys with {braces} are families of slots: one file per value (e.g. avatar.01 … avatar.16).
+// `prompt` is the owner's slot for the image-generation prompt; `brief` says what the slot shows.
+
+export interface ArtSlot {
+  key: string;
+  group: string;
+  /** Pixel size (w×h) to export at; 3D models give the target size on screen. */
+  size: string;
+  format: 'png' | 'webp' | 'jpg' | 'svg' | 'glb';
+  count: number;
+  usedIn: string;
+  /** Build phase that first shows this slot (HANDOFF.md section 9). */
+  phase: number;
+  brief: string;
+  prompt: string;
+}
+
+const s = (key: string, group: string, size: string, format: ArtSlot['format'], count: number, usedIn: string, phase: number, brief: string): ArtSlot =>
+  ({ key, group, size, format, count, usedIn, phase, brief, prompt: '' });
+
+/** Owl poses. Placeholder list for the owner to adjust; the Bible outfit has the same poses. */
+export const OWL_POSES = ['idle', 'wave', 'talk', 'think', 'cheer', 'gasp', 'sad', 'point'] as const;
+export type OwlPose = typeof OWL_POSES[number];
+
+export const AVATAR_SLOTS = 16;
+export const avatarKey = (i: number) => `avatar.${String(i + 1).padStart(2, '0')}`;
+
+export const GAME_KEYS = [
+  'party-kart', 'family-trivia', 'mystery-box', 'doodle-duel', 'sketch-guess', 'most-likely', 'guesstimate',
+  'bible-trivia', 'finish-verse', 'who-said-it', 'bible-bluff', 'bible-sketch', 'bible-timeline',
+];
+
+export const MANIFEST: ArtSlot[] = [
+  // Brand and backgrounds
+  s('logo', 'brand', '1200x400', 'png', 1, 'TV lobby, phone join screen', 2, 'FamJam wordmark (working name), transparent background'),
+  s('bg.family.light', 'backgrounds', '1920x1080', 'webp', 1, 'TV menus and lobby (family light theme)', 2, 'Soft lavender ground, subtle shapes, lots of calm space for white cards'),
+  s('bg.family.stage', 'backgrounds', '1920x1080', 'webp', 1, 'TV in-game (family stage theme)', 2, 'Deep purple/blue stage with soft glossy light, room for answer cards'),
+  s('bg.bible', 'backgrounds', '1920x1080', 'webp', 1, 'TV menus and games (Bible theme)', 2, 'Warm parchment with golden light, painterly storybook texture'),
+  s('bg.phone.family', 'backgrounds', '1080x1920', 'webp', 1, 'Phone screens (family)', 2, 'Light lavender, quiet pattern'),
+  s('bg.phone.bible', 'backgrounds', '1080x1920', 'webp', 1, 'Phone screens (Bible)', 2, 'Parchment, quiet texture'),
+
+  // Host character
+  ...OWL_POSES.map(p => s(`owl.${p}`, 'owl', '1024x1024', 'png', 1, 'TV lobby, intros, reveals, final', 2, `Owl mascot, ${p} pose, stylized 3D, transparent background`)),
+  ...OWL_POSES.map(p => s(`owl.bible.${p}`, 'owl', '1024x1024', 'png', 1, 'Bible games', 2, `Owl in Bible-themed outfit, ${p} pose, transparent background`)),
+
+  // Players
+  s('avatar.{01-16}', 'avatars', '512x512', 'png', AVATAR_SLOTS, 'Phone avatar picker, TV lobby, leaderboards, awards; PartyKart drivers', 2, 'Illustrated character, stylized 3D, head and shoulders, transparent background'),
+
+  // Menus and awards
+  s('game.{game-key}', 'menus', '640x400', 'webp', GAME_KEYS.length, 'TV game picker, phone leader picker', 2, `Game tile art. Keys: ${GAME_KEYS.join(', ')}`),
+  s('award.badge', 'awards', '512x512', 'png', 1, 'Final screen award cards', 2, 'Trophy/ribbon badge, transparent background'),
+  s('award.badge.bible', 'awards', '512x512', 'png', 1, 'Final screen award cards (Bible games)', 2, 'Laurel/scroll badge in gold, transparent background'),
+
+  // Later phases (listed now so the art can be made in parallel)
+  s('kart.body.{name}', 'partykart', 'model, ~5k tris', 'glb', 0, 'PartyKart karts', 3, 'Kart body, stylized 3D; count set with the customization phase'),
+  s('kart.track.{name}', 'partykart', '1280x720 thumb + glb', 'glb', 6, 'PartyKart tracks (e.g. Meadow, Beach, Snow, Candy, Desert, Space)', 3, 'Track model plus a menu thumbnail'),
+  s('pic.question.{content-id}', 'family pictures', '1600x900', 'webp', 0, 'Family Trivia picture questions', 4, 'One per picture question'),
+  s('pic.answer.{content-id}.{1-4}', 'kids picture answers', '512x512', 'png', 0, 'Kids picture answers (trivia, Finish the Verse)', 4, 'One per answer option'),
+  s('sticker.family.{name}', 'stickers', '256x256', 'png', 0, 'Drawing kit (family games)', 6, 'Kid sticker, transparent background'),
+  s('sticker.bible.{name}', 'stickers', '256x256', 'png', 0, 'Drawing kit (Bible games): animals, nature, people shapes, objects', 6, 'Bible sticker, transparent background'),
+  s('frame.gold', 'frames', '1200x1200', 'png', 1, 'Doodle Duel art-museum frame', 6, 'Gold picture frame, transparent centre'),
+  s('frame.parchment', 'frames', '1600x1000', 'webp', 1, 'Bible Sketch canvas', 6, 'Parchment drawing surface'),
+  s('frame.scroll', 'frames', '1600x600', 'png', 1, 'Finish the Verse scroll unroll', 7, 'Scroll ends and paper, in pieces for the unroll animation'),
+  s('bible.portrait.{speaker}', 'portraits', '768x1024', 'png', 60, 'Who Said It? portrait cards', 7, 'Speaker portrait, one art style; God and Jesus symbolic only (light, crown, lamb), never a face'),
+  s('bible.scene.{content-id}', 'scenes', '1600x900', 'webp', 0, 'Who Said It? / Bible Bluff reveals', 7, 'Scene illustration, painterly storybook'),
+  s('bible.timeline.{content-id}.{n}', 'timeline cards', '600x400', 'webp', 0, 'Bible Timeline event cards', 7, 'Illustrated event card'),
+];
+
+/** Every concrete key the Phase 2 screens ask for (used by the placeholder check). */
+export const PHASE2_KEYS = [
+  'logo', 'bg.family.light', 'bg.family.stage', 'bg.bible', 'bg.phone.family', 'bg.phone.bible', 'award.badge', 'award.badge.bible',
+  ...OWL_POSES.flatMap(p => [`owl.${p}`, `owl.bible.${p}`]),
+  ...Array.from({ length: AVATAR_SLOTS }, (_, i) => avatarKey(i)),
+  ...GAME_KEYS.map(k => `game.${k}`),
+];
+
+export function manifestCsv(): string {
+  const cols: (keyof ArtSlot)[] = ['key', 'group', 'size', 'format', 'count', 'usedIn', 'phase', 'brief', 'prompt'];
+  const q = (v: unknown) => { const t = String(v); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  return [cols.join(','), ...MANIFEST.map(r => cols.map(c => q(c === 'count' && !r.count ? 'per item' : r[c])).join(','))].join('\n') + '\n';
+}
