@@ -6,3 +6,4 @@ dist/
 workers/party/public/
 *.tsbuildinfo
 .dev.vars
+.claude/

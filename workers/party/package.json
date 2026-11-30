@@ -4,10 +4,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --ip 0.0.0.0",
+    "dev": "wrangler dev --ip 0.0.0.0 --var CONTENT_DRAFTS:1",
     "deploy": "wrangler deploy",
     "test": "node --experimental-strip-types test/run.ts"
   },
-  "dependencies": { "@famjam/engine": "*", "@famjam/content": "*", "partyserver": "^0.5.10" },
-  "devDependencies": { "wrangler": "^4.169.1", "@cloudflare/workers-types": "^5.20261129.1", "partysocket": "^1.3.0", "ws": "^8.23.1" }
+  "dependencies": {
+    "@famjam/engine": "*",
+    "@famjam/content": "*",
+    "partyserver": "^0.5.10"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1",
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "partysocket": "^1.3.0",
+    "ws": "^8.23.1"
+  }
 }

@@ -1,6 +1,6 @@
 // Doodle Duel: everyone draws the same prompt, then votes for the best drawing.
 // Drawings are large, so they live in room blobs ('doodle:<pid>'), not in the game state,
-// and go to the TV one image per message (a Workers WebSocket message is capped at 1 MiB).
+// and go to the TV one image per message so no single message gets large.
 import type { Prompt } from '@famjam/content';
 import type { GameEngine } from '../types.ts';
 import { sample, shuffle, sub } from '../util.ts';

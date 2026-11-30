@@ -14,8 +14,8 @@
     "dev:legacy": "node --watch server/index.js",
     "test": "node test/bots.js",
     "test:browser": "python3 test/browser_test.py",
-    "build": "npm run build -w @famjam/clients",
-    "dev": "npm run dev -w @famjam/party",
+    "build": "rm -rf workers/party/public && npm run build -w @famjam/host && npm run build -w @famjam/controller",
+    "dev": "npm run build && npm run dev -w @famjam/party",
     "typecheck": "tsc -b",
     "test:engine": "npm test -w @famjam/engine",
     "test:party": "npm test -w @famjam/party"

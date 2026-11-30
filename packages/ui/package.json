@@ -3,6 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts", "./app.css": "./src/app.css" },
-  "dependencies": { "partysocket": "^1.3.0", "qrcode": "^1.5.4" }
+  "exports": {
+    ".": "./src/index.ts",
+    "./app.css": "./src/app.css",
+    "./common.js": "./src/common.js"
+  },
+  "dependencies": {
+    "partysocket": "^1.3.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6"
+  }
 }
