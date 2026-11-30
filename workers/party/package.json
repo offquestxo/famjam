@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "wrangler dev --ip 0.0.0.0 --var CONTENT_DRAFTS:1",
     "deploy": "wrangler deploy",
-    "test": "node --experimental-strip-types test/run.ts"
+    "test": "node test/run.ts"
   },
   "dependencies": {
     "@famjam/engine": "*",
