@@ -175,7 +175,7 @@ describe('no tells in multiple choice', () => {
       let last = -1;
       for (let i = 0; i < 2000 && sim.state.state !== 'final'; i++) {
         const v = sim.hostView();
-        if (v.type === 'quiz' && v.phase === 'reveal' && v.round !== last) { last = v.round; for (const c of v.cards) pos[c.answer]++; }
+        if (v.type === 'trivia' && v.phase === 'reveal' && v.qn !== last) { last = v.qn; for (const c of v.cards) if (c.options.length === 4) pos[c.answer]++; }
         let acted = false; for (const b of sim.bots) acted = sim.act(b) || acted;
         if (!acted) { sim.now = Math.max(sim.now, nextAlarm(sim.state)); sim.send({ t: 'tick', now: sim.now }); }
       }

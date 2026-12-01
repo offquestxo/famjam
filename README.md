@@ -7,13 +7,13 @@ The TV (or laptop) shows the game. Everyone plays from their phone or iPad, with
 | | Game | How it plays | Players |
 |---|---|---|---|
 | 🏎️ | **PartyKart** | 3D kart race on the TV; each phone is a landscape gamepad (steer, gas, brake, item). Meadow and Beach tracks, 3 laps, themed items, CPU karts fill the grid to 4. | 1–8 per race |
-| 🧠 | **Family Trivia** | Multiple choice with **age-matched questions**: Kids, Teens and Adults each get their own question in the same round. | 1+ |
+| 🧠 | **Family Trivia** | Age-matched questions (Kids, Teens and Adults each get their own in the same round). 3 rounds of 3 with a category vote before each, streak bonus, -100 for wrong answers in round 3, one 50/50, Double and Steal each, a wager on question 10, and **Know Your Family** ("Who said this?" from lobby answers). Picture and sound questions. | 1+ |
 | 📦 | **Mystery Box** | Weird-but-true facts with a blank. Everyone writes a convincing fake, then votes for the truth. | 2+ |
 | 🎨 | **Doodle Duel** | Everyone draws the same silly prompt on their phone, then votes for the best drawing. | 2+ |
 | ✏️ | **Sketch & Guess** | One player draws, streamed live to the TV. Everyone else races to type the word. | 2+ |
 | 👉 | **Most Likely To** | Vote for the player who fits the prompt. Match the majority to score. | 2+ |
 | 🔢 | **Guesstimate** | Guess a number. Closest wins, and an exact guess earns a bonus. | 1+ |
-| 📖 | **Bible Trivia** | Age-matched Bible questions (Kids / Teens / Adults). | 1+ |
+| 📖 | **Bible Trivia** | Same rules as Family Trivia, with Bible questions, plus a memory verse bonus when verses are approved. | 1+ |
 | 📜 | **Finish the Verse** | Pick the right ending to a KJV verse. | 1+ |
 | 🗣️ | **Who Said It?** | Famous Bible quotes: pick the speaker. | 1+ |
 | 🐑 | **Bible Bluff** | Real (and odd) Bible details with a blank. Write a fake, find the truth. | 2+ |
@@ -51,11 +51,12 @@ npm test                 # typecheck, engine unit tests, build, then bots / edge
 npm run test:browser       # Playwright: TV + 3 phones through every game; needs a fast-timer server, see the top of test/browser_test.py; screenshots in test/shots
 npm run test:kart-browser  # Playwright: PartyKart with touch phones: two-thumb gamepad, input reaches the TV race (landscape and rotation-locked portrait), pinch/double-tap zoom guard (one phone imitates iOS zoom), Fix zoom, relay, full race
 npm run test:draw          # Playwright: drawing pads start blank in every new game
+npm run test:trivia        # Playwright: TV + 3 phones play a whole Family Trivia game (votes, power-ups, Know Your Family, wager)
 ```
 
 ## Art
 
-Every picture in the apps is a named slot. Until its art exists, a slot shows a labelled placeholder with its key and size. To add art, save a file named by its key into `art/` (for example `art/owl/owl.wave.png`) and rebuild; no code changes. `npm run art:manifest` writes `art/MANIFEST.csv` (key, size, format, where used, prompt column) and lists which slots are still empty. See `art/README.md`.
+Every picture in the apps is a named slot. Until its art exists, a slot shows a labelled placeholder with its key and size. To add art, save a file named by its key into `art/` (for example `art/owl/owl.wave.png`) and rebuild; no code changes. Sound works the same way: `snd.question.<id>` for sound questions and `voice.<id>` for the owl reading a question (mp3; the owl stays silent until its file exists). Content ids with slashes use dots in the key. `npm run art:manifest` writes `art/MANIFEST.csv` (key, size, format, where used, prompt column) and lists which slots are still empty. See `art/README.md`.
 
 ## How it's built
 

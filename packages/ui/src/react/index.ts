@@ -1,4 +1,4 @@
-export { Art, Avatar, Owl, slotSize, type AvatarLike } from './Art.tsx';
+export { Art, Avatar, Owl, slotSize, slotKey, artHtml, type AvatarLike } from './Art.tsx';
 export { Reactions } from './Reactions.tsx';
 export { useToast } from './toast.tsx';
 export { artUrl, artKeys } from '../art/art.ts';

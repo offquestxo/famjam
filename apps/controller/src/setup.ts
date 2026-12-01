@@ -2,7 +2,7 @@
 // React shell and the legacy game screens share, and plugs in avatar art.
 import '@famjam/ui/common.js';
 import { playerSocket } from '@famjam/ui';
-import { artUrl, avatarKey } from '@famjam/ui/react';
+import { artUrl, artHtml, avatarKey, slotKey } from '@famjam/ui/react';
 
 const FJ = (window as any).FJ;
 FJ.socket = playerSocket();
@@ -11,4 +11,7 @@ FJ.socket = playerSocket();
 FJ.connects = 0;
 FJ.socket.on('connect', () => { FJ.connects++; });
 FJ.avatarArt = (p: { avatar?: number }) => (p.avatar == null ? null : artUrl(avatarKey(p.avatar)));
+// Art and sound slots for the legacy game screens (content ids become dotted slot keys).
+FJ.artHtml = artHtml;
+FJ.slotUrl = (k: string) => artUrl(slotKey(k));
 export const socket = FJ.socket as { on(evt: string, fn: (d: any) => void): unknown; emit(evt: string, data?: unknown, ack?: (d: any) => void): void };

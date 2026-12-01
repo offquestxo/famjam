@@ -52,6 +52,23 @@ import { startKart } from './kart3d.ts';
     lastSec = s;
   });
 
+  // Trivia: when a question opens, the owl reads it (voice slot) and a sound question plays
+  // its clip, if those files exist. Silent until the owner adds them.
+  let triviaKey = '', clip = null;
+  function playClips(keys) {
+    const urls = keys.map(k => FJ.slotUrl(k)).filter(Boolean);
+    if (clip) clip.pause();
+    const next = () => { const u = urls.shift(); if (!u || FJ.muted) return; clip = new Audio(u); clip.onended = next; clip.play().catch(() => {}); };
+    next();
+  }
+  function triviaSound(v) {
+    const k = `${v.qn}|${v.phase}`;
+    if (v.phase !== 'question' || k === triviaKey) return;
+    triviaKey = k;
+    playClips([...v.cards.map(c => c.voice).filter(Boolean), ...v.cards.map(c => c.snd).filter(Boolean)]);
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-snd]'); if (b) playClips([b.dataset.snd]); });
+
   function control(msg) {
     FJ.unlockAudio();
     socket.emit('control', msg, res => { if (res && res.error) toast(res.error); });
@@ -123,6 +140,53 @@ import { startKart } from './kart3d.ts';
         const gains = Object.fromEntries(v.results.map(r => [r.id, r.gained]));
         $main.innerHTML = `<div class="split"><div class="qwrap" style="grid-template-columns:repeat(${v.cards.length},1fr)">${cards}</div>${boardHtml(v.board, 'Leaderboard', gains)}</div>`;
       } else $main.innerHTML = `<div class="qwrap" style="grid-template-columns:repeat(${v.cards.length},1fr)">${cards}</div>`;
+    },
+
+    // Family Trivia and Bible Trivia (packages/engine/src/games/trivia.ts).
+    trivia(v) {
+      const tag = v.bonus ? '⭐ Bonus question' : v.final ? '💰 Final question' : v.phase === 'vote' ? `Round ${v.round} of 3` : v.qn ? `Round ${v.round} · Question ${v.qn} of ${v.questions}` : '';
+      const extra = (tag ? `<span class="pill" style="font-size:20px">${tag}</span>` : '') + (v.phase === 'question' ? `<span class="pill" style="font-size:20px">✋ ${v.answered}/${v.total} answered</span>` : '');
+      $header.innerHTML = `<span style="font-size:34px">${esc(v.emoji)}</span><span class="title">${esc(v.title)}</span><span class="grow"></span>${extra}${['question', 'vote', 'wager'].includes(v.phase) ? timerHtml(v) : ''}`;
+      if (v.phase === 'intro') {
+        const how = v.bible ? '👶 Kids · 🧑 Teens · 🧓 Adults · 3 rounds · power-ups · a wager to finish' : '👶 Kids · 🧑 Teens · 🧓 Adults each get their own questions · power-ups · a wager to finish';
+        $main.innerHTML = introHtml(v, how) + (v.memory ? `<div class="tmem"><div class="muted">Memory verse · ${esc(v.memory.translation)}</div><div class="mtext">“${esc(v.memory.text)}”</div><b>${esc(v.memory.ref)}</b></div>` : '');
+        return;
+      }
+      if (v.phase === 'vote') {
+        $main.innerHTML = `<div class="center grow" style="gap:28px"><div class="huge">Pick a category!</div><div class="muted big">Vote on your phone</div>
+          <div class="tcats">${v.choices.map(c => `<div class="tcat"><div class="ce">${esc(c.emoji)}</div><div class="cl">${esc(c.label)}</div><div class="cv">${c.voters.map(p => avatar(p)).join('')}</div></div>`).join('')}</div>
+          <div class="muted" style="font-size:22px">${v.voted}/${v.total} voted</div></div>`;
+        return;
+      }
+      if (v.phase === 'wager') {
+        $main.innerHTML = `<div class="center grow" style="gap:26px"><div class="ge" style="font-size:110px">💰</div><div class="huge">Final question: place your bets!</div>
+          <div class="pill" style="font-size:28px;padding:12px 24px">${esc(v.cat.emoji)} ${esc(v.cat.label)}</div>
+          <div class="big muted">Bet on your phone: right wins your bet, wrong loses it.</div>
+          <div class="donechips">${v.betting.map(p => avatar(p, p.done ? '' : 'no')).join('')}</div></div>`;
+        return;
+      }
+      const reveal = v.phase === 'reveal';
+      const multi = v.cards.length > 1;
+      const POW = { fifty: '✂️', double: '2×', steal: '🦝' };
+      const cards = v.cards.map(c => `<div class="qcard${multi ? ' multi' : ''}">
+          <div class="row" style="gap:8px">${c.label ? `<span class="pill tier">${c.label === 'Kids' ? '👶' : c.label === 'Teens' ? '🧑' : '🧓'} ${esc(c.label)}</span>` : ''}${c.snd ? `<button class="btn ghost" data-snd="${esc(c.snd)}">🔊 Replay</button>` : ''}</div>
+          ${c.img ? `<div class="tmedia">${FJ.artHtml(c.img, 'Picture')}</div>` : ''}
+          <div class="q">${esc(c.q)}</div>${reveal && c.ref ? `<div class="ref">${esc(c.ref)}</div>` : ''}${reveal && c.quote ? `<div class="tquote">“${esc(c.quote)}”</div>` : ''}
+          <div class="opts${c.options.length === 2 ? ' two' : ''}">${c.options.map((o, i) => `<div class="ans c${i} ${reveal ? (i === c.answer ? 'right' : 'dim') : ''}">${c.pics ? FJ.artHtml(c.pics[i], o, 'tpa') : `<span class="shape">${FJ.SHAPES[i]}</span>`}<span>${esc(o)}</span>${reveal ? `<span class="cnt">${c.counts[i]}</span>` : ''}</div>`).join('')}</div>
+        </div>`).join('');
+      const top = [
+        `<span class="pill">${esc(v.cat.emoji)} ${esc(v.cat.label)}</span>`,
+        v.author ? `<span class="pill">${avatar(v.author)} ${esc(v.author.name)} wrote this one</span>` : '',
+        v.penalty && !reveal ? `<span class="pill" style="background:rgba(239,68,68,.35)">Round 3: wrong answers lose 100</span>` : '',
+        v.powered.length ? `<span class="pill">${v.powered.map(p => `${avatar(p)} ${POW[p.power]}`).join(' ')}</span>` : '',
+      ].filter(Boolean).join('');
+      const body = `<div class="col grow" style="gap:14px;min-height:0"><div class="row" style="gap:10px;flex-wrap:wrap">${top}</div><div class="qwrap" style="grid-template-columns:repeat(${v.cards.length},1fr)">${cards}</div></div>`;
+      if (reveal) {
+        const gains = Object.fromEntries(v.results.filter(r => r.gained > 0).map(r => [r.id, r.gained]));
+        const notes = v.results.filter(r => r.stolen || (r.gained < 0)).map(r => `<div class="tnote">${avatar(r)} ${esc(r.name)} ${r.stolen > 0 ? `stole ${r.stolen} 🦝` : r.stolen < 0 ? `lost ${-r.stolen} to a steal` : `${r.gained}`}</div>`).join('');
+        $main.innerHTML = `<div class="split">${body}<div class="col" style="gap:12px;min-height:0">${boardHtml(v.board, v.final ? 'Final standings' : 'Leaderboard', gains)}${notes}</div></div>`;
+      } else $main.innerHTML = body;
+      triviaSound(v);
     },
 
     bluff(v) {
