@@ -57,3 +57,44 @@ body[data-screen='shell'] #legacy { display: none; }
 .tv-pack-game { width: 220px; font-weight: 600; }
 .tv-custom-list { display: flex; flex-direction: column; gap: 8px; max-height: 40vh; overflow: auto; }
 .tv-custom { padding: 6px 0; border-bottom: 1px solid var(--line); }
+
+/* ---------- PartyKart 3D (look from docs/mockups/partykart-3d.html) ---------- */
+.kartstage { background: #0e0b1f; font-family: 'Fredoka Variable', Fredoka, system-ui, sans-serif; color: #fff; }
+.k3 { position: absolute; inset: 0; overflow: hidden; --glass: rgba(16, 12, 34, .72); --gold: #ffd23f; }
+.k3-stage { position: absolute; inset: 0; }
+.k3-stage canvas { display: block; width: 100%; height: 100%; }
+.k3-chip { position: absolute; background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 16px; padding: 10px 14px; z-index: 5; }
+.k3-title { top: 18px; left: 18px; }
+.k3-title b { display: block; font-size: 24px; line-height: 1.1; }
+.k3-title span { font-size: 16px; opacity: .8; }
+.k3-stand { top: 18px; right: 18px; width: 260px; padding: 10px; }
+.k3 .row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 10px; font-weight: 600; font-size: 19px; }
+.k3 .row i { width: 10px; height: 24px; border-radius: 4px; flex: none; }
+.k3 .row small { font-size: 11px; opacity: .6; border: 1px solid currentColor; border-radius: 6px; padding: 0 4px; }
+.k3 .row em { margin-left: auto; font-style: normal; font-size: 15px; opacity: .8; }
+.k3 .row.lead { background: rgba(255, 210, 63, .18); color: var(--gold); }
+.k3-lap { left: 50%; bottom: 20px; transform: translateX(-50%); font-weight: 700; font-size: 26px; white-space: nowrap; }
+.k3-lap .g { color: var(--gold); }
+.k3-cam { left: 18px; bottom: 18px; display: flex; align-items: center; gap: 4px; padding: 5px; }
+.k3-cam span { font-size: 13px; opacity: .7; padding: 0 6px; }
+.k3-cam button { font: 600 16px 'Fredoka Variable', Fredoka, sans-serif; color: #fff; background: none; border: 0; border-radius: 10px; padding: 9px 14px; cursor: pointer; }
+.k3-cam button.on { background: var(--gold); color: #2b1a00; }
+.k3-tags, .k3-arrows { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.k3-tag { position: absolute; left: 0; top: 0; font: 700 16px 'Fredoka Variable', Fredoka, sans-serif; padding: 2px 10px; border-radius: 999px; background: rgba(16, 12, 34, .75); border: 2px solid; white-space: nowrap; will-change: transform; }
+.k3-tag.inked::after { content: ' 🫥'; }
+.k3-arrow { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; will-change: transform; margin: -14px 0 0 -14px; }
+.k3-arrow i { width: 0; height: 0; border: 14px solid transparent; border-left-width: 24px; border-right: 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); transform-origin: 30% 50%; }
+.k3-arrow span { font: 700 14px 'Fredoka Variable', Fredoka, sans-serif; background: rgba(16, 12, 34, .75); padding: 1px 8px; border-radius: 999px; }
+.k3-banner { position: absolute; left: 50%; top: 36%; transform: translate(-50%, -50%) scale(.6); font: 700 clamp(48px, 8vw, 110px) 'Fredoka Variable', Fredoka, sans-serif;
+  color: var(--gold); -webkit-text-stroke: 3px #16102e; opacity: 0; transition: .35s; z-index: 6; pointer-events: none; white-space: nowrap; }
+.k3-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.k3-count { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%) scale(.5); font: 700 200px 'Fredoka Variable', Fredoka, sans-serif; color: #fff;
+  -webkit-text-stroke: 5px #16102e; opacity: 0; transition: transform .25s, opacity .3s; z-index: 7; pointer-events: none; }
+.k3-count.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.k3-count.go { color: var(--gold); }
+.k3-results { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(14, 11, 31, .45); z-index: 8; }
+.k3-results.show { display: flex; animation: fj-pop .35s; }
+.k3-card { background: var(--glass); backdrop-filter: blur(10px); border-radius: 24px; padding: 24px 28px; width: min(520px, 90vw); }
+.k3-card h2 { font-size: 40px; margin: 0 0 12px; text-align: center; }
+.k3-card .row { font-size: 24px; padding: 6px 10px; }
+@media (prefers-reduced-motion: reduce) { .k3-banner, .k3-count { transition: none; } }

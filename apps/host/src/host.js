@@ -1,6 +1,8 @@
 // Host (TV) game screens (legacy, embedded until each game's own phase rebuilds it).
 // The React shell (src/App.tsx) owns the lobby, settings and final screens and shows
 // this one only while a game is running.
+import { startKart } from './kart3d.ts';
+
 (function () {
   const { esc, avatar, timerHtml } = FJ;
   const socket = FJ.socket; // shared with the React shell (see setup.ts)
@@ -194,9 +196,14 @@
       $header.innerHTML = '';
       if (race && race.id === v.raceId) return;
       if (race) race.stop();
-      $main.innerHTML = `<div class="kartstage"><canvas id="kartc"></canvas></div>`;
-      race = FJKart.start(document.getElementById('kartc'), { id: v.raceId, racers: v.racers, laps: v.laps, track: v.track, sfx: FJ.sfx, autopilot: new URLSearchParams(location.search).has('autopilot') },
-        order => socket.emit('hostact', { t: 'kartDone', order }));
+      $main.innerHTML = `<div class="kartstage"></div>`;
+      race = startKart($main.querySelector('.kartstage'), {
+        id: v.raceId, racers: v.racers, laps: v.laps, track: v.track, seed: v.seed, sfx: FJ.sfx,
+        autopilot: new URLSearchParams(location.search).has('autopilot'),
+      }, {
+        tick: m => socket.emit('hostfast', m),
+        done: r => socket.emit('hostact', { t: 'kartDone', ...r }),
+      });
     },
   };
 
