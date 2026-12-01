@@ -1,6 +1,6 @@
 // Art lookup: files in the repo's art/ folder, found at build time by name.
-// art/owl/owl.wave.png → key 'owl.wave'. Subfolders are only for tidiness.
-const files = import.meta.glob('../../../../art/**/*.{png,webp,jpg,jpeg,svg,gif}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+// art/owl/owl.wave.png → key 'owl.wave'; art/kart/kart.body.default.glb → 'kart.body.default'. Subfolders are only for tidiness.
+const files = import.meta.glob('../../../../art/**/*.{png,webp,jpg,jpeg,svg,gif,glb}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 const byKey: Record<string, string> = {};
 for (const [path, url] of Object.entries(files)) {
