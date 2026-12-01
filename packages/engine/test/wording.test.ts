@@ -1,3 +1,4 @@
+/// <reference types="node" />
 // Wording guard (owner rule, HANDOFF.md "Wording and content rules"): nothing players see or hear
 // may say "JW", or use lying language (lie, liar, bluff, fool, fooled). Made-up answers are "decoys".
 // Scans every screen, voice line, award and sample content file, comments included, so a banned
