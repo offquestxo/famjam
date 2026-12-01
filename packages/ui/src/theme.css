@@ -88,9 +88,9 @@
 .fj-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .fj-avatar .slot { position: absolute; bottom: -2px; right: -2px; font-size: 9px; background: rgba(0, 0, 0, .55); color: #fff; border-radius: 6px; padding: 0 3px; }
 
-/* ---------- Owl ---------- */
-.fj-owl { display: flex; align-items: flex-end; gap: 10px; }
-.fj-owl .fj-ph, .fj-owl img { width: var(--owl, 140px); height: var(--owl, 140px); flex: none; }
+/* ---------- Host (Ette) ---------- */
+.fj-host { display: flex; align-items: flex-end; gap: 10px; }
+.fj-host .fj-ph, .fj-host img { width: var(--host, 140px); height: var(--host, 140px); flex: none; }
 .fj-bubble { position: relative; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 12px 18px; font-size: 20px; font-weight: 600; margin-bottom: 30%; max-width: 420px; }
 .fj-bubble::after { content: ''; position: absolute; left: -10px; bottom: 18px; border: 10px solid transparent; border-right-color: var(--surface); border-left: 0; }
 

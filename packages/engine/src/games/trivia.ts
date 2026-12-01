@@ -269,7 +269,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
         tier: t, label: t && t !== 'all' ? TIER_LABEL[t] : null, q: c.q, options: c.options, kind: c.kind,
         img: c.kind === 'pic' && c.id ? `pic.question.${c.id}` : null,
         snd: c.kind === 'snd' && c.id ? `snd.question.${c.id}` : null,
-        voice: c.id || null, // Hoot reads it: slot owl_q_<id> (packages/ui/src/voice)
+        voice: c.id || null, // Ette reads it: slot ette_q_<id> (packages/ui/src/voice)
         pics: c.pics && c.id ? c.pics.map(n => `pic.answer.${c.id}.${n}`) : null,
       });
       const common = () => ({

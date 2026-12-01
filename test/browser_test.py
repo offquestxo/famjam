@@ -76,7 +76,7 @@ async def main():
         check('lobby answer counted on TV', await host.locator('text=✍️1').count() == 1)
         check('reaction floats on TV', await host.locator('.fj-float').count() >= 1)
         check('avatars shown', await host.locator('.tv-chip .fj-avatar').count() == 3)
-        check('art placeholders labelled', await host.locator('[data-art="owl.wave"], [data-art="owl.cheer"]').count() == 1)
+        check('art placeholders labelled', await host.locator('[data-art="ette.wave"], [data-art="ette.cheer"]').count() == 1)
         await host.click('#open-settings'); await host.click('text=Kids vs Adults')
         await host.click('text=Family content'); await host.fill('#custom-text', 'Grandpa can whistle with his nose'); await host.click('#custom-add')
         await asyncio.sleep(0.4)

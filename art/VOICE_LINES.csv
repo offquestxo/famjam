@@ -1,100 +1,108 @@
-file,text,when
-owl_lobby_001.wav,Welcome to FamJam! Grab your phone and scan the code to join.,"TV lobby, nobody has joined yet"
-owl_lobby_002.wav,We've got players! Pick a game when you're ready.,"TV lobby, first player joins"
-owl_intro_party-kart_001.wav,Let's play PartyKart!,PartyKart intro
-owl_intro_family-trivia_001.wav,Let's play Family Trivia!,Family Trivia intro
-owl_intro_mystery-box_001.wav,Let's play Mystery Box!,Mystery Box intro
-owl_intro_doodle-duel_001.wav,Let's play Doodle Duel!,Doodle Duel intro
-owl_intro_sketch-guess_001.wav,Let's play Sketch and Guess!,Sketch and Guess intro
-owl_intro_guesstimate_001.wav,Let's play Guesstimate!,Guesstimate intro
-owl_intro_bible-trivia_001.wav,Let's play Bible Trivia!,Bible Trivia intro
-owl_intro_finish-verse_001.wav,Let's play Finish the Verse!,Finish the Verse intro
-owl_intro_who-said-it_001.wav,Let's play Who Said It!,Who Said It intro
-owl_intro_spot-the-real-one_001.wav,Let's play Spot the Real One!,Spot the Real One intro
-owl_intro_bible-sketch_001.wav,Let's play Bible Sketch!,Bible Sketch intro
-owl_intro_bible-timeline_001.wav,Let's play Bible Timeline!,Bible Timeline intro
-owl_trivia_001.wav,Pick a category on your phone!,Trivia: category vote
-owl_trivia_002.wav,Everyone has their own question. Check the screen!,"Trivia: Kids, Teens and Adults get different questions"
-owl_trivia_003.wav,Confidence Round! How sure are you about the final question?,Trivia: Confidence Round
-owl_trivia_004.wav,Who wrote this one? Know Your Family!,Trivia: Know Your Family question
-owl_decoy_001.wav,The answers are in. Which one is real?,Mystery Box / Spot the Real One: vote
-owl_decoy_002.wav,And the real answer is…,Mystery Box / Spot the Real One: the real answer is revealed
-owl_decoy_003.wav,Final round! Everything counts triple.,Mystery Box / Spot the Real One: final round starts
-owl_final_001.wav,"We have a winner! Well played, everyone.",Final results
-owl_final_002.wav,"What a team effort! Well played, everyone.",Final results with teams
-announcer_kart_001.wav,"Three, two, one, go!",Announcer. PartyKart: the countdown starts
-announcer_kart_002.wav,Final lap!,Announcer. PartyKart: the leader starts the final lap
-announcer_kart_003.wav,And we have a winner!,Announcer. PartyKart: first kart crosses the line
-announcer_kart_004.wav,"Race over! Great driving, everyone.",Announcer. PartyKart: results
-owl_q_family-trivia_sample_easy_0.wav,How many legs does a spider have?,family-trivia: read the question
-owl_q_family-trivia_sample_easy_1.wav,What color do you get when you mix blue and yellow?,family-trivia: read the question
-owl_q_family-trivia_sample_easy_2.wav,What is the biggest planet in our solar system?,family-trivia: read the question
-owl_q_family-trivia_sample_easy_3.wav,"Which animal is called the ""King of the Jungle""?",family-trivia: read the question
-owl_q_family-trivia_sample_easy_4.wav,How many days are in a week?,family-trivia: read the question
-owl_q_family-trivia_sample_easy_5.wav,What do bees make?,family-trivia: read the question
-owl_q_family-trivia_sample_easy_6.wav,What is frozen water called?,family-trivia: read the question
-owl_q_family-trivia_sample_easy_7.wav,Which is the biggest ocean?,family-trivia: read the question
-owl_q_family-trivia_sample_easy_8.wav,How many sides does a triangle have?,family-trivia: read the question
-owl_q_family-trivia_sample_easy_9.wav,"Which animal says ""moo""?",family-trivia: read the question
-owl_q_family-trivia_sample_easy_10.wav,What planet do we live on?,family-trivia: read the question
-owl_q_family-trivia_sample_easy_11.wav,What is a baby dog called?,family-trivia: read the question
-owl_q_family-trivia_sample_easy_12.wav,How many wheels does a tricycle have?,family-trivia: read the question
-owl_q_family-trivia_sample_easy_13.wav,Which fruit is yellow and curved?,family-trivia: read the question
-owl_q_family-trivia_sample_easy_14.wav,What do caterpillars turn into?,family-trivia: read the question
-owl_q_family-trivia_sample_easy_15.wav,True or false: fish can breathe under water.,family-trivia: read the question
-owl_q_family-trivia_sample_easy_16.wav,Which animal is this?,family-trivia: read the question
-owl_q_family-trivia_sample_easy_17.wav,Which animal makes this sound?,family-trivia: read the question
-owl_q_bible-trivia_sample_easy_0.wav,Who built the ark?,bible-trivia: read the question
-owl_q_bible-trivia_sample_easy_1.wav,How many days did God take to create the world before resting?,bible-trivia: read the question
-owl_q_bible-trivia_sample_easy_2.wav,Who was swallowed by a great fish?,bible-trivia: read the question
-owl_q_bible-trivia_sample_easy_3.wav,What did David use to defeat Goliath?,bible-trivia: read the question
-owl_q_bible-trivia_sample_easy_4.wav,In what town was Jesus born?,bible-trivia: read the question
-owl_q_bible-trivia_sample_easy_5.wav,Who was the first man God made?,bible-trivia: read the question
-owl_q_bible-trivia_sample_easy_6.wav,How many disciples did Jesus choose?,bible-trivia: read the question
-owl_q_bible-trivia_sample_easy_7.wav,"Jesus fed 5,000 people with five loaves and two…",bible-trivia: read the question
-owl_q_bible-trivia_sample_easy_8.wav,Who was thrown into the lions' den?,bible-trivia: read the question
-owl_q_bible-trivia_sample_easy_9.wav,What did God put in the sky as a promise after the flood?,bible-trivia: read the question
-owl_q_bible-trivia_sample_easy_10.wav,Who led the Israelites out of Egypt?,bible-trivia: read the question
-owl_q_bible-trivia_sample_easy_11.wav,Whose great strength was connected to his long hair?,bible-trivia: read the question
-owl_q_bible-trivia_sample_easy_12.wav,What was baby Jesus laid in after he was born?,bible-trivia: read the question
-owl_q_bible-trivia_sample_easy_13.wav,Who was the first woman God made?,bible-trivia: read the question
-owl_q_mystery-box_sample_all_0.wav,A group of flamingos is called a blank.,mystery-box: read the question
-owl_q_mystery-box_sample_all_1.wav,An octopus has blank hearts.,mystery-box: read the question
-owl_q_mystery-box_sample_all_2.wav,The national animal of Scotland is the blank.,mystery-box: read the question
-owl_q_mystery-box_sample_all_3.wav,"The dot over a lowercase ""i"" is called a blank.",mystery-box: read the question
-owl_q_mystery-box_sample_all_4.wav,A baby kangaroo is called a blank.,mystery-box: read the question
-owl_q_mystery-box_sample_all_5.wav,Wombat poop is shaped like blank.,mystery-box: read the question
-owl_q_mystery-box_sample_all_6.wav,The plastic tip on the end of a shoelace is called an blank.,mystery-box: read the question
-owl_q_mystery-box_sample_all_7.wav,The inventor of the Pringles can had some of his ashes buried in a blank.,mystery-box: read the question
-owl_q_mystery-box_sample_all_8.wav,"Before alarm clocks, people paid ""knocker-uppers"" to wake them by tapping on their blank.",mystery-box: read the question
-owl_q_mystery-box_sample_all_9.wav,Sea otters hold blank while they sleep so they don't drift apart.,mystery-box: read the question
-owl_q_mystery-box_sample_all_10.wav,Bananas are technically a type of blank.,mystery-box: read the question
-owl_q_mystery-box_sample_all_11.wav,"In Switzerland, it is illegal to own just one blank.",mystery-box: read the question
-owl_q_mystery-box_sample_all_12.wav,Peanuts aren't actually nuts. They are blank.,mystery-box: read the question
-owl_q_mystery-box_sample_all_13.wav,"A ""jiffy"" is a real unit of blank.",mystery-box: read the question
-owl_q_mystery-box_sample_all_14.wav,Honey found in ancient Egyptian tombs was still blank.,mystery-box: read the question
-owl_q_mystery-box_sample_all_15.wav,Cows have best blank and get stressed when separated.,mystery-box: read the question
-owl_q_mystery-box_sample_all_16.wav,A shrimp's heart is located in its blank.,mystery-box: read the question
-owl_q_mystery-box_sample_all_17.wav,The first oranges weren't orange. They were blank.,mystery-box: read the question
-owl_q_mystery-box_sample_all_18.wav,Butterflies taste with their blank.,mystery-box: read the question
-owl_q_mystery-box_sample_all_19.wav,Scotland has over 400 words for blank.,mystery-box: read the question
-owl_q_spot-the-real-one_sample_all_0.wav,Samson killed a thousand Philistines using the jawbone of a blank.,spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_1.wav,Methuselah lived to be blank years old.,spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_2.wav,Zacchaeus climbed a blank tree to see Jesus.,spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_3.wav,God sent blank to feed Elijah bread and meat by the brook.,spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_4.wav,Balaam was scolded by his talking blank.,spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_5.wav,John the Baptist ate locusts and wild blank.,spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_6.wav,Eutychus fell asleep during Paul's long sermon and fell out of a blank.,spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_7.wav,"When young men mocked Elisha for being bald, two blank came out of the woods.",spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_8.wav,Esau sold his birthright for a bowl of blank.,spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_9.wav,Lot's wife looked back and became a pillar of blank.,spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_10.wav,Paul was shipwrecked on the island of blank.,spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_11.wav,Rahab hid the two spies under stalks of blank on her roof.,spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_12.wav,"Noah first sent out a raven, and then a blank.",spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_13.wav,Absalom's hair got caught in the branches of an blank tree.,spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_14.wav,Goliath came from the Philistine city of blank.,spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_15.wav,"After a viper bit Paul's hand on Malta, he shook it off into a blank.",spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_16.wav,Gideon tested God by laying out a blank fleece overnight.,spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_17.wav,"Jonah sat under a plant God provided, then God sent a blank to destroy it.",spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_18.wav,Nebuchadnezzar lived like an animal and ate blank like an ox.,spot-the-real-one: read the question
-owl_q_spot-the-real-one_sample_all_19.wav,Joseph's silver cup was hidden in the sack of his brother blank.,spot-the-real-one: read the question
+file,line id,text,when,replaces (before Phase 6b)
+ette_001.wav,ETTE-001,Welcome to FamJam! Grab your phone and scan the code to join.,"TV lobby, nobody has joined yet",owl_lobby_001.wav
+ette_002.wav,ETTE-002,We've got players! Pick a game when you're ready.,"TV lobby, first player joins",owl_lobby_002.wav
+ette_003.wav,ETTE-003,Let's play PartyKart!,PartyKart intro,owl_intro_party-kart_001.wav
+ette_004.wav,ETTE-004,Let's play Family Trivia!,Family Trivia intro,owl_intro_family-trivia_001.wav
+ette_005.wav,ETTE-005,Let's play Mystery Box!,Mystery Box intro,owl_intro_mystery-box_001.wav
+ette_006.wav,ETTE-006,Let's play Doodle Duel!,Doodle Duel intro,owl_intro_doodle-duel_001.wav
+ette_007.wav,ETTE-007,Let's play Sketch and Guess!,Sketch and Guess intro,owl_intro_sketch-guess_001.wav
+ette_008.wav,ETTE-008,Let's play Guesstimate!,Guesstimate intro,owl_intro_guesstimate_001.wav
+ette_009.wav,ETTE-009,Pick a category on your phone!,Trivia: category vote,owl_trivia_001.wav
+ette_010.wav,ETTE-010,Everyone has their own question. Check the screen!,"Trivia: Kids, Teens and Adults get different questions",owl_trivia_002.wav
+ette_011.wav,ETTE-011,Confidence Round! How sure are you about the final question?,Trivia: Confidence Round,owl_trivia_003.wav
+ette_012.wav,ETTE-012,Who wrote this one? Know Your Family!,Trivia: Know Your Family question,owl_trivia_004.wav
+ette_013.wav,ETTE-013,The answers are in. Which one is real?,Mystery Box / Spot the Real One: vote,owl_decoy_001.wav
+ette_014.wav,ETTE-014,And the real answer is…,Mystery Box / Spot the Real One: the real answer is revealed,owl_decoy_002.wav
+ette_015.wav,ETTE-015,Final round! Everything counts triple.,Mystery Box / Spot the Real One: final round starts,owl_decoy_003.wav
+ette_016.wav,ETTE-016,"We have a winner! Well played, everyone.",Final results,owl_final_001.wav
+ette_017.wav,ETTE-017,"What a team effort! Well played, everyone.",Final results with teams,owl_final_002.wav
+ette_b001.wav,ETTEB-001,Let's play Bible Trivia!,Bible Trivia intro,owl_intro_bible-trivia_001.wav
+ette_b002.wav,ETTEB-002,Let's play Finish the Verse!,Finish the Verse intro,owl_intro_finish-verse_001.wav
+ette_b003.wav,ETTEB-003,Let's play Who Said It!,Who Said It intro,owl_intro_who-said-it_001.wav
+ette_b004.wav,ETTEB-004,Let's play Spot the Real One!,Spot the Real One intro,owl_intro_spot-the-real-one_001.wav
+ette_b005.wav,ETTEB-005,Let's play Bible Sketch!,Bible Sketch intro,owl_intro_bible-sketch_001.wav
+ette_b006.wav,ETTEB-006,Let's play Bible Timeline!,Bible Timeline intro,owl_intro_bible-timeline_001.wav
+ette_b007.wav,ETTEB-007,Pick a category on your phone!,Trivia: category vote (Bible games),owl_trivia_001.wav
+ette_b008.wav,ETTEB-008,Everyone has their own question. Check the screen!,"Trivia: Kids, Teens and Adults get different questions (Bible games)",owl_trivia_002.wav
+ette_b009.wav,ETTEB-009,Confidence Round! How sure are you about the final question?,Trivia: Confidence Round (Bible games),owl_trivia_003.wav
+ette_b010.wav,ETTEB-010,The answers are in. Which one is real?,Mystery Box / Spot the Real One: vote (Bible games),owl_decoy_001.wav
+ette_b011.wav,ETTEB-011,And the real answer is…,Mystery Box / Spot the Real One: the real answer is revealed (Bible games),owl_decoy_002.wav
+ette_b012.wav,ETTEB-012,Final round! Everything counts triple.,Mystery Box / Spot the Real One: final round starts (Bible games),owl_decoy_003.wav
+ette_b013.wav,ETTEB-013,"We have a winner! Well played, everyone.",Final results (Bible games),owl_final_001.wav
+ette_b014.wav,ETTEB-014,"What a team effort! Well played, everyone.",Final results with teams (Bible games),owl_final_002.wav
+announcer_kart_001.wav,announcer_kart_001,"Three, two, one, go!",Announcer. PartyKart: the countdown starts,
+announcer_kart_002.wav,announcer_kart_002,Final lap!,Announcer. PartyKart: the leader starts the final lap,
+announcer_kart_003.wav,announcer_kart_003,And we have a winner!,Announcer. PartyKart: first kart crosses the line,
+announcer_kart_004.wav,announcer_kart_004,"Race over! Great driving, everyone.",Announcer. PartyKart: results,
+ette_q_family-trivia_sample_easy_0.wav,ette_q_family-trivia_sample_easy_0,How many legs does a spider have?,family-trivia: read the question,owl_q_family-trivia_sample_easy_0.wav
+ette_q_family-trivia_sample_easy_1.wav,ette_q_family-trivia_sample_easy_1,What color do you get when you mix blue and yellow?,family-trivia: read the question,owl_q_family-trivia_sample_easy_1.wav
+ette_q_family-trivia_sample_easy_2.wav,ette_q_family-trivia_sample_easy_2,What is the biggest planet in our solar system?,family-trivia: read the question,owl_q_family-trivia_sample_easy_2.wav
+ette_q_family-trivia_sample_easy_3.wav,ette_q_family-trivia_sample_easy_3,"Which animal is called the ""King of the Jungle""?",family-trivia: read the question,owl_q_family-trivia_sample_easy_3.wav
+ette_q_family-trivia_sample_easy_4.wav,ette_q_family-trivia_sample_easy_4,How many days are in a week?,family-trivia: read the question,owl_q_family-trivia_sample_easy_4.wav
+ette_q_family-trivia_sample_easy_5.wav,ette_q_family-trivia_sample_easy_5,What do bees make?,family-trivia: read the question,owl_q_family-trivia_sample_easy_5.wav
+ette_q_family-trivia_sample_easy_6.wav,ette_q_family-trivia_sample_easy_6,What is frozen water called?,family-trivia: read the question,owl_q_family-trivia_sample_easy_6.wav
+ette_q_family-trivia_sample_easy_7.wav,ette_q_family-trivia_sample_easy_7,Which is the biggest ocean?,family-trivia: read the question,owl_q_family-trivia_sample_easy_7.wav
+ette_q_family-trivia_sample_easy_8.wav,ette_q_family-trivia_sample_easy_8,How many sides does a triangle have?,family-trivia: read the question,owl_q_family-trivia_sample_easy_8.wav
+ette_q_family-trivia_sample_easy_9.wav,ette_q_family-trivia_sample_easy_9,"Which animal says ""moo""?",family-trivia: read the question,owl_q_family-trivia_sample_easy_9.wav
+ette_q_family-trivia_sample_easy_10.wav,ette_q_family-trivia_sample_easy_10,What planet do we live on?,family-trivia: read the question,owl_q_family-trivia_sample_easy_10.wav
+ette_q_family-trivia_sample_easy_11.wav,ette_q_family-trivia_sample_easy_11,What is a baby dog called?,family-trivia: read the question,owl_q_family-trivia_sample_easy_11.wav
+ette_q_family-trivia_sample_easy_12.wav,ette_q_family-trivia_sample_easy_12,How many wheels does a tricycle have?,family-trivia: read the question,owl_q_family-trivia_sample_easy_12.wav
+ette_q_family-trivia_sample_easy_13.wav,ette_q_family-trivia_sample_easy_13,Which fruit is yellow and curved?,family-trivia: read the question,owl_q_family-trivia_sample_easy_13.wav
+ette_q_family-trivia_sample_easy_14.wav,ette_q_family-trivia_sample_easy_14,What do caterpillars turn into?,family-trivia: read the question,owl_q_family-trivia_sample_easy_14.wav
+ette_q_family-trivia_sample_easy_15.wav,ette_q_family-trivia_sample_easy_15,True or false: fish can breathe under water.,family-trivia: read the question,owl_q_family-trivia_sample_easy_15.wav
+ette_q_family-trivia_sample_easy_16.wav,ette_q_family-trivia_sample_easy_16,Which animal is this?,family-trivia: read the question,owl_q_family-trivia_sample_easy_16.wav
+ette_q_family-trivia_sample_easy_17.wav,ette_q_family-trivia_sample_easy_17,Which animal makes this sound?,family-trivia: read the question,owl_q_family-trivia_sample_easy_17.wav
+ette_q_bible-trivia_sample_easy_0.wav,ette_q_bible-trivia_sample_easy_0,Who built the ark?,bible-trivia: read the question (Bible outfit),owl_q_bible-trivia_sample_easy_0.wav
+ette_q_bible-trivia_sample_easy_1.wav,ette_q_bible-trivia_sample_easy_1,How many days did God take to create the world before resting?,bible-trivia: read the question (Bible outfit),owl_q_bible-trivia_sample_easy_1.wav
+ette_q_bible-trivia_sample_easy_2.wav,ette_q_bible-trivia_sample_easy_2,Who was swallowed by a great fish?,bible-trivia: read the question (Bible outfit),owl_q_bible-trivia_sample_easy_2.wav
+ette_q_bible-trivia_sample_easy_3.wav,ette_q_bible-trivia_sample_easy_3,What did David use to defeat Goliath?,bible-trivia: read the question (Bible outfit),owl_q_bible-trivia_sample_easy_3.wav
+ette_q_bible-trivia_sample_easy_4.wav,ette_q_bible-trivia_sample_easy_4,In what town was Jesus born?,bible-trivia: read the question (Bible outfit),owl_q_bible-trivia_sample_easy_4.wav
+ette_q_bible-trivia_sample_easy_5.wav,ette_q_bible-trivia_sample_easy_5,Who was the first man God made?,bible-trivia: read the question (Bible outfit),owl_q_bible-trivia_sample_easy_5.wav
+ette_q_bible-trivia_sample_easy_6.wav,ette_q_bible-trivia_sample_easy_6,How many disciples did Jesus choose?,bible-trivia: read the question (Bible outfit),owl_q_bible-trivia_sample_easy_6.wav
+ette_q_bible-trivia_sample_easy_7.wav,ette_q_bible-trivia_sample_easy_7,"Jesus fed 5,000 people with five loaves and two…",bible-trivia: read the question (Bible outfit),owl_q_bible-trivia_sample_easy_7.wav
+ette_q_bible-trivia_sample_easy_8.wav,ette_q_bible-trivia_sample_easy_8,Who was thrown into the lions' den?,bible-trivia: read the question (Bible outfit),owl_q_bible-trivia_sample_easy_8.wav
+ette_q_bible-trivia_sample_easy_9.wav,ette_q_bible-trivia_sample_easy_9,What did God put in the sky as a promise after the flood?,bible-trivia: read the question (Bible outfit),owl_q_bible-trivia_sample_easy_9.wav
+ette_q_bible-trivia_sample_easy_10.wav,ette_q_bible-trivia_sample_easy_10,Who led the Israelites out of Egypt?,bible-trivia: read the question (Bible outfit),owl_q_bible-trivia_sample_easy_10.wav
+ette_q_bible-trivia_sample_easy_11.wav,ette_q_bible-trivia_sample_easy_11,Whose great strength was connected to his long hair?,bible-trivia: read the question (Bible outfit),owl_q_bible-trivia_sample_easy_11.wav
+ette_q_bible-trivia_sample_easy_12.wav,ette_q_bible-trivia_sample_easy_12,What was baby Jesus laid in after he was born?,bible-trivia: read the question (Bible outfit),owl_q_bible-trivia_sample_easy_12.wav
+ette_q_bible-trivia_sample_easy_13.wav,ette_q_bible-trivia_sample_easy_13,Who was the first woman God made?,bible-trivia: read the question (Bible outfit),owl_q_bible-trivia_sample_easy_13.wav
+ette_q_mystery-box_sample_all_0.wav,ette_q_mystery-box_sample_all_0,A group of flamingos is called a blank.,mystery-box: read the question,owl_q_mystery-box_sample_all_0.wav
+ette_q_mystery-box_sample_all_1.wav,ette_q_mystery-box_sample_all_1,An octopus has blank hearts.,mystery-box: read the question,owl_q_mystery-box_sample_all_1.wav
+ette_q_mystery-box_sample_all_2.wav,ette_q_mystery-box_sample_all_2,The national animal of Scotland is the blank.,mystery-box: read the question,owl_q_mystery-box_sample_all_2.wav
+ette_q_mystery-box_sample_all_3.wav,ette_q_mystery-box_sample_all_3,"The dot over a lowercase ""i"" is called a blank.",mystery-box: read the question,owl_q_mystery-box_sample_all_3.wav
+ette_q_mystery-box_sample_all_4.wav,ette_q_mystery-box_sample_all_4,A baby kangaroo is called a blank.,mystery-box: read the question,owl_q_mystery-box_sample_all_4.wav
+ette_q_mystery-box_sample_all_5.wav,ette_q_mystery-box_sample_all_5,Wombat poop is shaped like blank.,mystery-box: read the question,owl_q_mystery-box_sample_all_5.wav
+ette_q_mystery-box_sample_all_6.wav,ette_q_mystery-box_sample_all_6,The plastic tip on the end of a shoelace is called an blank.,mystery-box: read the question,owl_q_mystery-box_sample_all_6.wav
+ette_q_mystery-box_sample_all_7.wav,ette_q_mystery-box_sample_all_7,The inventor of the Pringles can had some of his ashes buried in a blank.,mystery-box: read the question,owl_q_mystery-box_sample_all_7.wav
+ette_q_mystery-box_sample_all_8.wav,ette_q_mystery-box_sample_all_8,"Before alarm clocks, people paid ""knocker-uppers"" to wake them by tapping on their blank.",mystery-box: read the question,owl_q_mystery-box_sample_all_8.wav
+ette_q_mystery-box_sample_all_9.wav,ette_q_mystery-box_sample_all_9,Sea otters hold blank while they sleep so they don't drift apart.,mystery-box: read the question,owl_q_mystery-box_sample_all_9.wav
+ette_q_mystery-box_sample_all_10.wav,ette_q_mystery-box_sample_all_10,Bananas are technically a type of blank.,mystery-box: read the question,owl_q_mystery-box_sample_all_10.wav
+ette_q_mystery-box_sample_all_11.wav,ette_q_mystery-box_sample_all_11,"In Switzerland, it is illegal to own just one blank.",mystery-box: read the question,owl_q_mystery-box_sample_all_11.wav
+ette_q_mystery-box_sample_all_12.wav,ette_q_mystery-box_sample_all_12,Peanuts aren't actually nuts. They are blank.,mystery-box: read the question,owl_q_mystery-box_sample_all_12.wav
+ette_q_mystery-box_sample_all_13.wav,ette_q_mystery-box_sample_all_13,"A ""jiffy"" is a real unit of blank.",mystery-box: read the question,owl_q_mystery-box_sample_all_13.wav
+ette_q_mystery-box_sample_all_14.wav,ette_q_mystery-box_sample_all_14,Honey found in ancient Egyptian tombs was still blank.,mystery-box: read the question,owl_q_mystery-box_sample_all_14.wav
+ette_q_mystery-box_sample_all_15.wav,ette_q_mystery-box_sample_all_15,Cows have best blank and get stressed when separated.,mystery-box: read the question,owl_q_mystery-box_sample_all_15.wav
+ette_q_mystery-box_sample_all_16.wav,ette_q_mystery-box_sample_all_16,A shrimp's heart is located in its blank.,mystery-box: read the question,owl_q_mystery-box_sample_all_16.wav
+ette_q_mystery-box_sample_all_17.wav,ette_q_mystery-box_sample_all_17,The first oranges weren't orange. They were blank.,mystery-box: read the question,owl_q_mystery-box_sample_all_17.wav
+ette_q_mystery-box_sample_all_18.wav,ette_q_mystery-box_sample_all_18,Butterflies taste with their blank.,mystery-box: read the question,owl_q_mystery-box_sample_all_18.wav
+ette_q_mystery-box_sample_all_19.wav,ette_q_mystery-box_sample_all_19,Scotland has over 400 words for blank.,mystery-box: read the question,owl_q_mystery-box_sample_all_19.wav
+ette_q_spot-the-real-one_sample_all_0.wav,ette_q_spot-the-real-one_sample_all_0,Samson killed a thousand Philistines using the jawbone of a blank.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_0.wav
+ette_q_spot-the-real-one_sample_all_1.wav,ette_q_spot-the-real-one_sample_all_1,Methuselah lived to be blank years old.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_1.wav
+ette_q_spot-the-real-one_sample_all_2.wav,ette_q_spot-the-real-one_sample_all_2,Zacchaeus climbed a blank tree to see Jesus.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_2.wav
+ette_q_spot-the-real-one_sample_all_3.wav,ette_q_spot-the-real-one_sample_all_3,God sent blank to feed Elijah bread and meat by the brook.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_3.wav
+ette_q_spot-the-real-one_sample_all_4.wav,ette_q_spot-the-real-one_sample_all_4,Balaam was scolded by his talking blank.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_4.wav
+ette_q_spot-the-real-one_sample_all_5.wav,ette_q_spot-the-real-one_sample_all_5,John the Baptist ate locusts and wild blank.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_5.wav
+ette_q_spot-the-real-one_sample_all_6.wav,ette_q_spot-the-real-one_sample_all_6,Eutychus fell asleep during Paul's long sermon and fell out of a blank.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_6.wav
+ette_q_spot-the-real-one_sample_all_7.wav,ette_q_spot-the-real-one_sample_all_7,"When young men mocked Elisha for being bald, two blank came out of the woods.",spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_7.wav
+ette_q_spot-the-real-one_sample_all_8.wav,ette_q_spot-the-real-one_sample_all_8,Esau sold his birthright for a bowl of blank.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_8.wav
+ette_q_spot-the-real-one_sample_all_9.wav,ette_q_spot-the-real-one_sample_all_9,Lot's wife looked back and became a pillar of blank.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_9.wav
+ette_q_spot-the-real-one_sample_all_10.wav,ette_q_spot-the-real-one_sample_all_10,Paul was shipwrecked on the island of blank.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_10.wav
+ette_q_spot-the-real-one_sample_all_11.wav,ette_q_spot-the-real-one_sample_all_11,Rahab hid the two spies under stalks of blank on her roof.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_11.wav
+ette_q_spot-the-real-one_sample_all_12.wav,ette_q_spot-the-real-one_sample_all_12,"Noah first sent out a raven, and then a blank.",spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_12.wav
+ette_q_spot-the-real-one_sample_all_13.wav,ette_q_spot-the-real-one_sample_all_13,Absalom's hair got caught in the branches of an blank tree.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_13.wav
+ette_q_spot-the-real-one_sample_all_14.wav,ette_q_spot-the-real-one_sample_all_14,Goliath came from the Philistine city of blank.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_14.wav
+ette_q_spot-the-real-one_sample_all_15.wav,ette_q_spot-the-real-one_sample_all_15,"After a viper bit Paul's hand on Malta, he shook it off into a blank.",spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_15.wav
+ette_q_spot-the-real-one_sample_all_16.wav,ette_q_spot-the-real-one_sample_all_16,Gideon tested God by laying out a blank fleece overnight.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_16.wav
+ette_q_spot-the-real-one_sample_all_17.wav,ette_q_spot-the-real-one_sample_all_17,"Jonah sat under a plant God provided, then God sent a blank to destroy it.",spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_17.wav
+ette_q_spot-the-real-one_sample_all_18.wav,ette_q_spot-the-real-one_sample_all_18,Nebuchadnezzar lived like an animal and ate blank like an ox.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_18.wav
+ette_q_spot-the-real-one_sample_all_19.wav,ette_q_spot-the-real-one_sample_all_19,Joseph's silver cup was hidden in the sack of his brother blank.,spot-the-real-one: read the question (Bible outfit),owl_q_spot-the-real-one_sample_all_19.wav

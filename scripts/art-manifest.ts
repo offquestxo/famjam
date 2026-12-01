@@ -9,7 +9,8 @@ import { LIBRARY } from '../packages/content/src/index.ts';
 const root = join(import.meta.dirname, '..', 'art');
 writeFileSync(join(root, 'MANIFEST.csv'), manifestCsv());
 
-// Hoot's script for the voice actor: every fixed line, then every question or prompt the owl reads.
+// Ette's script for the voice actor: every fixed line (ETTE-###, ETTEB-###, announcer), then every
+// question or prompt Ette reads, with the pre-Phase 6b file each one replaces.
 const read = [
   // Trivia: Kids questions only (Teens/Adults questions are never read aloud).
   ...[...LIBRARY.familyTrivia, ...LIBRARY.bibleTrivia].filter(x => x.ageTier === 'easy'),

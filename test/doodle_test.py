@@ -78,8 +78,8 @@ async def main():
                 check('captions show under the drawings', caps == 2, str(caps))
                 check('gold frames on the TV', await host.locator('figure.gold').count() == 3)
                 await host.screenshot(path=f'{OUT}/doodle_tv_vote.png'); await phones[0].screenshot(path=f'{OUT}/doodle_phone_vote.png')
-                said = [x['id'] for x in await host.evaluate('FJ.hootLog')]
-                check('Hoot reads the captions', said.count('owl_live') >= 1, str(said[-3:]))
+                said = [x['id'] for x in await host.evaluate('FJ.etteLog')]
+                check('Ette reads the captions', said.count('ette_live') >= 1, str(said[-3:]))
             if rnd == 2:
                 # One flag is not a majority; the TV hides a drawing instead.
                 await phones[0].locator('[data-flag]').first.click(); await asyncio.sleep(0.4)

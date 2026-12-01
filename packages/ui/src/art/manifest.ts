@@ -1,7 +1,7 @@
 // The asset manifest: every art slot the apps use, by key.
 //
 // To add art, save a file named by its key into the repo's art/ folder (any subfolder),
-// e.g. art/owl/owl.wave.png, then rebuild. The slot shows it with no code change.
+// e.g. art/ette/ette.wave.png, then rebuild. The slot shows it with no code change.
 // Missing art shows a labelled placeholder. `npm run art:manifest` writes art/MANIFEST.csv.
 //
 // Keys with {braces} are families of slots: one file per value (e.g. avatar.01 … avatar.16).
@@ -24,9 +24,9 @@ export interface ArtSlot {
 const s = (key: string, group: string, size: string, format: ArtSlot['format'], count: number, usedIn: string, phase: number, brief: string): ArtSlot =>
   ({ key, group, size, format, count, usedIn, phase, brief, prompt: '' });
 
-/** Owl poses. Placeholder list for the owner to adjust; the Bible outfit has the same poses. */
-export const OWL_POSES = ['idle', 'wave', 'talk', 'think', 'cheer', 'gasp', 'sad', 'point'] as const;
-export type OwlPose = typeof OWL_POSES[number];
+/** Ette's poses. Placeholder list for the owner to adjust; the Bible outfit has the same poses. */
+export const ETTE_POSES = ['idle', 'wave', 'talk', 'think', 'cheer', 'gasp', 'sad', 'point'] as const;
+export type EttePose = typeof ETTE_POSES[number];
 
 export const AVATAR_SLOTS = 16;
 export const avatarKey = (i: number) => `avatar.${String(i + 1).padStart(2, '0')}`;
@@ -62,8 +62,8 @@ export const MANIFEST: ArtSlot[] = [
   s('bg.phone.bible', 'backgrounds', '1080x1920', 'webp', 1, 'Phone screens (Bible)', 2, 'Parchment, quiet texture'),
 
   // Host character
-  ...OWL_POSES.map(p => s(`owl.${p}`, 'owl', '1024x1024', 'png', 1, 'TV lobby, intros, reveals, final', 2, `Owl mascot, ${p} pose, stylized 3D, transparent background`)),
-  ...OWL_POSES.map(p => s(`owl.bible.${p}`, 'owl', '1024x1024', 'png', 1, 'Bible games', 2, `Owl in Bible-themed outfit, ${p} pose, transparent background`)),
+  ...ETTE_POSES.map(p => s(`ette.${p}`, 'ette', '1024x1024', 'png', 1, 'TV lobby, intros, reveals, final; phone final', 2, `Ette, ${p} pose, stylized 3D, transparent background`)),
+  ...ETTE_POSES.map(p => s(`ette.bible.${p}`, 'ette', '1024x1024', 'png', 1, 'Bible games', 2, `Ette in her Bible outfit, ${p} pose, transparent background`)),
 
   // Players
   { ...s('avatar.{01-16}', 'avatars', '512x512', 'png', AVATAR_SLOTS, 'Phone avatar picker, TV lobby, leaderboards, awards; PartyKart drivers', 2, 'Illustrated character, stylized 3D, head and shoulders, transparent background'), prompt: 'see FamJam Avatars doc' },
@@ -80,9 +80,10 @@ export const MANIFEST: ArtSlot[] = [
   s('pic.question.{content-id}', 'family pictures', '1600x900', 'webp', 0, 'Family Trivia picture questions', 4, 'One per picture question'),
   s('pic.answer.{content-id}.{1-4}', 'kids picture answers', '512x512', 'png', 0, 'Kids picture answers (trivia, Finish the Verse)', 4, 'One per answer option'),
   s('snd.question.{content-id}', 'sounds', 'clip, under 10 s', 'mp3', 0, 'Trivia sound questions (replay button on TV and phones)', 4, 'One per sound question'),
-  s('owl_{line}', 'owl voice', 'clip', 'wav', 0, "Hoot's fixed lines on the TV (lobby, game intros, trivia, Mystery Box, final)", 5, "One file per line, named exactly as in art/VOICE_LINES.csv (e.g. owl_lobby_001.wav). A stand-in text-to-speech voice reads any line without a file"),
-  s('announcer_kart_{n}', 'announcer voice', 'clip', 'wav', 0, 'PartyKart race announcer (countdown, final lap, winner, results)', 5, "Same actor as Hoot, separate files: announcer_kart_001.wav etc., named as in art/VOICE_LINES.csv. A stand-in text-to-speech voice reads any line without a file"),
-  s('owl_q_{content-id}', 'owl voice', 'clip', 'wav', 0, 'Hoot reads a question or prompt aloud (Kids trivia questions only, plus Mystery Box and Spot the Real One prompts)', 5, 'Content id with / as _, e.g. owl_q_family-trivia_sample_easy_3.wav; the full list with text is in art/VOICE_LINES.csv'),
+  s('ette_{nnn}', 'ette voice', 'clip', 'wav', 0, "Ette's fixed lines ETTE-### on the TV (lobby and family games: intros, trivia, Mystery Box, final)", 5, "One file per line, ETTE-001 is ette_001.wav; names and text in art/VOICE_LINES.csv. A stand-in text-to-speech voice reads any line without a file"),
+  s('ette_b{nnn}', 'ette voice', 'clip', 'wav', 0, "Ette's Bible-game lines ETTEB-### (Bible outfit)", 5, "One file per line, ETTEB-001 is ette_b001.wav; names and text in art/VOICE_LINES.csv. A stand-in text-to-speech voice reads any line without a file"),
+  s('announcer_kart_{n}', 'announcer voice', 'clip', 'wav', 0, 'PartyKart race announcer (countdown, final lap, winner, results)', 5, "Same actor as Ette, separate files: announcer_kart_001.wav etc., named as in art/VOICE_LINES.csv. A stand-in text-to-speech voice reads any line without a file"),
+  s('ette_q_{content-id}', 'ette voice', 'clip', 'wav', 0, 'Ette reads a question or prompt aloud (Kids trivia questions only, plus Mystery Box and Spot the Real One prompts)', 5, 'Content id with / as _, e.g. ette_q_family-trivia_sample_easy_3.wav; the full list with text is in art/VOICE_LINES.csv'),
   s('mystery.box.closed', 'mystery box', '1024x1024', 'png', 1, 'Mystery Box and Spot the Real One TV: shakes while players write and during the reveal', 5, 'A closed mystery box with a question mark, stylized 3D, transparent background'),
   s('mystery.box.open', 'mystery box', '1024x1024', 'png', 1, 'Mystery Box and Spot the Real One TV: bursts open when the real answer is shown', 5, 'The same mystery box bursting open with sparkles, stylized 3D, transparent background'),
   s('sticker.family.{name}', 'stickers', '256x256', 'png', 12, 'Drawing kit (family games)', 6, 'Kid sticker, transparent background. Names: ' + STICKERS.family.map(x => x.name).join(', ') + '. No magic, spirits, monsters, horror, violence, birthdays, holidays or celebrations'),
@@ -98,7 +99,7 @@ export const MANIFEST: ArtSlot[] = [
 /** Every concrete key the Phase 2 screens ask for (used by the placeholder check). */
 export const PHASE2_KEYS = [
   'logo', 'bg.family.light', 'bg.family.stage', 'bg.bible', 'bg.phone.family', 'bg.phone.bible', 'award.badge', 'award.badge.bible',
-  ...OWL_POSES.flatMap(p => [`owl.${p}`, `owl.bible.${p}`]),
+  ...ETTE_POSES.flatMap(p => [`ette.${p}`, `ette.bible.${p}`]),
   ...Array.from({ length: AVATAR_SLOTS }, (_, i) => avatarKey(i)),
   ...GAME_KEYS.map(k => `game.${k}`),
 ];

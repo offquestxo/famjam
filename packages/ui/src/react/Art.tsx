@@ -2,7 +2,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { AVATAR_GLYPHS } from '@famjam/engine/constants';
 import { artUrl } from '../art/art.ts';
-import { MANIFEST, avatarKey, type OwlPose } from '../art/manifest.ts';
+import { MANIFEST, avatarKey, type EttePose } from '../art/manifest.ts';
+import { activeHost } from '../voice/lines.ts';
 
 /** Manifest size for a key (exact key, or the family it belongs to, e.g. avatar.07 → avatar.{01-16}). */
 export function slotSize(key: string): string {
@@ -51,12 +52,12 @@ export function Avatar({ p, size = 44, showSlot = false }: { p: AvatarLike; size
   );
 }
 
-/** The owl host. Bible games dress it in its Bible outfit. Captions show in a speech bubble. */
-export function Owl({ pose = 'idle', bible = false, caption, size = 140 }: { pose?: OwlPose; bible?: boolean; caption?: ReactNode; size?: number }) {
-  const k = bible ? `owl.bible.${pose}` : `owl.${pose}`;
+/** Ette, the host. Bible games dress her in her Bible outfit. Captions show in a speech bubble. */
+export function Ette({ pose = 'idle', bible = false, caption, size = 140 }: { pose?: EttePose; bible?: boolean; caption?: ReactNode; size?: number }) {
+  const a = activeHost().art, k = bible ? `${a}.bible.${pose}` : `${a}.${pose}`;
   return (
-    <div className="fj-owl" style={{ '--owl': size + 'px' } as CSSProperties}>
-      <Art k={k} glyph="🦉" />
+    <div className="fj-host" style={{ '--host': size + 'px' } as CSSProperties}>
+      <Art k={k} />
       {caption && <div className="fj-bubble">{caption}</div>}
     </div>
   );

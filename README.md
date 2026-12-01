@@ -54,7 +54,7 @@ npm run test:draw          # Playwright: drawing kit (undo, eraser, shapes, stic
 npm run test:sketch        # Playwright: Sketch & Guess and Bible Sketch (pick a word, live drawing on TV and phones, So close!, typos, TV hide, parchment, Kids options)
 npm run test:doodle        # Playwright: a whole Doodle Duel (captions, three-category voting, twist, player-written prompt, flag and TV hide, awards)
 npm run test:trivia        # Playwright: TV + 3 phones play a whole Family Trivia game (votes, power-ups, Know Your Family, Confidence Round, Kids-only read-aloud)
-npm run test:decoy         # Playwright: TV + 3 phones play a whole Mystery Box game (Decoy for me, typed truth, likes, family round, host hide, reveal, Hoot)
+npm run test:decoy         # Playwright: TV + 3 phones play a whole Mystery Box game (Decoy for me, typed truth, likes, family round, host hide, reveal, Ette)
 npm run content:filter     # writes content/FILTER_REPORT.md: sample content, stickers, frames and Doodle twists flagged for review, with suggested rewrites (changes nothing)
 npm run content:tags       # writes content/BIBLE_SKETCH_TAGS.md: the DRAFT difficulty and book tags on Bible Sketch words, for owner review
 ```
@@ -63,7 +63,7 @@ npm run content:tags       # writes content/BIBLE_SKETCH_TAGS.md: the DRAFT diff
 
 Every picture in the apps is a named slot. Until its art exists, a slot shows a labelled placeholder with its key and size. To add art, save a file named by its key into `art/` (for example `art/owl/owl.wave.png`) and rebuild; no code changes. Sound works the same way: `snd.question.<id>` for sound questions (content ids with slashes use dots in the key).
 
-**Hoot's voice.** Every line the owl says is a file-named slot: drop `art/voice/owl_lobby_001.wav` (or any name from `art/VOICE_LINES.csv`, the full script with text) and rebuild. Questions are `owl_q_<content id with / as _>.wav`: trivia is read aloud only when a Kids player is in the room, and then only the Kids question (Teens and Adults questions stay on screen, and only Kids questions are in the actor's script). The PartyKart announcer (same actor, separate files) is `announcer_kart_001.wav` and up. Until a file exists, a **stand-in** text-to-speech voice (the browser's own voices) reads the line; it's marked `STAND-IN VOICE` in `packages/ui/src/voice/hoot.ts`. `npm run art:manifest` writes `art/MANIFEST.csv` (key, size, format, where used, prompt column) and lists which slots are still empty. See `art/README.md`.
+**Ette's voice.** Every line Ette says has an ID: ETTE-### in the lobby and family games, ETTEB-### in Bible games (her Bible outfit). Drop the take as `art/voice/ette_001.wav` (ETTE-001) or `art/voice/ette_b001.wav` (ETTEB-001) and rebuild; `art/VOICE_LINES.csv` is the full script with text, plus the old `owl_*` file each line replaces. Questions are `ette_q_<content id with / as _>.wav`: trivia is read aloud only when a Kids player is in the room, and then only the Kids question (Teens and Adults questions stay on screen, and only Kids questions are in the actor's script). The PartyKart announcer (same actor, separate files) is `announcer_kart_001.wav` and up. Until a file exists, a **stand-in** text-to-speech voice (the browser's own voices) reads the line; it's marked `STAND-IN VOICE` in `packages/ui/src/voice/ette.ts`. `npm run art:manifest` writes `art/MANIFEST.csv` (key, size, format, where used, prompt column) and lists which slots are still empty. See `art/README.md`.
 
 ## How it's built
 

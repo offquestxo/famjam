@@ -2,7 +2,7 @@
 // socket the React shell and the legacy game screens share, and plugs in avatar art.
 import '@famjam/ui/common.js';
 import { hostSocket, qrDataUrl } from '@famjam/ui';
-import { artUrl, artHtml, avatarKey, slotKey, hoot, hootStop, hootLog, announce, questionLine, STICKERS } from '@famjam/ui/react';
+import { artUrl, artHtml, avatarKey, slotKey, ette, etteStop, etteLog, announce, lineId, liveLine, questionLine, STICKERS } from '@famjam/ui/react';
 
 const FJ = (window as any).FJ;
 FJ.socket = hostSocket();
@@ -12,10 +12,12 @@ FJ.avatarArt = (p: { avatar?: number }) => (p.avatar == null ? null : artUrl(ava
 FJ.artHtml = artHtml;
 FJ.slotUrl = (k: string) => artUrl(slotKey(k));
 FJ.stickers = STICKERS;
-// Hoot's voice: file-named line slots, stand-in text-to-speech until the real takes exist.
-FJ.hoot = hoot;
-FJ.hootStop = hootStop;
-FJ.hootLog = hootLog;
+// Ette's voice: numbered line slots, stand-in text-to-speech until the real takes exist.
+FJ.ette = ette;
+FJ.etteStop = etteStop;
+FJ.etteLog = etteLog;
+FJ.line = lineId;
+FJ.liveLine = liveLine;
 FJ.announce = announce;
 FJ.questionLine = questionLine;
 FJ.slotKey = slotKey;
