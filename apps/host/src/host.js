@@ -182,7 +182,7 @@ import { startKart } from './kart3d.ts';
       }
       const reveal = v.phase === 'reveal';
       const multi = v.cards.length > 1;
-      const POW = { fifty: '✂️', double: '2×', steal: '🦝' };
+      const POW = { fifty: '✂️', double: '2×', swap: '🔄' };
       const cards = v.cards.map(c => `<div class="qcard${multi ? ' multi' : ''}">
           <div class="row" style="gap:8px">${c.label ? `<span class="pill tier">${c.label === 'Kids' ? '👶' : c.label === 'Teens' ? '🧑' : '🧓'} ${esc(c.label)}</span>` : ''}${c.snd ? `<button class="btn ghost" data-snd="${esc(c.snd)}">🔊 Replay</button>` : ''}</div>
           ${c.img ? `<div class="tmedia">${FJ.artHtml(c.img, 'Picture')}</div>` : ''}
@@ -198,7 +198,7 @@ import { startKart } from './kart3d.ts';
       const body = `<div class="col grow" style="gap:14px;min-height:0"><div class="row" style="gap:10px;flex-wrap:wrap">${top}</div><div class="qwrap" style="grid-template-columns:repeat(${v.cards.length},1fr)">${cards}</div></div>`;
       if (reveal) {
         const gains = Object.fromEntries(v.results.filter(r => r.gained > 0).map(r => [r.id, r.gained]));
-        const notes = v.results.filter(r => r.stolen || (r.gained < 0)).map(r => `<div class="tnote">${avatar(r)} ${esc(r.name)} ${r.stolen > 0 ? `stole ${r.stolen} 🦝` : r.stolen < 0 ? `lost ${-r.stolen} to a steal` : `${r.gained}`}</div>`).join('');
+        const notes = v.results.filter(r => (r.power === 'swap' && r.swapWith) || r.gained < 0).map(r => `<div class="tnote">${avatar(r)} ${esc(r.name)} ${r.power === 'swap' && r.swapWith ? `🔄 swapped scores with ${avatar(r.swapWith)} ${esc(r.swapWith.name)}` : `${r.gained}`}</div>`).join('');
         $main.innerHTML = `<div class="split">${body}<div class="col" style="gap:12px;min-height:0">${boardHtml(v.board, v.final ? 'Final standings' : 'Leaderboard', gains)}${notes}</div></div>`;
       } else $main.innerHTML = body;
       triviaSound(v);

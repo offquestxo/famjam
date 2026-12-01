@@ -35,7 +35,7 @@ async def phone(page, i, stop, log):
             elif await page.locator('[data-ans]').count():
                 await shot(page, f'phone{i}_question')
                 if not used and await page.locator('[data-pw]:not([disabled])').count():
-                    kind = ['double', 'fifty', 'steal'][i]
+                    kind = ['double', 'fifty', 'swap'][i]
                     b = page.locator(f'[data-pw="{kind}"]:not([disabled])')
                     if await b.count():
                         used = True

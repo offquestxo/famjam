@@ -26,7 +26,7 @@ import { startGamepad as startKartPad } from './gamepad.ts';
   socket.on('roomError', reset);
 
   const act = msg => socket.emit('act', msg);
-  const POWER = { fifty: { icon: '✂️', name: '50/50' }, double: { icon: '2×', name: 'Double' }, steal: { icon: '🦝', name: 'Steal' } };
+  const POWER = { fifty: { icon: '✂️', name: '50/50' }, double: { icon: '2×', name: 'Double' }, swap: { icon: '🔄', name: 'Swap' } };
   // Plays a sound slot (trivia sound questions) if its file exists.
   let audio = null;
   const playSlot = k => { const u = FJ.slotUrl(k); if (!u) return alertMsg('Sound not added yet'); try { if (audio) audio.pause(); audio = new Audio(u); audio.play().catch(() => {}); } catch (e) { /* no audio */ } };
@@ -123,8 +123,8 @@ import { startGamepad as startKartPad } from './gamepad.ts';
         const badge = v.final ? `<span class="pill">💰 Bet: ${v.bet}</span>` : v.penalty ? `<span class="pill" style="background:rgba(239,68,68,.35)">Round 3: wrong answers -100</span>` : '';
         const opt = (o, i) => v.hidden.includes(i) ? ''
           : `<button class="ans c${i}" data-ans="${i}">${v.pics ? FJ.artHtml(v.pics[i], o, 'pa') : `<span class="shape">${FJ.SHAPES[i]}</span>`}<span>${esc(o)}</span></button>`;
-        const powers = v.powers.length || v.armed ? `<div class="powers">${['fifty', 'double', 'steal'].map(k => {
-          const off = !v.powers.includes(k) || !!v.armed || (k === 'steal' && !v.canSteal) || (k === 'fifty' && v.options.length <= 2);
+        const powers = v.powers.length || v.armed ? `<div class="powers">${['fifty', 'double', 'swap'].map(k => {
+          const off = !v.powers.includes(k) || !!v.armed || (k === 'swap' && !v.canSwap) || (k === 'fifty' && v.options.length <= 2);
           return `<button class="pw${v.armed === k ? ' on' : ''}" data-pw="${k}" ${off ? 'disabled' : ''}><span>${POWER[k].icon}</span>${POWER[k].name}</button>`;
         }).join('')}</div>` : '';
         screen(`<div class="row" style="gap:8px;flex-wrap:wrap">${v.label ? `<span class="pill">${esc(v.label)}</span>` : ''}<span class="pill">${esc(v.cat.emoji)} ${esc(v.cat.label)}</span>${badge}</div>
@@ -140,7 +140,7 @@ import { startGamepad as startKartPad } from './gamepad.ts';
       const extra = [
         `Answer: <b>${esc(v.options[v.answer])}</b>${v.ref ? ` (${esc(v.ref)})` : ''}`,
         v.quote ? `<i>“${esc(v.quote)}”</i>` : '',
-        v.stolen > 0 ? `🦝 You stole ${v.stolen} from the leader!` : v.stolen < 0 ? `🦝 ${-v.stolen} was stolen from you` : '',
+        v.swap ? `🔄 Swapped with ${esc(v.swap.name)}: your ${v.swap.before} for their ${v.gained}` : '',
         v.correct && v.streak > 1 ? `🔥 ${v.streak} in a row` : '',
         `You're #${v.rank}`,
       ].filter(Boolean).join('<br>');

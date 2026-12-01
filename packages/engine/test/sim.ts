@@ -77,7 +77,7 @@ export class Sim {
           // Sometimes use a power-up first (same phase, so this bot acts again for the answer).
           if (!v.armed && v.powers.length && this.rand() < 0.3) {
             const k = rnd<string>(v.powers);
-            if (!(k === 'steal' && !v.canSteal) && !(k === 'fifty' && v.options.length <= 2)) { this.send({ t: 'act', now: this.now, pid: bot.pid, msg: { t: 'power', kind: k } }); return true; }
+            if (!(k === 'swap' && !v.canSwap) && !(k === 'fifty' && v.options.length <= 2)) { this.send({ t: 'act', now: this.now, pid: bot.pid, msg: { t: 'power', kind: k } }); return true; }
           }
           const ok = v.options.map((_: unknown, i: number) => i).filter((i: number) => !v.hidden.includes(i));
           return act({ t: 'answer', choice: rnd<number>(ok) });

@@ -127,12 +127,12 @@ describe('power-ups', () => {
   it('each player has one of each, at most one per question, none in the finale', () => {
     const r = room(2);
     r.to('question', 1);
-    expect(r.view(0).powers).toEqual(['fifty', 'double', 'steal']);
+    expect(r.view(0).powers).toEqual(['fifty', 'double', 'swap']);
     expect(r.act(0, { t: 'power', kind: 'double' })).toBe(true);
     expect(r.act(0, { t: 'power', kind: 'fifty' })).toBe(false);
     r.act(0, { t: 'answer', choice: r.right(0) }); r.act(1, { t: 'answer', choice: r.right(1) });
     r.to('question', 2);
-    expect(r.view(0).powers).toEqual(['fifty', 'steal']);
+    expect(r.view(0).powers).toEqual(['fifty', 'swap']);
     expect(r.act(0, { t: 'power', kind: 'double' })).toBe(false);
     r.to('wager'); r.act(0, { t: 'wager', n: 0 }); r.act(1, { t: 'wager', n: 0 });
     expect(r.view(0).powers).toEqual([]);
@@ -158,21 +158,38 @@ describe('power-ups', () => {
     expect(r.act(0, { t: 'answer', choice: v.hidden[0] })).toBe(false);
   });
 
-  it('Steal: a right answer takes half of what the leader scores; the leader cannot steal', () => {
+  it('Swap: your score on the question and the leader\'s trade places; nobody takes points', () => {
     const r = room(3);
     r.to('question', 1);
     r.players[1].score = 5000; // leader
-    r.wait(1); // leader chosen at question start: re-enter the next question
+    r.act(0, { t: 'answer', choice: r.wrong(0) }); r.act(1, { t: 'answer', choice: r.wrong(1) }); r.act(2, { t: 'answer', choice: r.wrong(2) });
+    r.to('question', 2); // leader is chosen at question start
+    expect(r.view(1).canSwap).toBe(false);
+    expect(r.act(1, { t: 'power', kind: 'swap' })).toBe(false); // the leader can't swap
+    expect(r.view(0).canSwap).toBe(true);
+    expect(r.act(0, { t: 'power', kind: 'swap' })).toBe(true);
+    r.act(0, { t: 'answer', choice: r.wrong(0) }); r.act(1, { t: 'answer', choice: r.right(1) }); r.act(2, { t: 'answer', choice: r.right(2) });
+    expect(r.view(0).gained).toBe(1000); // got the leader's 1000
+    expect(r.view(1).gained).toBe(0);    // the leader got the swapper's 0
+    expect(r.view(0).swap).toEqual({ name: 'P1', before: 0 });
+    expect(r.view(1).swap).toEqual({ name: 'P0', before: 1000 });
+    expect(r.view(2).gained).toBe(1000);
+    expect(r.host().results.find((x: any) => x.id === 'p0').swapWith.name).toBe('P1');
+  });
+
+  it('Swap is off when you are tied for the lead, and can backfire when you beat the leader', () => {
+    const r = room(3);
+    r.to('question', 1);
+    r.players[0].score = 3000; r.players[1].score = 3000; r.players[2].score = 100;
     r.act(0, { t: 'answer', choice: r.wrong(0) }); r.act(1, { t: 'answer', choice: r.wrong(1) }); r.act(2, { t: 'answer', choice: r.wrong(2) });
     r.to('question', 2);
-    expect(r.view(1).canSteal).toBe(false);
-    expect(r.act(1, { t: 'power', kind: 'steal' })).toBe(false);
-    expect(r.act(0, { t: 'power', kind: 'steal' })).toBe(true);
-    r.act(0, { t: 'answer', choice: r.right(0) }); r.act(1, { t: 'answer', choice: r.right(1) }); r.act(2, { t: 'answer', choice: r.right(2) });
-    expect(r.view(1).gained).toBe(500);
-    expect(r.view(0).gained).toBe(1500);
-    expect(r.view(0).stolen).toBe(500);
-    expect(r.view(2).gained).toBe(1000);
+    expect(r.view(0).canSwap).toBe(false);
+    expect(r.view(1).canSwap).toBe(false);
+    r.act(2, { t: 'power', kind: 'swap' });
+    const leader = r.s.leader!, li = Number(leader.slice(1));
+    r.act(2, { t: 'answer', choice: r.right(2) }); r.act(li, { t: 'answer', choice: r.wrong(li) }); r.act(1 - li, { t: 'answer', choice: r.wrong(1 - li) });
+    expect(r.view(2).gained).toBe(0);
+    expect(r.view(li).gained).toBe(1000);
   });
 });
 

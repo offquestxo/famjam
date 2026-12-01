@@ -7,7 +7,7 @@
 // "Know Your Family" ("Who said this?" from the lobby answers). Scoring: 500 for correct
 // + up to 500 for speed + streak bonus (+100 per answer in a row after the first, max
 // +300); -100 for a wrong answer in round 3. Power-ups (one of each per player, one per
-// question): 50/50, Double points, Steal (half of what the leader scores this question).
+// question): 50/50, Double points, Swap (your score on this question trades places with the leader's).
 // Q10 is the wager finale: bet up to your score (or 500), win or lose the bet.
 import type { MemoryVerse, QuizItem, Served, Tiered } from '@famjam/content';
 import type { Api, GameEngine, Player } from '../types.ts';
@@ -33,7 +33,7 @@ export const REVEAL_TIME = 7000;
 export const STREAK_STEP = 100, STREAK_MAX = 300;
 export const PENALTY = 100;
 export const WAGER_FLOOR = 500;
-export const POWERS = ['fifty', 'double', 'steal'] as const;
+export const POWERS = ['fifty', 'double', 'swap'] as const;
 export type Power = typeof POWERS[number];
 export const KYF: TriviaCat = { id: 'kyf', label: 'Know Your Family', emoji: '👪' };
 const MIXED: TriviaCat = { id: 'mixed', label: 'Mixed bag', emoji: '🎲' };
@@ -59,7 +59,7 @@ interface S {
   /** Know Your Family: the player who wrote the answer (sits the question out). */
   author: string | null;
   answers: Record<string, Answer>;
-  results: Record<string, { gained: number; correct: boolean; power: Power | null; stolen: number }>;
+  results: Record<string, { gained: number; correct: boolean; power: Power | null; swap: { with: string; before: number } | null }>;
   streak: Record<string, number>;
   powers: Record<string, Power[]>;
   armed: Record<string, Power>;
@@ -92,6 +92,8 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
       const isBonus = () => s.q > QUESTIONS;
       const penaltyOn = () => s.q > PER_ROUND * 2 && s.q < QUESTIONS;
       const powersOf = (pid: string) => s.powers[pid] || (s.powers[pid] = [...POWERS]);
+      /** Swap needs a leader ahead of you: not when you lead or are tied for the lead. */
+      const canSwap = (pid: string) => { const L = s.leader && api.player(s.leader), me = api.player(pid); return !!L && !!me && L.id !== pid && me.score < L.score; };
       const wagerMax = (p: Player) => Math.max(p.score, WAGER_FLOOR);
       const players = () => api.connectedPlayers();
       const answering = () => players().filter(p => p.id !== s.author && cardFor(p));
@@ -218,7 +220,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
             if (power === 'double') g *= 2;
           } else if (a && penaltyOn()) g = -PENALTY;
           s.streak[p.id] = correct ? (s.streak[p.id] || 0) + 1 : 0;
-          res[p.id] = { gained: g, correct, power, stolen: 0 };
+          res[p.id] = { gained: g, correct, power, swap: null };
           delta[p.id] = g;
           if (a) api.stat(p.id, 'answered', 1);
           if (correct) {
@@ -232,13 +234,15 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
             }
           }
         }
-        // Steal: correct stealers share half of what the leader scored this question.
-        const thieves = Object.keys(res).filter(id => res[id].power === 'steal' && res[id].correct && id !== s.leader);
-        const L = s.leader && res[s.leader];
-        if (thieves.length && L && L.gained > 0) {
-          const take = Math.floor(L.gained / 2), each = Math.floor(take / thieves.length);
-          L.gained -= each * thieves.length; L.stolen = -each * thieves.length; delta[s.leader!] = L.gained;
-          for (const id of thieves) { res[id].gained += each; res[id].stolen = each; delta[id] += each; }
+        // Swap: your score on this question and the leader's trade places (after Double, streak and
+        // penalty). Nobody takes points. Two swaps with the same leader apply in the order they were played.
+        const L = s.leader;
+        if (L && res[L]) for (const id of Object.keys(s.armed)) {
+          if (s.armed[id] !== 'swap' || id === L || !res[id]) continue;
+          const mine = delta[id], theirs = delta[L];
+          res[id].swap = { with: L, before: mine }; res[L].swap = { with: id, before: theirs };
+          delta[id] = theirs; delta[L] = mine;
+          api.stat(id, 'swaps', 1);
         }
         for (const [id, g] of Object.entries(delta)) {
           const p = api.player(id); if (!p) continue;
@@ -310,7 +314,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
             const left = powersOf(pid);
             if (isWager() || isBonus() || s.answers[pid] || s.armed[pid] || !left.includes(k)) return false;
             if (k === 'fifty' && card.options.length <= 2) return false;
-            if (k === 'steal' && (!s.leader || s.leader === pid)) return false;
+            if (k === 'swap' && !canSwap(pid)) return false;
             left.splice(left.indexOf(k), 1);
             s.armed[pid] = k;
             if (k === 'fifty') {
@@ -353,7 +357,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
           v.total = answering().length;
           v.powered = Object.entries(s.armed).map(([id, k]) => { const p = api.player(id); return p ? { ...sub(p), power: k } : null; }).filter(Boolean);
           if (s.phase === 'reveal') {
-            v.results = api.players().filter(p => s.results[p.id]).map(p => ({ ...sub(p), ...s.results[p.id], answered: !!s.answers[p.id], choice: s.answers[p.id]?.choice ?? null, bet: isWager() ? s.wagers[p.id] || 0 : null }));
+            v.results = api.players().filter(p => s.results[p.id]).map(p => ({ ...sub(p), ...s.results[p.id], answered: !!s.answers[p.id], choice: s.answers[p.id]?.choice ?? null, swapWith: s.results[p.id].swap ? sub(api.player(s.results[p.id].swap!.with)!) : null, bet: isWager() ? s.wagers[p.id] || 0 : null }));
             v.board = api.leaderboard().slice(0, 8);
           }
           return v;
@@ -370,11 +374,11 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
           Object.assign(v, cardView(c, s.cards.all ? null : tierOf(p)), {
             sitOut: pid === s.author, chosen: a ? a.choice : null, armed: s.armed[pid] || null, hidden: s.fifty[pid] || [],
             powers: isWager() || isBonus() ? [] : powersOf(pid),
-            canSteal: !!s.leader && s.leader !== pid, bet: isWager() ? s.wagers[pid] || 0 : null, streak: s.streak[pid] || 0,
+            canSwap: canSwap(pid), bet: isWager() ? s.wagers[pid] || 0 : null, streak: s.streak[pid] || 0,
           });
           if (s.phase === 'reveal') {
             const r = s.results[pid];
-            Object.assign(v, { answer: c.answer, ref: c.ref, quote: c.quote ? c.quote[tr()] : null, gained: r ? r.gained : 0, correct: !!r?.correct, stolen: r?.stolen || 0, rank: api.leaderboard().findIndex(x => x.id === pid) + 1 });
+            Object.assign(v, { answer: c.answer, ref: c.ref, quote: c.quote ? c.quote[tr()] : null, gained: r ? r.gained : 0, correct: !!r?.correct, swap: r?.swap ? { name: api.player(r.swap.with)?.name || '?', before: r.swap.before } : null, rank: api.leaderboard().findIndex(x => x.id === pid) + 1 });
           }
           return v;
         },
