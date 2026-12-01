@@ -259,7 +259,7 @@ import { startKart } from './kart3d.ts';
       header(v);
       doodleVoice(v);
       if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '🎨 Draw on your device · 🗳️ Vote Funniest, Best Art and Most Creative (not your own!)'); return; }
-      const twist = { opposite: '✋ Twist: draw with your other hand!', finish: '🌀 Twist: finish the doodle!', player: '👤 Twist: draw a player!' }[v.twist];
+      const twist = v.twistText;
       const twistPill = twist ? `<div class="center"><span class="pill" style="font-size:24px;background:rgba(250,204,21,.25)">${twist}</span></div>` : '';
       if (v.phase === 'write') { $main.innerHTML = `<div class="center grow" style="gap:24px">${avatar(v.writer)}<div class="big">${esc(v.writer && v.writer.name)} is writing this round's prompt…</div><div class="muted" style="font-size:22px">Then everyone draws it!</div></div>`; return; }
       const prompt = `<div class="prompt">${esc(v.prompt)}</div>${v.written && v.writer ? `<div class="center muted">Prompt by ${esc(v.writer.name)}</div>` : ''}`;

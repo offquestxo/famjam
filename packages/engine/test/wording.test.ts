@@ -1,6 +1,7 @@
 /// <reference types="node" />
 // Wording guard (owner rule, HANDOFF.md "Wording and content rules"): nothing players see or hear
 // may say "JW", or use lying language (lie, liar, bluff, fool, fooled). Made-up answers are "decoys".
+// Team mode is never called "Pictionary" (owner, Phase 6).
 // Scans every screen, voice line, award and sample content file, comments included, so a banned
 // word can't slip into text later. Docs (HANDOFF.md, README) are not scanned: they record the rename.
 import { describe, it, expect } from 'vitest';
@@ -13,7 +14,7 @@ const SCAN = [
   'packages/ui/src', 'packages/engine/src', 'packages/content/src', 'packages/kart/src',
   'workers/party/src', 'art/VOICE_LINES.csv',
 ];
-const BANNED = /\b(jw|lie|lies|lied|lying|liar|liars|bluff\w*|fool|fools|fooled|fooling)\b/i;
+const BANNED = /\b(jw|lie|lies|lied|lying|liar|liars|bluff\w*|fool|fools|fooled|fooling|pictionary)\b/i;
 const TEXT = /\.(ts|tsx|js|html|css|csv|json)$/;
 
 function files(p: string): string[] {
@@ -23,7 +24,7 @@ function files(p: string): string[] {
 }
 
 describe('wording guard', () => {
-  it('no "JW" or lying language in anything players see or hear', () => {
+  it('no "JW", lying language or "Pictionary" in anything players see or hear', () => {
     const hits: string[] = [];
     for (const f of SCAN.flatMap(s => files(join(ROOT, s)))) {
       readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
@@ -35,7 +36,7 @@ describe('wording guard', () => {
   });
 
   it('the guard catches what it should', () => {
-    for (const w of ['JW', 'Lie for me', 'Master Liar', 'Bible Bluff', 'bluffing', 'you fooled 2']) expect(BANNED.test(w)).toBe(true);
+    for (const w of ['JW', 'Lie for me', 'Master Liar', 'Bible Bluff', 'bluffing', 'you fooled 2', 'Pictionary teams']) expect(BANNED.test(w)).toBe(true);
     for (const w of ['earlier', 'believe', 'reliable', 'Decoy for me', 'foolproof', 'jwt']) expect(BANNED.test(w)).toBe(false);
   });
 });

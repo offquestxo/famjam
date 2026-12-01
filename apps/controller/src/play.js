@@ -227,7 +227,7 @@ import { startGamepad as startKartPad } from './gamepad.ts';
         if (v.submitted) return screen(msg('🖼️', 'Masterpiece sent!', 'Waiting for the other artists…'), timerRow(v));
         const key = 'doodle' + v.round;
         const pad = pads[key] || (pads[key] = FJ.createPad({ stickers: v.stickers || 'family', base: v.base || [] }));
-        const twist = { opposite: '✋ Twist: draw with your other hand!', finish: '🌀 Twist: finish the doodle!', player: '👤 Twist: draw a player!' }[v.twist];
+        const twist = v.twistText;
         screen(`${twist ? `<div class="pill" style="align-self:flex-start;background:rgba(250,204,21,.3)">${twist}</div>` : ''}<h2>Draw: ${esc(v.prompt)}</h2>${v.writtenBy ? `<div class="muted">Prompt by ${esc(v.writtenBy)}</div>` : ''}
           <div id="padbox"></div><input class="field" id="cap" data-keep="caption" maxlength="60" autocomplete="off" placeholder="Caption (optional)"><button class="btn primary" id="ds">I'm done!</button>`, timerRow(v));
         $app.querySelector('#padbox').appendChild(pad.el);

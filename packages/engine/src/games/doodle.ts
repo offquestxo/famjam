@@ -22,6 +22,8 @@ export const CATS = ['funny', 'art', 'creative'] as const;
 export type Cat = typeof CATS[number];
 export const CAT_LABEL: Record<Cat, string> = { funny: 'Funniest', art: 'Best Art', creative: 'Most Creative' };
 export type Twist = 'opposite' | 'finish' | 'player';
+/** What the TV and phones say for each twist (the content filter scans these too). */
+export const TWIST_TEXT: Record<Twist, string> = { opposite: '✋ Twist: draw with your other hand!', finish: '🌀 Twist: finish the doodle!', player: '👤 Twist: draw a player!' };
 export const VOTE_PTS = 500, WIN_BONUS = 250, WITH_WINNER = 100;
 const WRITE_MS = 25000, VOTE_MS = 35000, REVEAL_MS = 12000;
 /** Caps on one drawing: keeps a saved drawing and its message to the TV well under the size limits. */
@@ -195,7 +197,7 @@ export function makeDoodle(cfg: DoodleCfg): GameEngine<S> {
           const v: any = { type: 'doodle', title: cfg.name, emoji: cfg.emoji, phase: s.phase, round: s.round, rounds, endsAt: s.endsAt, duration: s.duration, blurb: cfg.blurb };
           if (s.phase === 'intro') return v;
           const writer = s.writer ? api.player(s.writer) : null;
-          Object.assign(v, { twist: s.twist, writer: writer ? sub(writer) : null });
+          Object.assign(v, { twist: s.twist, twistText: s.twist ? TWIST_TEXT[s.twist] : null, writer: writer ? sub(writer) : null });
           if (s.phase === 'write') return v;
           Object.assign(v, { prompt: s.prompt, written: s.written, base: s.base });
           v.total = api.connectedPlayers().length;
@@ -216,7 +218,7 @@ export function makeDoodle(cfg: DoodleCfg): GameEngine<S> {
         playerView(pid) {
           const v: any = { type: 'doodle', phase: s.phase, round: s.round, rounds, endsAt: s.endsAt, duration: s.duration };
           if (s.phase === 'intro') return v;
-          v.twist = s.twist;
+          v.twist = s.twist; v.twistText = s.twist ? TWIST_TEXT[s.twist] : null;
           if (s.phase === 'write') { Object.assign(v, { writer: pid === s.writer, writerName: name(s.writer) }); return v; }
           v.prompt = s.target === pid ? 'Draw yourself!' : s.prompt;
           v.writtenBy = s.written ? name(s.writer) : null;
