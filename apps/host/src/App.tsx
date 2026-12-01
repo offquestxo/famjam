@@ -1,7 +1,7 @@
 // The TV shell: lobby (join, players, teams, game picker), settings, and the final screen
 // with awards. While a game runs, the legacy game screen (host.js) takes the stage.
 import { useEffect, useMemo, useState } from 'react';
-import { Art, Avatar, Owl, Reactions, useToast } from '@famjam/ui/react';
+import { Art, Avatar, Owl, Reactions, useToast, hoot } from '@famjam/ui/react';
 import { CUSTOM_KINDS } from '@famjam/engine/constants';
 import { socket } from './setup.ts';
 import { loadMemory, saveMemory } from './memory.ts';
@@ -74,6 +74,9 @@ function Lobby({ state, games, tab, setTab, run, openSettings }: { state: View; 
   const teams: any[] | null = state.teams;
   const answered = state.view.answered || {};
   const caption = players.length ? `${players.length} ${players.length === 1 ? 'player' : 'players'} in! Pick a game.` : 'Scan the code to join!';
+  // Hoot: welcome while the room is empty, then once when the first player is in.
+  const someone = players.length > 0;
+  useEffect(() => { hoot(someone ? 'owl_lobby_002' : 'owl_lobby_001', null, { interrupt: true }); }, [someone]);
 
   return (
     <div className="tv-lobby">
@@ -158,6 +161,7 @@ function Final({ state, games, run }: { state: View; games: GameInfo[]; run: (m:
   const teams: any[] | null = v.teams;
   const winTeam = teams && teams[0].score !== teams[1].score ? (teams[0].score > teams[1].score ? teams[0] : teams[1]) : null;
   const caption = winTeam ? `${winTeam.name} win!` : b[0] ? `${b[0].name} wins!` : 'Well played!';
+  useEffect(() => { hoot(teams ? 'owl_final_002' : 'owl_final_001', null, { interrupt: true }); }, []);
   return (
     <div className="tv-final">
       <header className="tv-top"><span className="tv-final-title">{v.emoji} {v.game} · Final results</span></header>

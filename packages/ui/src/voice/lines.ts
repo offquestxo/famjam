@@ -1,0 +1,44 @@
+// Hoot's lines: every line the owl says is a named slot. A real actor take drops in by file name,
+// with no code change: save it as art/voice/<id>.wav (or .mp3), e.g. art/voice/owl_lobby_001.wav.
+// Until a file exists, a stand-in text-to-speech voice reads the text (see hoot.ts).
+// npm run art:manifest writes the whole script to art/VOICE_LINES.csv for the actor.
+
+export interface HootLine { id: string; text: string; when: string }
+
+const GAME_NAMES: Record<string, string> = {
+  'party-kart': 'PartyKart', 'family-trivia': 'Family Trivia', 'mystery-box': 'Mystery Box', 'doodle-duel': 'Doodle Duel',
+  'sketch-guess': 'Sketch and Guess', guesstimate: 'Guesstimate', 'bible-trivia': 'Bible Trivia',
+  'finish-verse': 'Finish the Verse', 'who-said-it': 'Who Said It', 'bible-bluff': 'Bible Bluff', 'bible-sketch': 'Bible Sketch',
+  'bible-timeline': 'Bible Timeline',
+  // Most Likely To has no host voice (HANDOFF.md).
+};
+
+export const HOOT_LINES: HootLine[] = [
+  { id: 'owl_lobby_001', text: 'Welcome to FamJam! Grab your phone and scan the code to join.', when: 'TV lobby, nobody has joined yet' },
+  { id: 'owl_lobby_002', text: "We've got players! Pick a game when you're ready.", when: 'TV lobby, first player joins' },
+  ...Object.entries(GAME_NAMES).map(([key, name]) => ({ id: `owl_intro_${key}_001`, text: `Let's play ${name}!`, when: `${name} intro` })),
+  { id: 'owl_trivia_001', text: 'Pick a category on your phone!', when: 'Trivia: category vote' },
+  { id: 'owl_trivia_002', text: 'Everyone has their own question. Check the screen!', when: 'Trivia: Kids, Teens and Adults get different questions' },
+  { id: 'owl_trivia_003', text: 'Final question! Place your bets.', when: 'Trivia: wager' },
+  { id: 'owl_trivia_004', text: 'Who wrote this one? Know Your Family!', when: 'Trivia: Know Your Family question' },
+  { id: 'owl_bluff_001', text: 'Fakes are in. Which one is the truth?', when: 'Mystery Box / Bible Bluff: vote' },
+  { id: 'owl_bluff_002', text: 'And the truth is…', when: 'Mystery Box / Bible Bluff: the truth is revealed' },
+  { id: 'owl_bluff_003', text: 'Final round! Everything counts triple.', when: 'Mystery Box / Bible Bluff: final round starts' },
+  { id: 'owl_final_001', text: 'We have a winner! Well played, everyone.', when: 'Final results' },
+  { id: 'owl_final_002', text: 'What a team effort! Well played, everyone.', when: 'Final results with teams' },
+];
+
+export const lineText = (id: string) => HOOT_LINES.find(l => l.id === id)?.text ?? null;
+
+/** Slot for Hoot reading a question or prompt aloud: owl_q_<content id with / as _>. */
+export const questionLine = (contentId: string) => `owl_q_${contentId.replace(/\//g, '_')}`;
+
+/** The actor's script: fixed lines, then one row per question or prompt Hoot reads. */
+export function voiceScriptCsv(questions: { id: string; text: string; game: string }[]): string {
+  const q = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  const rows = [
+    ...HOOT_LINES.map(l => [l.id + '.wav', l.text, l.when]),
+    ...questions.map(x => [questionLine(x.id) + '.wav', x.text, `${x.game}: read the question`]),
+  ];
+  return ['file,text,when', ...rows.map(r => r.map(q).join(','))].join('\n') + '\n';
+}

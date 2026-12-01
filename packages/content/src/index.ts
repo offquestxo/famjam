@@ -41,7 +41,15 @@ export interface QuizItem {
 }
 /** Bible Trivia memory verse: shown at the start; its question is the bonus at the end. */
 export interface MemoryVerse { ref: string; text: { KJV: string; WEB: string }; bonus: QuizItem }
-export interface BluffItem { q: string; a: string; alt?: string[] }
+export interface BluffItem {
+  q: string; a: string; alt?: string[];
+  /** Owner-written believable fakes for the Lie for me button (Phase 5). */
+  lies?: string[];
+  /** One-line explanation shown after the truth (Mystery Box). */
+  why?: string;
+  /** Bible Bluff reveal: reference, the verse in each translation, and a 2-line story recap. */
+  ref?: string; verse?: { KJV: string; WEB: string }; recap?: string;
+}
 export interface SketchWord { w: string; alt?: string[]; c?: string }
 export interface GuessItem { q: string; a: number; u?: string; note?: string }
 export interface TimelineSet { title: string; items: string[] }

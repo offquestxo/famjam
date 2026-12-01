@@ -87,6 +87,14 @@ packages/ui      shared components, theme tokens (family + bible themes)
 
 ---
 
+### Owl voice (owner decision, Phase 5)
+- The owl is **Hoot**. Until real actor takes exist, a stand-in text-to-speech voice reads Hoot's lines (the browser's built-in voices; nothing recorded, licensed or shipped).
+- Every line is a file-named slot (e.g. `owl_lobby_001.wav`; questions `owl_q_<content id with / as _>.wav`). A real take drops in by matching file name in `art/voice/`, with no code change. `art/VOICE_LINES.csv` is the script.
+- Stand-in audio is marked `STAND-IN VOICE` in `packages/ui/src/voice/hoot.ts` so it's easy to find and replace.
+- Don't record or license any real voice.
+
+---
+
 ## 4. Visual direction (approved)
 
 The owner creates all final art and animation. Build with **named placeholder slots** and an **asset manifest** (key, size, format, where used) so art drops in without code changes. Two themes in `packages/ui`.
@@ -144,7 +152,7 @@ Rejected: bold flat 2D (family), classical oil and stained glass (Bible).
   - Power-ups: every player gets 50/50, Double points and Steal, one use each, at most one per question. Steal: used before answering; if you're right, you take half of what the current leader scores on that question (the leader keeps the other half).
   - Wager: bet any amount up to your whole score; anyone under 500 can still bet 500. Right: + bet. Wrong: - bet.
   - Know Your Family (Family Trivia): "Who said this?" questions from the lobby answers, with player names as options; whoever wrote it sits that one out. Offered as a 5th category when there are enough answers.
-  - Owl voice: silent until the owner's voice files exist (no browser text-to-speech).
+  - Owl voice: superseded by the owner's voice decision below (stand-in text-to-speech).
 
 ### Mystery Box (bluff)
 - 6 rounds; writing ends when all submit. Weird-but-true kid-safe facts + family rounds from lobby questions.
@@ -154,6 +162,13 @@ Rejected: bold flat 2D (family), classical oil and stained glass (Bible).
 - Scoring: find 1000, fool 500 each; final round ×3; no cost for being fooled.
 - Reveal one by one, truth last; owl reads prompt + every answer; animated box shakes while writing, bursts open at the truth; one-line explanation. Phones: big tappable answer cards with heart.
 - 300 facts. Awards: Master Liar, Truth Detector, Crowd Favorite.
+- Rules decided by the owner (Phase 5, also Bible Bluff):
+  - Lie for me: suggests one of the owner-written fakes stored on each prompt (`lies`). Until a prompt has them, it borrows a real answer from another prompt of the same game.
+  - Likes: each phone can heart one answer per round (not its own); +100 to its author per like. Crowd Favorite = most likes (both games).
+  - Family rounds: rounds 3 and 6 are built from lobby answers ("Ben's worst food is ___") when there are enough; the author sits that round out. Otherwise a normal prompt.
+  - Typing the truth (both games): +500, then write a fake, skip the vote.
+  - Host can hide a fake before voting in both games (kid-safety guard).
+  - Owl reads the prompt (voice slot). Players' fakes are not read: they can't have a file-named slot.
 
 ### Doodle Duel
 - Same prompt for all, 3 rounds. Draw time host setting: 60 s, 80 s, or until all submit.

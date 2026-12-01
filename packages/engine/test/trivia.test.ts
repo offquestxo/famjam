@@ -255,7 +255,7 @@ describe('art and sound slots', () => {
     r.to('question', 1);
     const v = r.view(0);
     expect(v.img).toBe('pic.question.pq');
-    expect(v.voice).toBe('voice.pq');
+    expect(v.voice).toBe('pq');
     // Option showing 'Right' uses slot 1.
     expect(v.pics[v.options.indexOf('Right')]).toBe('pic.answer.pq.1');
     r.act(0, { t: 'answer', choice: 0 });

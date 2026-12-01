@@ -2,4 +2,6 @@ export { Art, Avatar, Owl, slotSize, slotKey, artHtml, type AvatarLike } from '.
 export { Reactions } from './Reactions.tsx';
 export { useToast } from './toast.tsx';
 export { artUrl, artKeys } from '../art/art.ts';
+export { hoot, hootStop, hootLog, STAND_IN_VOICE } from '../voice/hoot.ts';
+export { HOOT_LINES, questionLine, lineText } from '../voice/lines.ts';
 export { MANIFEST, OWL_POSES, AVATAR_SLOTS, avatarKey, GAME_KEYS, type OwlPose } from '../art/manifest.ts';

@@ -54,20 +54,34 @@ import { startKart } from './kart3d.ts';
 
   // Trivia: when a question opens, the owl reads it (voice slot) and a sound question plays
   // its clip, if those files exist. Silent until the owner adds them.
-  let triviaKey = '', clip = null;
-  function playClips(keys) {
-    const urls = keys.map(k => FJ.slotUrl(k)).filter(Boolean);
-    if (clip) clip.pause();
-    const next = () => { const u = urls.shift(); if (!u || FJ.muted) return; clip = new Audio(u); clip.onended = next; clip.play().catch(() => {}); };
-    next();
+  // Hoot speaks once per moment (key), and a new moment cuts off the last one.
+  let hootKey = '';
+  function say(key, lines) {
+    if (key === hootKey) return;
+    hootKey = key;
+    lines.forEach(([id, text], i) => FJ.hoot(id, text, { interrupt: i === 0 }));
+  }
+  const sndLine = k => [FJ.slotKey(k), '']; // sound questions play after Hoot, through the same queue
+  function introVoice(v) {
+    if (v.phase === 'intro' && state.gameKey !== 'most-likely') say(`intro|${state.gameKey}`, [[`owl_intro_${state.gameKey}_001`]]);
   }
   function triviaSound(v) {
-    const k = `${v.qn}|${v.phase}`;
-    if (v.phase !== 'question' || k === triviaKey) return;
-    triviaKey = k;
-    playClips([...v.cards.map(c => c.voice).filter(Boolean), ...v.cards.map(c => c.snd).filter(Boolean)]);
+    const k = `trivia|${v.qn}|${v.phase}`;
+    if (v.phase === 'vote') return say(k, [['owl_trivia_001']]);
+    if (v.phase === 'wager') return say(k, [['owl_trivia_003']]);
+    if (v.phase !== 'question') return;
+    const cards = v.cards, c = cards[0];
+    const read = c.kind === 'kyf' ? [['owl_trivia_004']] : cards.length === 1 && c.voice ? [[FJ.questionLine(c.voice), c.q]] : [['owl_trivia_002']];
+    say(k, [...read, ...cards.map(x => x.snd).filter(Boolean).map(sndLine)]);
   }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-snd]'); if (b) playClips([b.dataset.snd]); });
+  function bluffVoice(v) {
+    const k = `bluff|${v.round}|${v.phase}|${v.phase === 'reveal' && v.options && v.options[v.step] && v.options[v.step].truth ? 'truth' : ''}`;
+    if (v.phase === 'write') say(k, [...(v.final ? [['owl_bluff_003']] : []), ...(v.voice ? [[FJ.questionLine(v.voice), v.prompt.replace(/_+/g, 'blank')]] : [])]);
+    else if (v.phase === 'vote') say(k, [['owl_bluff_001']]);
+    else if (v.phase === 'reveal' && k.endsWith('truth')) say(k, [['owl_bluff_002']]);
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-snd]'); if (b) FJ.hoot(FJ.slotKey(b.dataset.snd), '', { interrupt: true }); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-hide]'); if (b) { FJ.unlockAudio(); socket.emit('hostact', { t: 'hide', id: b.dataset.hide }); } });
 
   function control(msg) {
     FJ.unlockAudio();
@@ -83,7 +97,7 @@ import { startKart } from './kart3d.ts';
     const a = b.dataset.act;
     if (a === 'start') control({ t: 'start', game: b.dataset.game });
     else if (a === 'fullscreen') { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); }
-    else if (a === 'mute') { FJ.muted = !FJ.muted; render(); }
+    else if (a === 'mute') { FJ.muted = !FJ.muted; if (FJ.muted) FJ.hootStop(); render(); }
     else control({ t: a });
   });
 
@@ -95,6 +109,7 @@ import { startKart } from './kart3d.ts';
     renderFooter(v);
     const r = R[v.type] || R.unknown;
     r(v);
+    introVoice(v);
   }
 
   function header(v, extra = '') {
@@ -190,13 +205,38 @@ import { startKart } from './kart3d.ts';
     },
 
     bluff(v) {
-      header(v);
-      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '✍️ Write a convincing fake · 🗳️ Vote for the truth · 🦊 Score when others fall for your lie'); return; }
+      header(v, v.final ? '<span class="pill" style="background:var(--gold);color:var(--bg1)">Final round ×3</span>' : '');
+      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '✍️ Write a convincing fake · 🗳️ Find the truth · 🤍 Like the funniest fake · Final round ×3'); return; }
+      bluffVoice(v);
       const prompt = `<div class="prompt">${esc(v.prompt).replace('____', '<span style="color:var(--gold)">_____</span>')}</div>`;
-      if (v.phase === 'write') $main.innerHTML = `<div class="center grow" style="gap:30px">${prompt}<div class="big muted">Write a fake answer on your device!</div>${doneChips(v)}</div>`;
-      else if (v.phase === 'vote') $main.innerHTML = `<div class="center grow" style="gap:24px">${prompt}<div class="blist" style="width:100%">${v.options.map((o, i) => `<div class="bopt" style="animation-delay:${i * 60}ms">${esc(o.text)}</div>`).join('')}</div><div class="big muted" style="font-size:24px">Which one is real? Vote on your device.</div>${doneChips(v)}</div>`;
-      else $main.innerHTML = `<div class="split"><div style="display:flex;flex-direction:column;gap:16px;overflow:auto">${prompt}<div class="blist">${v.options.map((o, i) => `<div class="bopt ${o.truth ? 'truth' : ''}" style="animation-delay:${i * 120}ms">${o.truth ? '✅ ' : ''}${esc(o.text)}
-          <div class="who">${o.truth ? '<b>THE TRUTH</b>' : o.authors.length ? `Written by ${o.authors.map(a => avatar(a) + ' ' + esc(a.name)).join(', ')}` : ''}</div>${o.voters.length ? `<div class="who">${o.truth ? 'Found it:' : 'Fooled:'} ${o.voters.map(a => avatar(a)).join('')}</div>` : ''}</div>`).join('')}</div></div>${boardHtml(v.board)}</div>`;
+      const box = (open, cls = '') => `<div class="bbox ${cls}">${FJ.artHtml(open ? 'bluff.box.open' : 'bluff.box.closed', open ? 'The truth!' : 'Mystery box')}</div>`;
+      const fam = v.family ? `<div class="pill bfam">${avatar(v.family)} Family round: <b>${esc(v.family.name)}</b> sits this one out</div>` : '';
+      const knew = v.truthers && v.truthers.length ? `<div class="pill bknew">😮 ${v.truthers.map(p => avatar(p)).join('')} ${v.truthers.length === 1 ? 'knows' : 'know'} the real answer!</div>` : '';
+      const chips = () => { const done = new Set(v.done || []); return `<div class="donechips">${state.players.filter(p => p.connected && (!v.family || p.id !== v.family.id)).map(p => avatar(p, done.has(p.id) ? '' : 'no')).join('')}</div>`; };
+      if (v.phase === 'write') { $main.innerHTML = `<div class="center grow" style="gap:22px">${box(false, 'shake')}${prompt}${fam}<div class="big muted">Write a fake answer on your device!</div>${knew}${chips()}</div>`; return; }
+      if (v.phase === 'vote') {
+        // The TV can hide an unkind fake before the vote (kid-safety guard). Every option gets the
+        // same small button, so it doesn't point at the truth.
+        $main.innerHTML = `<div class="center grow" style="gap:20px">${prompt}${fam}<div class="blist" style="width:100%">${v.options.filter(o => !o.hidden).map((o, i) => `<div class="bopt" style="animation-delay:${i * 60}ms">${esc(o.text)}<button class="bhide" data-hide="${o.id}" title="Hide this answer">✕</button></div>`).join('')}</div>
+          <div class="big muted" style="font-size:24px">Which one is real? Vote on your device.</div>${chips()}</div>`;
+        return;
+      }
+      const shown = v.options, n = shown.length, step = v.step;
+      const card = (o, big) => `<div class="bopt ${o.truth ? 'truth' : ''} ${big ? 'bstage' : 'small'}">${o.truth ? '✅ ' : ''}${esc(o.text)}${o.likes ? `<span class="blikes">❤️ ${o.likes}</span>` : ''}
+          <div class="who">${o.truth ? '<b>THE TRUTH</b>' : o.authors.length ? `Written by ${o.authors.map(a => avatar(a) + ' ' + esc(a.name)).join(', ')}` : ''}</div>
+          <div class="who">${o.voters.length ? `${o.truth ? 'Found it:' : 'Fooled:'} ${o.voters.map(a => avatar(a)).join('')}` : o.truth ? 'Nobody found it!' : 'Nobody fell for it'}</div></div>`;
+      const explain = () => {
+        if (v.verse || v.ref || v.recap) return `<div class="bwhy">${v.verse ? `<div class="tquote">“${esc(v.verse)}”</div>` : ''}${v.ref ? `<div class="muted">${esc(v.ref)}</div>` : ''}${v.recap ? `<div>${esc(v.recap)}</div>` : ''}</div>`;
+        return v.why ? `<div class="bwhy">${esc(v.why)}</div>` : '';
+      };
+      if (step >= n) {
+        $main.innerHTML = `<div class="split"><div style="display:flex;flex-direction:column;gap:14px;overflow:auto">${prompt}<div class="blist">${shown.map(o => card(o, false)).join('')}</div>${explain()}</div>${boardHtml(v.board, v.final ? 'Final standings' : 'Leaderboard', v.gained)}</div>`;
+        return;
+      }
+      const cur = shown[step], isTruth = cur.truth;
+      $main.innerHTML = `<div class="center grow" style="gap:18px">${box(isTruth, isTruth ? 'burst' : 'shake')}${prompt}
+        <div class="breveal" data-step="${step}">${card(cur, true)}</div>${isTruth ? explain() : `<div class="muted">Answer ${step + 1} of ${n - 1} fakes…</div>`}
+        ${step ? `<div class="bdone">${shown.slice(0, step).map(o => `<span class="pill">${esc(o.text)}</span>`).join('')}</div>` : ''}</div>`;
     },
 
     doodle(v) {

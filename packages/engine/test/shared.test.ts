@@ -88,11 +88,11 @@ describe('packs and no-repeat memory', () => {
     const sim = party();
     play(sim, 'mystery-box');
     const first = sim.state.seen['mystery-box'];
-    expect(new Set(first).size).toBe(5);
+    expect(new Set(first).size).toBe(6);
     ctl(sim, { t: 'lobby' });
     play(sim, 'mystery-box');
     const second = sim.state.seen['mystery-box'].filter(id => !first.includes(id));
-    expect(second).toHaveLength(5);
+    expect(second).toHaveLength(6);
   });
 
   it('the TV restores its saved memory once per room', () => {

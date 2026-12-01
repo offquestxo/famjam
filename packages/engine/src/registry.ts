@@ -39,6 +39,7 @@ export const AWARDS: Record<string, AwardDef[]> = {
   'mystery-box': [
     { title: 'Master Liar', desc: 'Fooled the most players', stat: 'fooled', best: 'max' },
     { title: 'Truth Detector', desc: 'Found the truth most often', stat: 'found', best: 'max' },
+    { title: 'Crowd Favorite', desc: 'Most likes on their answers', stat: 'liked', best: 'max' },
   ],
   'doodle-duel': [
     { title: 'Speed Sketcher', desc: 'First to finish a drawing most often', stat: 'firstDone', best: 'max' },
@@ -63,6 +64,7 @@ export const AWARDS: Record<string, AwardDef[]> = {
   'bible-bluff': [
     { title: 'Discerning Spirit', desc: 'Found the truth most often', stat: 'found', best: 'max' },
     { title: 'Scholar', desc: 'Knew the real answer most often', stat: 'typedTruth', best: 'max' },
+    { title: 'Crowd Favorite', desc: 'Most likes on their answers', stat: 'liked', best: 'max' },
   ],
   'bible-sketch': [
     { title: 'Bezalel', desc: 'Most players guessed their drawing', stat: 'drawnGuessed', best: 'max' },
@@ -101,7 +103,7 @@ const ENTRIES: Entry[] = [
   { key: 'family-trivia', name: 'Family Trivia', emoji: '🧠', category: 'Family', minPlayers: 1, blurb: 'Everyone gets questions for their age: Kids, Teens, and Adults compete fairly.',
     make: (c, m) => has(c.family.trivia.easy) && has(c.family.trivia.medium) && has(c.family.trivia.hard) ? makeTrivia({ ...m, cats: FAMILY_CATS, family: true, content: c.family.trivia }) : null },
   { key: 'mystery-box', name: 'Mystery Box', emoji: '📦', category: 'Family', minPlayers: 2, blurb: 'Write a fake answer to a weird-but-true fact. Fool your family, find the truth.',
-    make: (c, m) => has(c.family.bluff) ? makeBluff({ ...m, rounds: 5, content: c.family.bluff }) : null },
+    make: (c, m) => has(c.family.bluff) ? makeBluff({ ...m, rounds: 6, content: c.family.bluff, lobbyPrefix: 'lobby/family/' }) : null },
   { key: 'doodle-duel', name: 'Doodle Duel', emoji: '🎨', category: 'Family', minPlayers: 2, blurb: 'Everyone draws the same silly prompt on their phone. Vote for the best one.',
     make: (c, m) => has(c.family.doodle) ? makeDoodle({ ...m, rounds: 3, content: c.family.doodle }) : null },
   { key: 'sketch-guess', name: 'Sketch & Guess', emoji: '✏️', category: 'Family', minPlayers: 2, blurb: 'One player draws live on the TV. Everyone else races to guess the word.',
@@ -117,7 +119,7 @@ const ENTRIES: Entry[] = [
   { key: 'who-said-it', name: 'Who Said It?', emoji: '🗣️', category: 'Bible', minPlayers: 1, blurb: 'Famous Bible quotes. Pick who said them.',
     make: (c, m) => has(c.bible.whoSaid) ? makeQuiz({ ...m, rounds: 8, time: 20000, content: c.bible.whoSaid }) : null },
   { key: 'bible-bluff', name: 'Bible Bluff', emoji: '🐑', category: 'Bible', minPlayers: 2, blurb: 'Real (and weird) Bible details with a blank. Write a fake, then find the truth.',
-    make: (c, m) => has(c.bible.bluff) ? makeBluff({ ...m, rounds: 5, content: c.bible.bluff }) : null },
+    make: (c, m) => has(c.bible.bluff) ? makeBluff({ ...m, rounds: 6, content: c.bible.bluff, lobbyPrefix: 'lobby/faith/' }) : null },
   { key: 'bible-sketch', name: 'Bible Sketch', emoji: '🕊️', category: 'Bible', minPlayers: 2, blurb: 'Draw Bible stories and objects. Your family guesses on their phones.',
     make: (c, m) => has(c.bible.sketch) ? makeSketch({ ...m, content: c.bible.sketch }) : null },
   { key: 'bible-timeline', name: 'Bible Timeline', emoji: '⏳', category: 'Bible', minPlayers: 1, blurb: 'Put four Bible events in the order they happened.',
