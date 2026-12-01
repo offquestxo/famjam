@@ -54,26 +54,33 @@ import { startKart } from './kart3d.ts';
 
   // Trivia: when a question opens, the owl reads it (voice slot) and a sound question plays
   // its clip, if those files exist. Silent until the owner adds them.
-  let triviaKey = '', clip = null;
-  function playClips(keys) {
-    const urls = keys.map(k => FJ.slotUrl(k)).filter(Boolean);
-    if (clip) clip.pause();
-    const next = () => { const u = urls.shift(); if (!u || FJ.muted) return; clip = new Audio(u); clip.onended = next; clip.play().catch(() => {}); };
-    next();
+  // Hoot speaks once per moment (key), and a new moment cuts off the last one.
+  let hootKey = '';
+  function say(key, lines) {
+    if (key === hootKey) return;
+    hootKey = key;
+    lines.forEach(([id, text], i) => FJ.hoot(id, text, { interrupt: i === 0 }));
+  }
+  const sndLine = k => [FJ.slotKey(k), '']; // sound questions play after Hoot, through the same queue
+  function introVoice(v) {
+    if (v.phase === 'intro' && state.gameKey !== 'most-likely') say(`intro|${state.gameKey}`, [[`owl_intro_${state.gameKey}_001`]]);
   }
   function triviaSound(v) {
-    const k = `${v.qn}|${v.phase}`;
-    if (v.phase !== 'question' || k === triviaKey) return;
-    triviaKey = k;
-    playClips([...v.cards.map(c => c.voice).filter(Boolean), ...v.cards.map(c => c.snd).filter(Boolean)]);
+    const k = `trivia|${v.qn}|${v.phase}`;
+    if (v.phase === 'vote') return say(k, [['owl_trivia_001']]);
+    if (v.phase === 'wager') return say(k, [['owl_trivia_003']]);
+    if (v.phase !== 'question') return;
+    const cards = v.cards, c = cards[0];
+    const read = c.kind === 'kyf' ? [['owl_trivia_004']] : cards.length === 1 && c.voice ? [[FJ.questionLine(c.voice), c.q]] : [['owl_trivia_002']];
+    say(k, [...read, ...cards.map(x => x.snd).filter(Boolean).map(sndLine)]);
   }
   function bluffVoice(v) {
-    const k = `bluff|${v.round}`;
-    if (v.phase !== 'write' || !v.voice || k === triviaKey) return;
-    triviaKey = k;
-    playClips([v.voice]);
+    const k = `bluff|${v.round}|${v.phase}|${v.phase === 'reveal' && v.options && v.options[v.step] && v.options[v.step].truth ? 'truth' : ''}`;
+    if (v.phase === 'write') say(k, [...(v.final ? [['owl_bluff_003']] : []), ...(v.voice ? [[FJ.questionLine(v.voice), v.prompt.replace(/_+/g, 'blank')]] : [])]);
+    else if (v.phase === 'vote') say(k, [['owl_bluff_001']]);
+    else if (v.phase === 'reveal' && k.endsWith('truth')) say(k, [['owl_bluff_002']]);
   }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-snd]'); if (b) playClips([b.dataset.snd]); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-snd]'); if (b) FJ.hoot(FJ.slotKey(b.dataset.snd), '', { interrupt: true }); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-hide]'); if (b) { FJ.unlockAudio(); socket.emit('hostact', { t: 'hide', id: b.dataset.hide }); } });
 
   function control(msg) {
@@ -90,7 +97,7 @@ import { startKart } from './kart3d.ts';
     const a = b.dataset.act;
     if (a === 'start') control({ t: 'start', game: b.dataset.game });
     else if (a === 'fullscreen') { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); }
-    else if (a === 'mute') { FJ.muted = !FJ.muted; render(); }
+    else if (a === 'mute') { FJ.muted = !FJ.muted; if (FJ.muted) FJ.hootStop(); render(); }
     else control({ t: a });
   });
 
@@ -102,6 +109,7 @@ import { startKart } from './kart3d.ts';
     renderFooter(v);
     const r = R[v.type] || R.unknown;
     r(v);
+    introVoice(v);
   }
 
   function header(v, extra = '') {

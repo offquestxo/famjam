@@ -208,7 +208,7 @@ export function makeBluff(cfg: BluffCfg): GameEngine<S> {
           if (s.phase === 'intro') return v;
           const c = cur();
           v.prompt = c.q;
-          v.voice = c.id ? `voice.${c.id}` : null;
+          v.voice = c.id || null; // Hoot reads it: slot owl_q_<id> (packages/ui/src/voice)
           const fp = s.fam && api.player(s.fam.pid);
           v.family = fp ? sub(fp) : null;
           const who = s.phase === 'write' ? [...Object.keys(s.writes)] : Object.keys(s.votes);

@@ -245,7 +245,7 @@ describe('reveal', () => {
   it('Bible reveal: verse in the chosen translation, reference, recap; owl voice slot', () => {
     const verse = { KJV: 'kjv text', WEB: 'web text' };
     const r = room(2, { content: [item(0, { ref: 'Judges 15:16', verse, recap: 'Two lines.', why: 'Because.' })] });
-    expect(r.to('write', 1).voice).toBe('voice.g/p/all/0');
+    expect(r.to('write', 1).voice).toBe('g/p/all/0');
     r.writeAll(); r.act(0, { t: 'vote', id: 'truth' }); r.act(1, { t: 'vote', id: 'truth' });
     expect(r.host()).toMatchObject({ verse: 'web text', ref: 'Judges 15:16', recap: 'Two lines.', why: 'Because.' });
   });

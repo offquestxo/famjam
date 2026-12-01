@@ -3,9 +3,19 @@
 import { writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname, basename } from 'node:path';
 import { manifestCsv, PHASE2_KEYS } from '../packages/ui/src/art/manifest.ts';
+import { voiceScriptCsv } from '../packages/ui/src/voice/lines.ts';
+import { LIBRARY } from '../packages/content/src/index.ts';
 
 const root = join(import.meta.dirname, '..', 'art');
 writeFileSync(join(root, 'MANIFEST.csv'), manifestCsv());
+
+// Hoot's script for the voice actor: every fixed line, then every question or prompt the owl reads.
+const read = [
+  ...LIBRARY.familyTrivia, ...LIBRARY.bibleTrivia,
+  ...LIBRARY.mysteryBox, ...LIBRARY.bibleBluff,
+].map(x => ({ id: x.id, text: (x.payload as { q: string }).q.replace(/_+/g, 'blank'), game: x.game }));
+writeFileSync(join(root, 'VOICE_LINES.csv'), voiceScriptCsv(read));
+console.log(`Wrote art/VOICE_LINES.csv (${read.length} question lines + the fixed lines).`);
 
 const have = new Set<string>();
 const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(png|webp|jpe?g|svg|gif)$/i.test(f)) have.add(basename(f, extname(f))); } };
