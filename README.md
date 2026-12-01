@@ -48,7 +48,7 @@ npm run dev          # builds the TV + phone apps, then wrangler dev on port 878
 
 ```bash
 npm test                 # typecheck, engine unit tests, build, then bots / edge cases / sleep test on wrangler dev
-npm run test:browser       # Playwright: TV + 3 phones through every game (start npm run dev first); screenshots in test/shots
+npm run test:browser       # Playwright: TV + 3 phones through every game; needs a fast-timer server, see the top of test/browser_test.py; screenshots in test/shots
 npm run test:kart-browser  # Playwright: PartyKart with touch phones: two-thumb gamepad, pinch/double-tap zoom guard (one phone imitates iOS zoom), Fix zoom, relay, full race
 ```
 

@@ -1,7 +1,9 @@
 """Drives a host screen + 3 phone browsers through the real UI and screenshots each phase.
 
-Start the server first (npm run dev, or wrangler dev with --var SPEED:0.35 for a faster run),
-then: npm run test:browser  (BASE_URL defaults to http://127.0.0.1:8787)."""
+Needs a server with fast timers (at normal speed the sketch games outlast the time limit):
+  cd workers/party && npx wrangler dev --port 8788 --var CONTENT_DRAFTS:1 --var SPEED:0.1 --persist-to /tmp/fj-test-state
+(--persist-to keeps it off the dev server's storage; two servers sharing it fail with SQLITE_BUSY.)
+Then: BASE_URL=http://127.0.0.1:8788 npm run test:browser. PartyKart races in real time (~90 s) whatever SPEED is."""
 import asyncio, os, sys, time, random
 from playwright.async_api import async_playwright
 
@@ -11,8 +13,8 @@ URL = os.environ.get('BASE_URL', 'http://127.0.0.1:8787')
 GAMES = sys.argv[1].split(',') if len(sys.argv) > 1 else ['family-trivia', 'mystery-box', 'doodle-duel', 'sketch-guess', 'most-likely', 'guesstimate', 'bible-trivia', 'finish-verse', 'who-said-it', 'bible-bluff', 'bible-sketch', 'bible-timeline', 'party-kart']
 errors = []
 failed = []
-def check(name, ok):
-    print(('OK  ' if ok else 'FAIL'), name, flush=True)
+def check(name, ok, extra=''):
+    print(('OK  ' if ok else 'FAIL'), name, extra, flush=True)
     if not ok: failed.append(name)
 
 async def phone_bot(page, name, stop):
@@ -44,9 +46,8 @@ async def phone_bot(page, name, stop):
                 await page.click('#ts')
             elif await page.locator('#gn').count():
                 await page.fill('#gn', str(random.randrange(5, 3000))); await page.click('#gs')
-            elif await page.locator('.gamepad').count():
-                b = await page.locator('[data-k="g"]').bounding_box()
-                await page.mouse.move(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); await page.mouse.down(); await asyncio.sleep(2.5); await page.mouse.up()
+            elif await page.locator('.kp').count():
+                await asyncio.sleep(1)  # PartyKart: the TV runs with ?autopilot=1, idle karts drive themselves (test/kart_test.py covers the gamepad)
         except Exception as e:
             pass
         await asyncio.sleep(0.35)
@@ -56,7 +57,7 @@ async def main():
         br = await p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None, args=['--no-sandbox'])
         host = await (await br.new_context(viewport={'width': 1600, 'height': 900})).new_page()
         host.on('pageerror', lambda e: errors.append('HOST: ' + str(e)))
-        await host.goto(URL + '/host' + os.environ.get('HOSTQ', '')); await host.wait_for_selector('.tv-code')
+        await host.goto(URL + '/host' + os.environ.get('HOSTQ', '?autopilot=1')); await host.wait_for_selector('.tv-code')
         code = (await host.inner_text('.tv-code')).strip()
         phones = []
         for name, age, vp in [('Ava', 'kid', {'width': 390, 'height': 844}), ('Ben', 'teen', {'width': 390, 'height': 844}), ('Grandpa', 'adult', {'width': 820, 'height': 1180})]:
@@ -93,7 +94,7 @@ async def main():
             stop = asyncio.Event()
             bots = [asyncio.create_task(phone_bot(pg, n, stop)) for pg, n in zip(phones, ['Ava', 'Ben', 'Grandpa'])]
             seen, shots, t0 = set(), 0, time.time()
-            limit = int(os.environ.get('KARTLIMIT', 25)) if g == 'party-kart' else 150
+            limit = int(os.environ.get('KARTLIMIT', 150)) if g == 'party-kart' else 150
             while time.time() - t0 < limit:
                 key = await host.evaluate("(document.querySelector('#header')||{}).innerText?.split('\\n').slice(0,3).join('|') + '|' + (document.querySelector('#main > div')||{}).className")
                 if key not in seen and shots < 8:
@@ -114,6 +115,9 @@ async def main():
             await phones[gi % 3].screenshot(path=f'{OUT}/{gi+1:02d}_{g}_zfinal_phone.png')
             stop.set(); await asyncio.gather(*bots)
             awards = await host.locator('.tv-award').count()
+            if g == 'party-kart':
+                podium = await host.locator('.tv-podium').inner_text() if ok else ''
+                check('party-kart race finished and scored', any(n.isdigit() and int(n) >= 150 for n in podium.split()), podium.replace('\n', ' '))
             check(f'{g} {time.time()-t0:.0f}s shots {shots} awards {awards}', ok)
             await host.click('#to-lobby'); await asyncio.sleep(0.6)
         await br.close()
