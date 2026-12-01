@@ -38,8 +38,8 @@ export async function edgeSuite(s: Server): Promise<[string, boolean][]> {
   const prompt = a.c.view.view.prompt;
   const truth = LIBRARY.mysteryBox.find(x => x.payload.q === prompt)!.payload.a;
   a.c.send('act', { t: 'write', text: '  ' + truth.toUpperCase() + '!' });
-  await until(() => a.c.view.view.rejected === true, 2000);
-  check('truth rejected', a.c.view.view.rejected === true && a.c.view.view.submitted === null);
+  await until(() => a.c.view.view.knew === true, 2000);
+  check('typed truth counts as knowing it (then write a fake)', a.c.view.view.knew === true && a.c.view.view.submitted === null);
 
   // Refresh: drop and rejoin with the same player id mid-game.
   a.c.close();

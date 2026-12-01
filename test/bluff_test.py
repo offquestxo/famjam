@@ -53,8 +53,8 @@ async def phone(page, i, stop, log, secrets):
                 if await page.locator('[data-v]').count(): await page.locator('[data-v]').first.click(); log.append(('vote', i, rnd))
             elif await page.locator('.bigmsg.result').count():
                 await shot(page, f'phone{i}_result')
-        except Exception:
-            pass
+        except Exception as e:
+            log.append(('err', i, str(e).split('\n')[0][:120]))
         await asyncio.sleep(0.3)
 
 async def main():
@@ -67,6 +67,7 @@ async def main():
         phones, secrets = [], {}
         for name, age in zip(NAMES, ['kid', 'teen', 'adult']):
             pg = await (await br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)).new_page()
+            pg.set_default_timeout(3000)
             pg.on('pageerror', lambda e, n=name: errors.append(n + ': ' + str(e)))
             await pg.goto(f'{URL}/play?room={code}')
             await pg.wait_for_selector('#name'); await pg.fill('#name', name)
@@ -112,6 +113,7 @@ async def main():
         stop.set(); await asyncio.gather(*bots)
         await shot(host, 'tv_final')
         reveal = await host.evaluate('window.__reveal')
+        said = [x['id'] for x in await host.evaluate('FJ.hootLog')]
 
         check('game reaches the podium', await host.locator('.tv-podium').count() > 0, f'{time.time() - t0:.0f}s')
         check('6 rounds on the TV', rounds == {1, 2, 3, 4, 5, 6}, str(sorted(rounds)))
@@ -125,6 +127,11 @@ async def main():
         check('TV hides a fake: gone from TV and phones', hid == (0, 0), str(hid))
         by_round = {}
         for r in reveal: by_round.setdefault(r['round'], []).append(r['truth'])
+        want = ['owl_intro_mystery-box_001', 'owl_bluff_001', 'owl_bluff_002', 'owl_bluff_003', 'owl_final_001']
+        check("Hoot's lines play (stand-in voice)", all(w in said for w in want) and any(s.startswith('owl_q_mystery-box_') for s in said), str([w for w in want if w not in said]))
+        votes = {(x[1], x[2]) for x in log if x[0] == 'vote'}
+        missing = [(i, r) for r in range(1, 7) for i in range(3) if (i, r) not in votes and ('sitout', i, r) not in log and not any(x[0] == 'knew' and x[1] == i and x[2] == r for x in log)]
+        check('every phone voted every round it could', not missing, f'missing {missing}; errors {[x for x in log if x[0] == "err"][:5]}')
         check('reveal one by one, truth last', len(by_round) >= 5 and all(v[-1] and not any(v[:-1]) and len(v) >= 2 for v in by_round.values()), str(by_round))
         await br.close()
     print('JS errors:', errors or 'none')
