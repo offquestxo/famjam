@@ -26,6 +26,10 @@ import { startGamepad as startKartPad } from './gamepad.ts';
   socket.on('roomError', reset);
 
   const act = msg => socket.emit('act', msg);
+  const POWER = { fifty: { icon: '✂️', name: '50/50' }, double: { icon: '2×', name: 'Double' }, steal: { icon: '🦝', name: 'Steal' } };
+  // Plays a sound slot (trivia sound questions) if its file exists.
+  let audio = null;
+  const playSlot = k => { const u = FJ.slotUrl(k); if (!u) return alertMsg('Sound not added yet'); try { if (audio) audio.pause(); audio = new Audio(u); audio.play().catch(() => {}); } catch (e) { /* no audio */ } };
   const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { /* not supported */ } };
 
   function top() {
@@ -81,6 +85,66 @@ import { startGamepad as startKartPad } from './gamepad.ts';
       const right = v.chosen === v.answer;
       screen(right ? msg('✅', 'Correct!', `+${v.gained} points · you're #${v.rank}`, 'result good')
         : msg(v.chosen == null ? '⏰' : '❌', v.chosen == null ? "Time's up!" : 'Not quite', `Answer: <b>${esc(v.options[v.answer])}</b>${v.ref ? ` (${esc(v.ref)})` : ''}<br>You're #${v.rank}`, 'result bad'));
+    },
+
+    // Family Trivia and Bible Trivia (packages/engine/src/games/trivia.ts).
+    trivia(v) {
+      const qLine = `<span class="pill">${v.bonus ? '⭐ Bonus' : v.final ? '💰 Final' : `Q ${v.qn}/${v.questions}`}</span>${timerHtml(v)}`;
+      if (v.phase === 'intro') {
+        const mv = v.memory ? `<div class="memv"><div class="lbl">Memory verse · ${esc(v.memory.translation)}</div><div class="mtext">“${esc(v.memory.text)}”</div><b>${esc(v.memory.ref)}</b></div>` : '';
+        return screen(msg(v.emoji, esc(v.title), 'Get ready…') + mv);
+      }
+      if (v.phase === 'vote') {
+        if (v.myVote) return screen(msg('🗳️', 'Vote in!', 'Look at the big screen…'), timerHtml(v));
+        screen(`<h2>Round ${v.round}: pick a category</h2><div class="vlist">${v.choices.map(c => `<button data-cat="${esc(c.id)}"><span style="font-size:26px">${esc(c.emoji)}</span> ${esc(c.label)}</button>`).join('')}</div>`, timerHtml(v));
+        $app.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { vib(30); act({ t: 'vote', cat: b.dataset.cat }); });
+        return;
+      }
+      if (v.phase === 'wager') {
+        if (v.bet != null) return screen(msg('💰', `Bet locked: ${v.bet}`, 'Final question coming up…'), timerHtml(v));
+        const steps = [0, Math.round(v.max / 4), Math.round(v.max / 2), v.max];
+        screen(`<h2>Final question!</h2><div class="lbl">Category: ${esc(v.cat.emoji)} ${esc(v.cat.label)}</div>
+          <div class="muted">You have ${v.score} points. Bet up to ${v.max}: right wins your bet, wrong loses it.</div>
+          <div class="wager"><input type="range" id="wr" min="0" max="${v.max}" step="10" value="${steps[2]}"><b id="wn">${steps[2]}</b></div>
+          <div class="row wq">${steps.map((n, i) => `<button class="btn ghost" data-w="${n}">${i === 3 ? 'All in' : n}</button>`).join('')}</div>
+          <button class="btn primary" id="wb">Lock in my bet</button>`, timerHtml(v));
+        const r = $app.querySelector('#wr'), n = $app.querySelector('#wn');
+        r.oninput = () => { n.textContent = r.value; };
+        $app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { r.value = b.dataset.w; n.textContent = r.value; vib(10); });
+        $app.querySelector('#wb').onclick = () => { vib(30); act({ t: 'wager', n: +r.value }); };
+        return;
+      }
+      if (v.waiting) return screen(msg('⏳', 'Next question is yours', 'Watch the TV for this one.'));
+      if (v.phase === 'question') {
+        if (v.sitOut) return screen(msg('🤫', 'That one is yours!', 'Sit back and watch your family guess.'), qLine);
+        if (v.chosen != null) return screen(msg(FJ.SHAPES[v.chosen], 'Locked in!', v.armed ? `${POWER[v.armed].icon} ${POWER[v.armed].name} on` : v.final ? `Bet: ${v.bet}` : 'Fingers crossed…'), qLine);
+        const media = (v.img ? `<div class="qmedia">${FJ.artHtml(v.img, 'Picture')}</div>` : '') + (v.snd ? `<button class="btn ghost" id="replay">🔊 Play the sound</button>` : '');
+        const badge = v.final ? `<span class="pill">💰 Bet: ${v.bet}</span>` : v.penalty ? `<span class="pill" style="background:rgba(239,68,68,.35)">Round 3: wrong answers -100</span>` : '';
+        const opt = (o, i) => v.hidden.includes(i) ? ''
+          : `<button class="ans c${i}" data-ans="${i}">${v.pics ? FJ.artHtml(v.pics[i], o, 'pa') : `<span class="shape">${FJ.SHAPES[i]}</span>`}<span>${esc(o)}</span></button>`;
+        const powers = v.powers.length || v.armed ? `<div class="powers">${['fifty', 'double', 'steal'].map(k => {
+          const off = !v.powers.includes(k) || !!v.armed || (k === 'steal' && !v.canSteal) || (k === 'fifty' && v.options.length <= 2);
+          return `<button class="pw${v.armed === k ? ' on' : ''}" data-pw="${k}" ${off ? 'disabled' : ''}><span>${POWER[k].icon}</span>${POWER[k].name}</button>`;
+        }).join('')}</div>` : '';
+        screen(`<div class="row" style="gap:8px;flex-wrap:wrap">${v.label ? `<span class="pill">${esc(v.label)}</span>` : ''}<span class="pill">${esc(v.cat.emoji)} ${esc(v.cat.label)}</span>${badge}</div>
+          ${media}<h2>${esc(v.q)}</h2><div class="pans${v.options.length - v.hidden.length === 2 ? ' two' : ''}">${v.options.map(opt).join('')}</div>${powers}`, qLine);
+        $app.querySelectorAll('[data-ans]').forEach(b => b.onclick = () => { vib(30); act({ t: 'answer', choice: +b.dataset.ans }); });
+        $app.querySelectorAll('[data-pw]:not([disabled])').forEach(b => b.onclick = () => { vib(20); act({ t: 'power', kind: b.dataset.pw }); });
+        const rp = $app.querySelector('#replay');
+        if (rp) rp.onclick = () => playSlot(v.snd);
+        return;
+      }
+      // Reveal.
+      if (v.sitOut) return screen(msg('👪', 'How well do they know you?', `Answer: <b>${esc(v.options[v.answer])}</b>`));
+      const extra = [
+        `Answer: <b>${esc(v.options[v.answer])}</b>${v.ref ? ` (${esc(v.ref)})` : ''}`,
+        v.quote ? `<i>“${esc(v.quote)}”</i>` : '',
+        v.stolen > 0 ? `🦝 You stole ${v.stolen} from the leader!` : v.stolen < 0 ? `🦝 ${-v.stolen} was stolen from you` : '',
+        v.correct && v.streak > 1 ? `🔥 ${v.streak} in a row` : '',
+        `You're #${v.rank}`,
+      ].filter(Boolean).join('<br>');
+      if (v.correct) return screen(msg('✅', v.final ? `You won your bet! +${v.gained}` : `Correct! +${v.gained}`, extra, 'result good'));
+      screen(msg(v.chosen == null ? '⏰' : '❌', v.chosen == null ? "Time's up!" : v.gained < 0 ? `Not quite · ${v.gained}` : 'Not quite', extra, 'result bad'));
     },
 
     bluff(v) {
