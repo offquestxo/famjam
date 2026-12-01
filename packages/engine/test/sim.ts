@@ -90,7 +90,7 @@ export class Sim {
       case 'timeline': if (v.phase === 'order' && !v.submitted) return act({ t: 'order', ids: [...v.items.map((x: any) => x.id)].sort(() => this.rand() - 0.5) }); break;
       case 'mostlikely': if (v.phase === 'vote' && !v.voted) return act({ t: 'vote', pid: rnd<any>(v.choices).id }); break;
       case 'guesstimate': if (v.phase === 'guess' && v.guess == null) return act({ t: 'guess', n: String(Math.floor(this.rand() * 3000)) }); break;
-      case 'kart': bot.acted = key; fast({ t: 'in', s: { l: 0, r: 1, g: 1, b: 0, i: 0 } }); return true;
+      case 'kart': bot.acted = key; fast({ t: 'in', s: { steer: 1, gas: true, brake: false, use: 0 } }); return true;
     }
     return false;
   }

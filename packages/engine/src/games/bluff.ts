@@ -33,15 +33,19 @@ export function makeBluff(cfg: BluffCfg): GameEngine<S> {
         api.timer(s.duration, 'vote');
       }
 
+      // Every option is shown the same way, so the real answer doesn't stand out: content
+      // answers are stored lowercase, while phones capitalise what players type.
+      const tidy = (t: string) => { const x = t.trim().replace(/\s+/g, ' ').replace(/[.!]+$/, ''); return x.charAt(0).toUpperCase() + x.slice(1); };
+
       function startVote() {
         api.clearTimers();
         const groups = new Map<string, Option>();
         for (const [pid, text] of Object.entries(s.writes)) {
           const k = norm(text);
-          if (!groups.has(k)) groups.set(k, { id: 'o' + groups.size, text, authors: [], truth: false });
+          if (!groups.has(k)) groups.set(k, { id: 'o' + groups.size, text: tidy(text), authors: [], truth: false });
           groups.get(k)!.authors.push(pid);
         }
-        s.options = shuffle([...groups.values(), { id: 'truth', text: cur().a, authors: [], truth: true }], api.rng);
+        s.options = shuffle([...groups.values(), { id: 'truth', text: tidy(cur().a), authors: [], truth: true }], api.rng);
         setPhase('vote', api.T(30000));
         api.timer(s.duration, 'reveal');
       }

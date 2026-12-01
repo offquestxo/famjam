@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { GAMES, reduce, createRoom, views } from '../src/index.ts';
+import { GAMES, reduce, createRoom, views, nextAlarm } from '../src/index.ts';
 import { Sim } from './sim.ts';
 
 function party(seed = 42, opts = {}) {
@@ -150,5 +150,37 @@ describe('room rules', () => {
     const s = mk();
     const r = reduce(s, { t: 'tick', now: 31 * 60e3 });
     expect(r.effects).toContainEqual({ t: 'destroy' });
+  });
+});
+
+describe('no tells in multiple choice', () => {
+  it('Mystery Box shows the real answer and the fakes the same way', () => {
+    const sim = party(7);
+    sim.start('mystery-box');
+    // Bots type lowercase fakes; content answers are stored lowercase too.
+    for (let i = 0; i < 200 && sim.hostView().phase !== 'vote'; i++) {
+      let acted = false; for (const b of sim.bots) acted = sim.act(b) || acted;
+      if (!acted) { sim.now = Math.max(sim.now, nextAlarm(sim.state)); sim.send({ t: 'tick', now: sim.now }); }
+    }
+    const opts: { text: string }[] = sim.bots[0].view.view.options;
+    expect(opts.length).toBeGreaterThan(1);
+    for (const o of opts) expect(o.text).toMatch(/^[^a-z].*[^.!\s]$/);
+  });
+
+  it('quiz answers land evenly on A-D', () => {
+    const pos = [0, 0, 0, 0];
+    for (let seed = 1; seed <= 20; seed++) {
+      const sim = party(seed);
+      sim.start('family-trivia');
+      let last = -1;
+      for (let i = 0; i < 2000 && sim.state.state !== 'final'; i++) {
+        const v = sim.hostView();
+        if (v.type === 'quiz' && v.phase === 'reveal' && v.round !== last) { last = v.round; for (const c of v.cards) pos[c.answer]++; }
+        let acted = false; for (const b of sim.bots) acted = sim.act(b) || acted;
+        if (!acted) { sim.now = Math.max(sim.now, nextAlarm(sim.state)); sim.send({ t: 'tick', now: sim.now }); }
+      }
+    }
+    const n = pos.reduce((a, b) => a + b, 0);
+    for (const c of pos) expect(c / n).toBeGreaterThan(0.17);
   });
 });
