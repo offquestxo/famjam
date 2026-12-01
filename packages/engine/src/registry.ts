@@ -3,6 +3,7 @@
 import { loadContent, packsOf, type Content } from '@famjam/content';
 import type { GameEngine } from './types.ts';
 import { makeQuiz } from './games/quiz.ts';
+import { makeTrivia, type TriviaCat } from './games/trivia.ts';
 import { makeBluff } from './games/bluff.ts';
 import { makeDoodle } from './games/doodle.ts';
 import { makeSketch } from './games/sketch.ts';
@@ -16,7 +17,7 @@ export interface GameInfo { key: string; name: string; emoji: string; category: 
 /**
  * An end-of-game title (HANDOFF.md, per game), won by the player with the best value of
  * one tracked stat. Only titles the current game rules can measure are listed; the rest
- * (Category Champ, Crowd Favorite, Picasso…) arrive with the features they need.
+ * (Crowd Favorite, Picasso…) arrive with the features they need.
  */
 export interface AwardDef { title: string; desc: string; stat: string; best: 'max' | 'min'; atLeast?: number }
 
@@ -33,6 +34,7 @@ export const AWARDS: Record<string, AwardDef[]> = {
     { title: 'Fastest Fingers', desc: 'Fastest correct answer', stat: 'fastMs', best: 'min' },
     { title: 'Streak Master', desc: 'Most correct answers in a row', stat: 'bestStreak', best: 'max', atLeast: 2 },
     { title: 'Comeback Kid', desc: 'Climbed the most places from their lowest point', stat: 'comeback', best: 'max', atLeast: 1 },
+    { title: 'Category Champ', desc: 'Most right answers in one category', stat: 'catBest', best: 'max', atLeast: 2 },
   ],
   'mystery-box': [
     { title: 'Master Liar', desc: 'Fooled the most players', stat: 'fooled', best: 'max' },
@@ -79,11 +81,25 @@ interface Entry extends GameInfo {
 
 const has = (a: unknown[]) => a.length > 0;
 
+/** Trivia categories (HANDOFF.md). Content tags its items with these ids (QuizItem.cat). */
+export const FAMILY_CATS: TriviaCat[] = [
+  { id: 'nature', label: 'Animals, Nature & Science', emoji: '🦁' },
+  { id: 'screen', label: 'Movies, TV & Music', emoji: '🎬' },
+  { id: 'world', label: 'Geography & History', emoji: '🌍' },
+  { id: 'fun', label: 'Food, Sports & Holidays', emoji: '🍕' },
+];
+export const BIBLE_CATS: TriviaCat[] = [
+  { id: 'people', label: 'People & Places', emoji: '🧔' },
+  { id: 'miracles', label: 'Miracles & Parables', emoji: '✨' },
+  { id: 'books', label: 'Books of the Bible', emoji: '📚' },
+  { id: 'numbers', label: 'Numbers & Details', emoji: '🔢' },
+];
+
 const ENTRIES: Entry[] = [
   { key: 'party-kart', name: 'PartyKart', emoji: '🏎️', category: 'Family', minPlayers: 1, blurb: 'Your phone is the controller. 3 laps, boost pads, banana peels. First to the flag wins!',
     make: (_c, m) => makeKart({ ...m, laps: 3 }) },
   { key: 'family-trivia', name: 'Family Trivia', emoji: '🧠', category: 'Family', minPlayers: 1, blurb: 'Everyone gets questions for their age: Kids, Teens, and Adults compete fairly.',
-    make: (c, m) => has(c.family.trivia.easy) && has(c.family.trivia.medium) && has(c.family.trivia.hard) ? makeQuiz({ ...m, tiered: true, rounds: 8, content: c.family.trivia }) : null },
+    make: (c, m) => has(c.family.trivia.easy) && has(c.family.trivia.medium) && has(c.family.trivia.hard) ? makeTrivia({ ...m, cats: FAMILY_CATS, family: true, content: c.family.trivia }) : null },
   { key: 'mystery-box', name: 'Mystery Box', emoji: '📦', category: 'Family', minPlayers: 2, blurb: 'Write a fake answer to a weird-but-true fact. Fool your family, find the truth.',
     make: (c, m) => has(c.family.bluff) ? makeBluff({ ...m, rounds: 5, content: c.family.bluff }) : null },
   { key: 'doodle-duel', name: 'Doodle Duel', emoji: '🎨', category: 'Family', minPlayers: 2, blurb: 'Everyone draws the same silly prompt on their phone. Vote for the best one.',
@@ -95,7 +111,7 @@ const ENTRIES: Entry[] = [
   { key: 'guesstimate', name: 'Guesstimate', emoji: '🔢', category: 'Family', minPlayers: 1, blurb: 'Nobody knows the exact number. Closest guess wins!',
     make: (c, m) => has(c.family.guesstimate) ? makeGuesstimate({ ...m, rounds: 7, content: c.family.guesstimate }) : null },
   { key: 'bible-trivia', name: 'Bible Trivia', emoji: '📖', category: 'Bible', minPlayers: 1, blurb: 'Bible questions matched to each player\'s age, from Sunday school to scholar.',
-    make: (c, m) => has(c.bible.trivia.easy) && has(c.bible.trivia.medium) && has(c.bible.trivia.hard) ? makeQuiz({ ...m, tiered: true, rounds: 8, content: c.bible.trivia }) : null },
+    make: (c, m) => has(c.bible.trivia.easy) && has(c.bible.trivia.medium) && has(c.bible.trivia.hard) ? makeTrivia({ ...m, cats: BIBLE_CATS, content: c.bible.trivia, memory: c.bible.memory }) : null },
   { key: 'finish-verse', name: 'Finish the Verse', emoji: '📜', category: 'Bible', minPlayers: 1, blurb: 'We start the verse, you finish it. How well do you know your KJV?',
     make: (c, m) => has(c.bible.verses) ? makeQuiz({ ...m, rounds: 8, time: 20000, content: c.bible.verses }) : null },
   { key: 'who-said-it', name: 'Who Said It?', emoji: '🗣️', category: 'Bible', minPlayers: 1, blurb: 'Famous Bible quotes. Pick who said them.',

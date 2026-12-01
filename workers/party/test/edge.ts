@@ -86,7 +86,8 @@ export async function edgeSuite(s: Server): Promise<[string, boolean][]> {
   let kicked = false;
   b.c.on('kicked', () => { kicked = true; });
   await tv2.request('control', { t: 'kick', pid: b.c.pid });
-  await until(() => kicked, 2000);
+  // The phone hears 'kicked' before the TV's player list updates: wait for both.
+  await until(() => kicked && !tv2.view.players.some((p: any) => p.id === b.c.pid), 3000);
   check('host can kick a player', kicked && !tv2.view.players.some((p: any) => p.id === b.c.pid));
 
   for (const c of [a2.c, b.c, tv2]) c.close();

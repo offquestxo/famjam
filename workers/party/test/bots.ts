@@ -27,11 +27,19 @@ export async function botsSuite(s: Server): Promise<string[]> {
 
   function act(bot: typeof bots[number]) {
     const view = bot.p.c.view; const v = view.view; const c = bot.p.c;
-    const key = [view.gameKey, v.type, v.phase, v.round, v.role].join('|');
+    const key = [view.gameKey, v.type, v.phase, v.round, v.q, v.role].join('|');
     if (bot.acted === key) return; // once per phase
     const go = (fn: () => void, d = 5) => { bot.acted = key; setTimeout(fn, d + Math.random() * 20); };
     switch (v.type) {
       case 'quiz': if (v.phase === 'question' && v.chosen == null) go(() => c.send('act', { t: 'answer', choice: Math.floor(Math.random() * v.options.length) })); break;
+      case 'trivia':
+        if (v.phase === 'vote' && !v.myVote) go(() => c.send('act', { t: 'vote', cat: rnd<any>(v.choices).id }));
+        else if (v.phase === 'wager' && v.bet == null) go(() => c.send('act', { t: 'wager', n: Math.floor(Math.random() * v.max) }));
+        else if (v.phase === 'question' && v.chosen == null && !v.sitOut && !v.waiting) {
+          const ok = v.options.map((_: unknown, i: number) => i).filter((i: number) => !v.hidden.includes(i));
+          go(() => c.send('act', { t: 'answer', choice: rnd<number>(ok) }));
+        }
+        break;
       case 'bluff':
         if (v.phase === 'write' && !v.submitted) go(() => c.send('act', { t: 'write', text: 'zzfake ' + bot.name + v.round }));
         if (v.phase === 'vote' && !v.voted && v.options.length) go(() => c.send('act', { t: 'vote', id: rnd<any>(v.options).id }));

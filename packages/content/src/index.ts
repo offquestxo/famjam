@@ -25,7 +25,22 @@ export interface ContentItem<P> {
 }
 
 // Payload shapes (unchanged from the prototype).
-export interface QuizItem { q: string; a: string; w: string[]; ref?: string }
+export interface QuizItem {
+  q: string; a: string; w: string[]; ref?: string;
+  /** Trivia category id (Phase 4). Untagged items only show up in mixed rounds. */
+  cat?: string;
+  /**
+   * mc (default): 4 options. tf: true/false (a is 'True' or 'False', w the other).
+   * pic: picture question, art slot pic.question.{content-id}. snd: sound question, sound slot snd.question.{content-id}.
+   */
+  kind?: 'mc' | 'tf' | 'pic' | 'snd';
+  /** Kids picture answers: options shown as art slots pic.answer.{content-id}.{1-4} (1 = a, 2-4 = w in order). */
+  picAnswers?: boolean;
+  /** Bible Trivia reveal: a short verse quote in each translation. */
+  quote?: { KJV: string; WEB: string };
+}
+/** Bible Trivia memory verse: shown at the start; its question is the bonus at the end. */
+export interface MemoryVerse { ref: string; text: { KJV: string; WEB: string }; bonus: QuizItem }
 export interface BluffItem { q: string; a: string; alt?: string[] }
 export interface SketchWord { w: string; alt?: string[]; c?: string }
 export interface GuessItem { q: string; a: number; u?: string; note?: string }
@@ -65,6 +80,8 @@ export const LIBRARY = {
   bibleBluff: wrap<BluffItem>('bible-bluff', 'sample', 'all', bibleSample.bluff),
   bibleSketch: wrap<SketchWord>('bible-sketch', 'sample', 'all', bibleSample.sketch),
   bibleTimeline: wrap<TimelineSet>('bible-timeline', 'sample', 'all', bibleSample.timeline),
+  /** Memory verses for Bible Trivia: none yet (the owner writes and approves them). */
+  memoryVerses: [] as ContentItem<MemoryVerse>[],
   /** Secret questions players answer in the lobby (family side; faith-life questions are the owner's to write). */
   lobby: wrap<Prompt>('lobby', 'family', 'all', lobbySample, 'Phase 2 draft for owner review'),
 };
@@ -106,6 +123,7 @@ export function loadContent(o: LoadOptions) {
       bluff: pick(L.bibleBluff, o),
       sketch: pick(L.bibleSketch, o),
       timeline: pick(L.bibleTimeline, o),
+      memory: pick(L.memoryVerses, o),
     },
     lobby: pick(L.lobby, o),
   };
