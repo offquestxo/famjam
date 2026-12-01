@@ -31,6 +31,22 @@ export type OwlPose = typeof OWL_POSES[number];
 export const AVATAR_SLOTS = 16;
 export const avatarKey = (i: number) => `avatar.${String(i + 1).padStart(2, '0')}`;
 
+/**
+ * Drawing-kit stickers: 12 family + 12 Bible slots (owner, Phase 6). Each is an art slot
+ * (sticker.<set>.<name>); until its file exists the emoji stands in. Owner's content rules: no
+ * magic, spirits, monsters, horror, violence, birthdays, holidays or celebrations; no halos,
+ * crosses, stained glass or harp/cherub angels.
+ */
+export interface Sticker { key: string; name: string; emoji: string }
+const stickers = (set: string, list: [string, string][]): Sticker[] => list.map(([name, emoji]) => ({ key: `sticker.${set}.${name}`, name, emoji }));
+export const STICKERS: { family: Sticker[]; bible: Sticker[] } = {
+  family: stickers('family', [['sun', '☀️'], ['star', '⭐'], ['heart', '❤️'], ['flower', '🌸'], ['tree', '🌳'], ['cloud', '☁️'],
+    ['rainbow', '🌈'], ['dog', '🐶'], ['cat', '🐱'], ['car', '🚗'], ['ball', '⚽'], ['house', '🏠']]),
+  // Bible set: animals, nature, people shapes, objects.
+  bible: stickers('bible', [['lamb', '🐑'], ['dove', '🕊️'], ['lion', '🦁'], ['fish', '🐟'], ['camel', '🐫'], ['palm', '🌴'],
+    ['mountain', '⛰️'], ['water', '🌊'], ['lamp', '🪔'], ['scroll', '📜'], ['boat', '⛵'], ['person', '🧍']]),
+};
+
 export const GAME_KEYS = [
   'party-kart', 'family-trivia', 'mystery-box', 'doodle-duel', 'sketch-guess', 'most-likely', 'guesstimate',
   'bible-trivia', 'finish-verse', 'who-said-it', 'spot-the-real-one', 'bible-sketch', 'bible-timeline',
@@ -50,7 +66,7 @@ export const MANIFEST: ArtSlot[] = [
   ...OWL_POSES.map(p => s(`owl.bible.${p}`, 'owl', '1024x1024', 'png', 1, 'Bible games', 2, `Owl in Bible-themed outfit, ${p} pose, transparent background`)),
 
   // Players
-  s('avatar.{01-16}', 'avatars', '512x512', 'png', AVATAR_SLOTS, 'Phone avatar picker, TV lobby, leaderboards, awards; PartyKart drivers', 2, 'Illustrated character, stylized 3D, head and shoulders, transparent background'),
+  { ...s('avatar.{01-16}', 'avatars', '512x512', 'png', AVATAR_SLOTS, 'Phone avatar picker, TV lobby, leaderboards, awards; PartyKart drivers', 2, 'Illustrated character, stylized 3D, head and shoulders, transparent background'), prompt: 'see FamJam Avatars doc' },
 
   // Menus and awards
   s('game.{game-key}', 'menus', '640x400', 'webp', GAME_KEYS.length, 'TV game picker, phone leader picker', 2, `Game tile art. Keys: ${GAME_KEYS.join(', ')}`),
@@ -69,8 +85,8 @@ export const MANIFEST: ArtSlot[] = [
   s('owl_q_{content-id}', 'owl voice', 'clip', 'wav', 0, 'Hoot reads a question or prompt aloud (Kids trivia questions only, plus Mystery Box and Spot the Real One prompts)', 5, 'Content id with / as _, e.g. owl_q_family-trivia_sample_easy_3.wav; the full list with text is in art/VOICE_LINES.csv'),
   s('mystery.box.closed', 'mystery box', '1024x1024', 'png', 1, 'Mystery Box and Spot the Real One TV: shakes while players write and during the reveal', 5, 'A closed mystery box with a question mark, stylized 3D, transparent background'),
   s('mystery.box.open', 'mystery box', '1024x1024', 'png', 1, 'Mystery Box and Spot the Real One TV: bursts open when the real answer is shown', 5, 'The same mystery box bursting open with sparkles, stylized 3D, transparent background'),
-  s('sticker.family.{name}', 'stickers', '256x256', 'png', 0, 'Drawing kit (family games)', 6, 'Kid sticker, transparent background'),
-  s('sticker.bible.{name}', 'stickers', '256x256', 'png', 0, 'Drawing kit (Bible games): animals, nature, people shapes, objects', 6, 'Bible sticker, transparent background'),
+  s('sticker.family.{name}', 'stickers', '256x256', 'png', 12, 'Drawing kit (family games)', 6, 'Kid sticker, transparent background. Names: ' + STICKERS.family.map(x => x.name).join(', ') + '. No magic, spirits, monsters, horror, violence, birthdays, holidays or celebrations'),
+  s('sticker.bible.{name}', 'stickers', '256x256', 'png', 12, 'Drawing kit (Bible games): animals, nature, people shapes, objects', 6, 'Bible sticker. Names: ' + STICKERS.bible.map(x => x.name).join(', ') + '. No halos, crosses, stained glass or harp/cherub angels. Transparent background'),
   s('frame.gold', 'frames', '1200x1200', 'png', 1, 'Doodle Duel art-museum frame', 6, 'Gold picture frame, transparent centre'),
   s('frame.parchment', 'frames', '1600x1000', 'webp', 1, 'Bible Sketch canvas', 6, 'Parchment drawing surface'),
   s('frame.scroll', 'frames', '1600x600', 'png', 1, 'Finish the Verse scroll unroll', 7, 'Scroll ends and paper, in pieces for the unroll animation'),

@@ -13,6 +13,7 @@ import { startKart } from './kart3d.ts';
   let lastKey = '', lastPlayers = 0;
   let sketch = { canvas: null, round: -1, strokes: [] };
   let doodles = { round: -1, imgs: {} };
+  let wall = {};
   let race = null;
 
   socket.on('view', v => {
@@ -33,10 +34,14 @@ import { startKart } from './kart3d.ts';
     render();
   });
   // Drawings arrive one per message; merge those for the same round.
-  socket.on('doodles', d => { if (d.round !== doodles.round) doodles = { round: d.round, imgs: {} }; for (const x of d.imgs) doodles.imgs[x.pid] = x.img; render(); });
-  socket.on('sketchSync', d => { sketch.round = d.round; sketch.strokes = d.strokes.slice(); redrawSketch(); });
+  socket.on('doodles', d => { if (d.round !== doodles.round) doodles = { round: d.round, imgs: {} }; for (const x of d.imgs) doodles.imgs[x.pid] = x.strokes; render(); });
+  socket.on('sketchSync', d => { sketch.round = d.round; sketch.strokes = d.strokes.slice(); if (sketch.stopLapse) sketch.stopLapse(); redrawSketch(); });
+  // Bible Sketch story wall: drawings arrive one per message.
+  socket.on('sketchWall', d => { if (d.reset) { wall = {}; return; } wall[d.i] = d.strokes; paintWall(); });
   socket.on('sketch', m => {
     if (m.t === 'clear') { sketch.strokes = []; redrawSketch(); return; }
+    if (m.t === 'hidden') { sketch.strokes = []; redrawSketch(); return; }
+    if (m.t === 'undo') { sketch.strokes = sketch.strokes.filter(s => s.id !== m.id); redrawSketch(); return; }
     sketch.strokes.push(m.s);
     if (sketch.canvas) FJ.drawStroke(sketch.canvas.getContext('2d'), m.s, sketch.canvas.width);
   });
@@ -79,6 +84,12 @@ import { startKart } from './kart3d.ts';
   // Players' answers can't have a recorded file, so Hoot's dramatic reading of them is always the
   // STAND-IN VOICE (text-to-speech). They are read as "answers", never anything else.
   const LIVE = 'owl_live';
+  /** Doodle Duel: when voting starts, Hoot reads each caption (players' own words: stand-in voice). */
+  function doodleVoice(v) {
+    if (v.phase !== 'vote') return;
+    const caps = (v.order || []).filter(o => o.caption && !o.hidden).map(o => [LIVE, `Number ${o.num}: ${o.caption}`]);
+    if (caps.length) say(`doodle|${v.round}|vote`, caps);
+  }
   function decoyVoice(v) {
     if (v.phase === 'write') return say(`decoy|${v.round}|write`, [...(v.final ? [['owl_decoy_003']] : []), ...(v.voice ? [[FJ.questionLine(v.voice), v.prompt.replace(/_+/g, 'blank')]] : [])]);
     if (v.phase === 'vote') return say(`decoy|${v.round}|vote`, [['owl_decoy_001']]);
@@ -246,30 +257,74 @@ import { startKart } from './kart3d.ts';
 
     doodle(v) {
       header(v);
-      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '🎨 Draw on your device · 🗳️ Vote for your favorite (not your own!)'); return; }
-      const prompt = `<div class="prompt">${esc(v.prompt)}</div>`;
-      if (v.phase === 'draw') { $main.innerHTML = `<div class="center grow" style="gap:30px"><div class="big muted">Everyone draw:</div>${prompt}${doneChips(v)}</div>`; return; }
-      const max = Math.max(0, ...(v.order || []).map(o => o.votes || 0));
-      const figs = (v.order || []).map((o, i) => `<figure class="${v.phase === 'reveal' && max && o.votes === max ? 'win' : ''}" style="animation-delay:${i * 80}ms"><span class="num">${o.num}</span>
-          ${doodles.imgs[o.pid] ? `<img src="${doodles.imgs[o.pid]}" alt="">` : '<div style="aspect-ratio:1"></div>'}
-          ${v.phase === 'reveal' && o.by ? `<figcaption>${avatar(o.by)} ${esc(o.by.name)} <span style="margin-left:auto">❤️ ${o.votes}</span></figcaption>` : ''}</figure>`).join('');
-      if (v.phase === 'vote') $main.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px;flex:1;min-height:0">${prompt}<div class="gallery">${figs}</div><div class="center">${doneChips(v)}</div></div>`;
+      doodleVoice(v);
+      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '🎨 Draw on your device · 🗳️ Vote Funniest, Best Art and Most Creative (not your own!)'); return; }
+      const twist = v.twistText;
+      const twistPill = twist ? `<div class="center"><span class="pill" style="font-size:24px;background:rgba(250,204,21,.25)">${twist}</span></div>` : '';
+      if (v.phase === 'write') { $main.innerHTML = `<div class="center grow" style="gap:24px">${avatar(v.writer)}<div class="big">${esc(v.writer && v.writer.name)} is writing this round's prompt…</div><div class="muted" style="font-size:22px">Then everyone draws it!</div></div>`; return; }
+      const prompt = `<div class="prompt">${esc(v.prompt)}</div>${v.written && v.writer ? `<div class="center muted">Prompt by ${esc(v.writer.name)}</div>` : ''}`;
+      if (v.phase === 'draw') {
+        $main.innerHTML = `<div class="center grow" style="gap:24px">${twistPill}<div class="big muted">Everyone draw:</div>${prompt}${v.base ? '<canvas class="base" width="300" height="300" style="width:220px;border-radius:14px;background:#fff"></canvas>' : ''}${doneChips(v)}</div>`;
+        const b = $main.querySelector('canvas.base'); if (b) FJ.drawAll(b, v.base);
+        return;
+      }
+      const frameUrl = FJ.slotUrl('frame.gold');
+      const CAT = { funny: '😂', art: '🎨', creative: '💡' };
+      const figs = (v.order || []).map((o, i) => {
+        const won = v.phase === 'reveal' && o.roundWinner;
+        const body = o.hidden ? '<div class="muted" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center">🚩 hidden</div>'
+          : doodles.imgs[o.pid] ? `<canvas class="doodle" data-pid="${esc(o.pid)}" width="600" height="600"></canvas>` : '<div style="aspect-ratio:1"></div>';
+        const cap = o.caption && !o.hidden ? `<div class="cap">“${esc(o.caption)}”</div>` : '';
+        const foot = v.phase === 'reveal' && o.by
+          ? `<figcaption>${avatar(o.by)} ${esc(o.by.name)} <span style="margin-left:auto">${Object.entries(CAT).map(([c, e]) => `<span class="${o.won.includes(c) ? 'wonc' : ''}">${e}${o.votes[c]}</span>`).join(' ')}</span></figcaption>`
+          : v.phase === 'vote' && !o.hidden ? `<button class="hidebtn" data-hide="${esc(o.pid)}" title="Hide this drawing">🙈${o.flags ? ` 🚩${o.flags}` : ''}</button>` : '';
+        return `<figure class="gold${won ? ' win' : ''}" style="animation-delay:${i * 80}ms">${frameUrl ? `<img class="frameart" src="${esc(frameUrl)}" alt="">` : ''}<span class="num">${o.num}</span>${body}${cap}${foot}</figure>`;
+      }).join('');
+      const legend = '<div class="center muted" style="font-size:20px">Vote on your device: 😂 Funniest · 🎨 Best Art · 💡 Most Creative</div>';
+      if (v.phase === 'vote') $main.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0">${prompt}<div class="gallery">${figs}</div>${legend}<div class="center">${doneChips(v)}</div></div>`;
       else $main.innerHTML = `<div class="split"><div style="display:flex;flex-direction:column;gap:14px;min-height:0">${prompt}<div class="gallery">${figs || '<div class="big muted">Not enough drawings this round.</div>'}</div></div>${boardHtml(v.board)}</div>`;
+      $main.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => { if (confirm('Hide this drawing? Its artist gets no points for it.')) socket.emit('hostact', { t: 'hide', pid: b.dataset.hide }); });
+      // Reveal: every drawing plays back as a fast time-lapse; the round winner gets confetti.
+      const rk = v.round + '|' + v.phase;
+      if (v.phase === 'reveal' && doodles.lapsed !== rk) {
+        doodles.lapsed = rk;
+        $main.querySelectorAll('canvas.doodle[data-pid]').forEach(c => FJ.timelapse(c, doodles.imgs[c.dataset.pid], 3000));
+        if ((v.order || []).some(o => o.roundWinner)) confetti();
+      } else paintDoodles();
     },
 
     sketch(v) {
       header(v, v.phase === 'draw' ? `<span class="pill" style="font-size:20px">✅ ${v.correctCount}/${v.guessers} guessed</span>` : '');
-      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '✏️ One player draws · ⌨️ Everyone else types guesses · ⚡ Faster = more points'); return; }
+      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, v.bible ? '🕊️ One player draws a Bible word · 📖 the book is the halfway hint · Kids pick from 4' : '✏️ One player draws · ⌨️ Everyone else types guesses · ⚡ Faster = more points'); return; }
+      if (v.phase === 'wall') {
+        $main.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px;flex:1;min-height:0"><div class="prompt">🖼️ Our story wall</div><div class="gallery">${v.wall.map((w, i) => `<figure style="animation-delay:${i * 120}ms">
+          ${w.kept ? `<canvas class="wall${v.bible ? ' parchment' : ''}" data-i="${i}" width="500" height="500"></canvas>` : '<div class="center muted" style="aspect-ratio:1">🚩 hidden</div>'}
+          <figcaption>${w.by ? avatar(w.by) : ''} ${esc(w.word)}</figcaption></figure>`).join('')}</div></div>`;
+        paintWall(); return;
+      }
+      const who = `${avatar(v.drawer)}<div style="font-size:22px"><b>${esc(v.drawer && v.drawer.name)}</b> ${v.phase === 'pick' ? 'is choosing a word' : 'is drawing'}</div>`;
+      const teamPill = v.team != null ? `<span class="pill">Team ${v.team + 1} guesses</span>` : '';
+      const chainPill = v.chain ? `<span class="pill">📜 Story chain · scene ${v.chain.step} of ${v.chain.of}</span>` : '';
+      if (v.phase === 'pick') { $main.innerHTML = `<div class="center grow" style="gap:20px">${who}${teamPill}<div class="muted" style="font-size:22px">Easy ×1 · Medium ×1.5 · Hard ×2</div></div>`; return; }
       if (!sketch.canvas) { sketch.canvas = document.createElement('canvas'); sketch.canvas.width = sketch.canvas.height = 900; }
+      const tierPill = `<span class="pill">${{ easy: 'Easy', medium: 'Medium', hard: 'Hard' }[v.tier]} ×${v.mult}</span>`;
       const side = v.phase === 'reveal'
-        ? `<div class="center" style="gap:10px"><div class="muted">The word was</div><div class="big" style="color:var(--gold)">${esc(v.word)}</div></div>${boardHtml(v.board)}`
-        : `<div class="center" style="gap:8px">${avatar(v.drawer)}<div style="font-size:22px"><b>${esc(v.drawer && v.drawer.name)}</b> is drawing</div>${v.category ? `<span class="pill">${esc(v.category)}</span>` : ''}</div>
+        ? `<div class="center" style="gap:10px"><div class="muted">${v.chain ? 'The story was' : 'The word was'}</div><div class="big" style="color:var(--gold)">${esc(v.word)}</div>
+             ${v.ref ? `<div class="pill">📖 ${esc(v.ref)}</div>` : ''}${v.verse ? `<div class="verse" style="font-family:Lora,serif;font-style:italic;font-size:20px">${esc(v.verse)}</div>` : ''}</div>${boardHtml(v.board)}`
+        : `<div class="center" style="gap:8px">${who}<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center">${tierPill}${teamPill}${chainPill}${v.category ? `<span class="pill">${esc(v.category)}</span>` : ''}</div></div>
+           ${v.book ? `<div class="center"><span class="pill" style="font-size:22px">📖 ${esc(v.book)}</span></div>` : ''}
            <div class="hint">${esc(v.hint)}</div><div class="muted center">${v.letters} letters · guess on your device</div>
-           <div class="feed">${v.feed.slice().reverse().map(f => f.correct ? `<div class="ok">${esc(f.emoji)} ${esc(f.name)} got it!</div>` : `<div>${esc(f.emoji)} <b>${esc(f.name)}</b>: ${esc(f.text)}</div>`).join('')}</div>`;
-      $main.innerHTML = `<div class="sketchwrap"><div class="canvasbox" id="cbox"></div><div style="display:flex;flex-direction:column;gap:16px;min-height:0;overflow:hidden">${side}</div></div>`;
+           <div class="feed">${v.feed.slice().reverse().map(f => f.correct ? `<div class="ok">${esc(f.emoji)} ${esc(f.name)} got it!</div>` : `<div>${esc(f.emoji)} <b>${esc(f.name)}</b>: ${esc(f.text)}</div>`).join('')}</div>
+           ${v.hidden ? '' : `<button class="btn ghost" id="hidedraw" style="align-self:center">🙈 Hide drawing${v.flags ? ` (🚩 ${v.flags})` : ''}</button>`}`;
+      $main.innerHTML = `<div class="sketchwrap"><div class="canvasbox${v.bible ? ' parchment' : ''}" id="cbox">${v.hidden ? '<div class="big muted">🚩 Drawing hidden</div>' : ''}</div><div style="display:flex;flex-direction:column;gap:16px;min-height:0;overflow:hidden">${side}</div></div>`;
       const box = document.getElementById('cbox');
-      box.appendChild(sketch.canvas);
-      if (sketch.round !== v.round && v.phase === 'draw') { sketch.round = v.round; sketch.strokes = []; redrawSketch(); }
+      const paperUrl = v.bible && FJ.slotUrl('frame.parchment'); if (paperUrl) box.style.backgroundImage = `url("${paperUrl}")`;
+      if (!v.hidden) box.appendChild(sketch.canvas);
+      const hb = document.getElementById('hidedraw');
+      if (hb) hb.onclick = () => { if (confirm('Hide this drawing? Its artist gets no points for it.')) socket.emit('hostact', { t: 'hide' }); };
+      // Each round ends with a time-lapse of the drawing.
+      const lk = v.round + '.' + (v.chain ? v.chain.step : 0);
+      if (v.phase === 'reveal' && !v.hidden && sketch.lapsed !== lk) { sketch.lapsed = lk; if (sketch.stopLapse) sketch.stopLapse(); sketch.stopLapse = FJ.timelapse(sketch.canvas, sketch.strokes, 4000); }
     },
 
     timeline(v) {
@@ -319,10 +374,27 @@ import { startKart } from './kart3d.ts';
     },
   };
 
+  /** Confetti for the winner spotlight (plain CSS, no art needed). */
+  function confetti() {
+    const box = document.createElement('div'); box.className = 'confetti';
+    const colors = ['#facc15', '#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#f97316'];
+    for (let i = 0; i < 80; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + '%'; p.style.background = colors[i % colors.length];
+      p.style.animationDelay = Math.random() * 0.8 + 's'; p.style.animationDuration = 2 + Math.random() * 1.5 + 's';
+      box.appendChild(p);
+    }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 4500);
+  }
+  function paintWall() { $main.querySelectorAll('canvas.wall').forEach(c => FJ.drawAll(c, wall[c.dataset.i])); }
+  /** Draw each Doodle Duel drawing into its frame on the TV. */
+  function paintDoodles() { $main.querySelectorAll('canvas.doodle').forEach(c => FJ.drawAll(c, doodles.imgs[c.dataset.pid])); }
+  window.addEventListener('fj-art', () => { paintDoodles(); paintWall(); });
+
   function redrawSketch() {
     const c = sketch.canvas; if (!c) return;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-    sketch.strokes.forEach(s => FJ.drawStroke(ctx, s, c.width));
+    FJ.drawAll(c, sketch.strokes);
   }
+  // Sticker art that finishes loading after a stroke arrived: draw it again.
+  window.addEventListener('fj-art', () => redrawSketch());
 })();

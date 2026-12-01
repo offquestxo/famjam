@@ -126,16 +126,18 @@ export const spotReal = [
   { q: 'Joseph\'s silver cup was hidden in the sack of his brother ____.', a: 'Benjamin' },
 ];
 
-export const sketch = [
-  { w: 'Noah\'s ark', alt: ['ark', 'noahs ark'], c: 'Bible' }, { w: 'burning bush', c: 'Bible' }, { w: 'manger', c: 'Bible' },
-  { w: 'Goliath', c: 'Bible' }, { w: 'rainbow', c: 'Bible' }, { w: 'lion', c: 'Bible' }, { w: 'whale', alt: ['big fish', 'fish', 'great fish'], c: 'Bible' },
-  { w: 'Ten Commandments', alt: ['commandments', 'tablets', 'stone tablets'], c: 'Bible' }, { w: 'star', c: 'Bible' },
-  { w: 'crown of thorns', c: 'Bible' }, { w: 'shepherd', c: 'Bible' }, { w: 'Tower of Babel', alt: ['babel', 'tower'], c: 'Bible' },
-  { w: 'sling', alt: ['slingshot'], c: 'Bible' }, { w: 'dove', c: 'Bible' }, { w: 'Garden of Eden', alt: ['eden', 'garden'], c: 'Bible' },
-  { w: 'snake', alt: ['serpent'], c: 'Bible' }, { w: 'angel', c: 'Bible' }, { w: 'loaves and fishes', alt: ['bread and fish', 'loaves and fish'], c: 'Bible' },
-  { w: 'Red Sea', c: 'Bible' }, { w: 'camel', c: 'Bible' }, { w: 'wise men', alt: ['three wise men', 'magi'], c: 'Bible' },
-  { w: 'Jericho walls', alt: ['walls of jericho', 'jericho'], c: 'Bible' }, { w: 'empty tomb', alt: ['tomb'], c: 'Bible' },
-  { w: 'Jonah', c: 'Bible' }, { w: 'Samson', c: 'Bible' }, { w: 'lamb', c: 'Bible' },
+// DRAFT tags (Phase 6): tier and book on each Bible Sketch word are suggestions for the owner to
+// approve, listed in content/BIBLE_SKETCH_TAGS.md (npm run content:tags). Word text is unchanged.
+export const sketch: import('../index.ts').SketchWord[] = [
+  { w: 'Noah\'s ark', alt: ['ark', 'noahs ark'], c: 'Bible', tier: 'easy', book: 'Genesis' }, { w: 'burning bush', c: 'Bible', tier: 'medium', book: 'Exodus' }, { w: 'manger', c: 'Bible', tier: 'easy', book: 'Luke' },
+  { w: 'Goliath', c: 'Bible', tier: 'medium', book: '1 Samuel' }, { w: 'rainbow', c: 'Bible', tier: 'easy', book: 'Genesis' }, { w: 'lion', c: 'Bible', tier: 'easy', book: 'Daniel' }, { w: 'whale', alt: ['big fish', 'fish', 'great fish'], c: 'Bible', tier: 'easy', book: 'Jonah' },
+  { w: 'Ten Commandments', alt: ['commandments', 'tablets', 'stone tablets'], c: 'Bible', tier: 'medium', book: 'Exodus' }, { w: 'star', c: 'Bible', tier: 'easy', book: 'Matthew' },
+  { w: 'crown of thorns', c: 'Bible', tier: 'hard', book: 'Matthew' }, { w: 'shepherd', c: 'Bible', tier: 'easy', book: 'Luke' }, { w: 'Tower of Babel', alt: ['babel', 'tower'], c: 'Bible', tier: 'hard', book: 'Genesis' },
+  { w: 'sling', alt: ['slingshot'], c: 'Bible', tier: 'medium', book: '1 Samuel' }, { w: 'dove', c: 'Bible', tier: 'easy', book: 'Genesis' }, { w: 'Garden of Eden', alt: ['eden', 'garden'], c: 'Bible', tier: 'medium', book: 'Genesis' },
+  { w: 'snake', alt: ['serpent'], c: 'Bible', tier: 'easy', book: 'Genesis' }, { w: 'angel', c: 'Bible', tier: 'medium', book: 'Luke' }, { w: 'loaves and fishes', alt: ['bread and fish', 'loaves and fish'], c: 'Bible', tier: 'hard', book: 'John' },
+  { w: 'Red Sea', c: 'Bible', tier: 'medium', book: 'Exodus' }, { w: 'camel', c: 'Bible', tier: 'easy', book: 'Genesis' }, { w: 'wise men', alt: ['three wise men', 'magi'], c: 'Bible', tier: 'medium', book: 'Matthew' },
+  { w: 'Jericho walls', alt: ['walls of jericho', 'jericho'], c: 'Bible', tier: 'hard', book: 'Joshua' }, { w: 'empty tomb', alt: ['tomb'], c: 'Bible', tier: 'medium', book: 'Matthew' },
+  { w: 'Jonah', c: 'Bible', tier: 'medium', book: 'Jonah' }, { w: 'Samson', c: 'Bible', tier: 'hard', book: 'Judges' }, { w: 'lamb', c: 'Bible', tier: 'easy', book: 'Exodus' },
 ];
 
 export const timeline = [

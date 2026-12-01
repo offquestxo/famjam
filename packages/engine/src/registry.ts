@@ -42,6 +42,8 @@ export const AWARDS: Record<string, AwardDef[]> = {
     { title: 'Crowd Favorite', desc: 'Most likes on their answers', stat: 'liked', best: 'max' },
   ],
   'doodle-duel': [
+    { title: 'Picasso', desc: 'Most Best Art votes', stat: 'bestArt', best: 'max', atLeast: 1 },
+    { title: 'Mad Genius', desc: 'Most Most Creative votes', stat: 'creative', best: 'max', atLeast: 1 },
     { title: 'Speed Sketcher', desc: 'First to finish a drawing most often', stat: 'firstDone', best: 'max' },
   ],
   'sketch-guess': [
@@ -69,6 +71,7 @@ export const AWARDS: Record<string, AwardDef[]> = {
   'bible-sketch': [
     { title: 'Bezalel', desc: 'Most players guessed their drawing', stat: 'drawnGuessed', best: 'max' },
     { title: 'Prophet', desc: 'Most words guessed', stat: 'guessed', best: 'max' },
+    { title: 'Storyteller', desc: 'Their story-chain scenes were guessed the most', stat: 'storyteller', best: 'max', atLeast: 1 },
     { title: 'Quick Witness', desc: 'Fastest correct guess', stat: 'guessMs', best: 'min' },
   ],
   'bible-timeline': [
@@ -121,7 +124,7 @@ const ENTRIES: Entry[] = [
   { key: 'spot-the-real-one', name: 'Spot the Real One', emoji: '🔍', category: 'Bible', minPlayers: 2, blurb: 'Real (and surprising) Bible details with a blank. Write a decoy, then spot the real one.',
     make: (c, m) => has(c.bible.decoy) ? makeDecoy({ ...m, rounds: 6, content: c.bible.decoy, lobbyPrefix: 'lobby/faith/' }) : null },
   { key: 'bible-sketch', name: 'Bible Sketch', emoji: '🕊️', category: 'Bible', minPlayers: 2, blurb: 'Draw Bible stories and objects. Your family guesses on their phones.',
-    make: (c, m) => has(c.bible.sketch) ? makeSketch({ ...m, content: c.bible.sketch }) : null },
+    make: (c, m) => has(c.bible.sketch) ? makeSketch({ ...m, content: c.bible.sketch, bible: true, chains: c.bible.chains }) : null },
   { key: 'bible-timeline', name: 'Bible Timeline', emoji: '⏳', category: 'Bible', minPlayers: 1, blurb: 'Put four Bible events in the order they happened.',
     make: (c, m) => has(c.bible.timeline) ? makeTimeline({ ...m, rounds: 5, content: c.bible.timeline }) : null },
 ];

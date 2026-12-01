@@ -32,6 +32,20 @@ export function norm(s: unknown): string {
     .replace(/\b(a|an|the)\b/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+/** Levenshtein distance (letters added, removed or changed). */
+export function editDistance(a: string, b: string): number {
+  if (a === b) return 0;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+/** Typos a guess may have and still count (owner, Phase 6): none up to 3 letters, 1 for 4-7, 2 for 8+. */
+export const typoAllowance = (len: number) => (len <= 3 ? 0 : len <= 7 ? 1 : 2);
+
 export const TIER_OF_AGE: Record<Age, 'easy' | 'medium' | 'hard'> = { kid: 'easy', teen: 'medium', adult: 'hard' };
 export const TIER_LABEL: Record<string, string> = { easy: 'Kids', medium: 'Teens', hard: 'Adults' };
 

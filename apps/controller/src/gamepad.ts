@@ -22,6 +22,7 @@
 import { getTrack, outline, bounds, skin, itemArtKey, type ItemKind, type TrackId } from '@famjam/kart';
 import { artUrl } from '@famjam/ui/react';
 import { guardZoom, unstickZoom } from './zoomguard.ts';
+import { inkOn } from '@famjam/engine/constants';
 
 export interface KartView { raceId: string; track: TrackId; laps: number; color: string; emoji?: string; name?: string }
 export interface KartTick {
@@ -38,7 +39,7 @@ const store = { get: (k: string) => { try { return localStorage.getItem(k); } ca
 
 export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meId: string) {
   const tr = getTrack(v.track);
-  root.innerHTML = `<div class="kp" style="--me:${v.color}">
+  root.innerHTML = `<div class="kp" style="--me:${v.color};--me-ink:${inkOn(v.color)}">
     <div class="kp-top">
       <div class="kp-place"><b>–</b><span>Lap <i>1</i>/${v.laps}</span></div>
       <canvas class="kp-map" aria-label="Mini-map"></canvas>

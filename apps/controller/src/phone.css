@@ -9,7 +9,8 @@ body[data-screen='shell'] #legacy { display: none; }
 .ph-code { text-transform: uppercase; letter-spacing: 10px; text-align: center; font-size: 32px; font-weight: 700; }
 .ph-full { display: flex; } .ph-full button { flex: 1; }
 .ph-avatars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.ph-avatars button { padding: 6px; border-radius: 16px; border: 3px solid transparent; display: flex; justify-content: center; }
+.ph-avatars button { padding: 6px 2px; border-radius: 16px; border: 3px solid transparent; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.ph-avname { font-size: 12px; font-weight: 700; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ph-avatars button.on { border-color: var(--accent); background: var(--surface); }
 .ph-error { background: var(--bad); color: #fff; padding: 10px 14px; border-radius: 12px; font-weight: 600; text-align: center; }
 .ph-big { font-size: 24px; padding: 18px; }
@@ -60,7 +61,7 @@ html.fj-unstick, html.fj-unstick body, html.fj-unstick .kp, html.fj-unstick .kp 
 .kp-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 22px; font-size: clamp(30px, calc(9 * var(--vh)), 56px); font-weight: 700;
   background: rgba(255, 255, 255, .12); border: 2px solid rgba(255, 255, 255, .18); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .25); transition: transform .05s, background .05s; }
 .kp-btn small { font-size: 13px; letter-spacing: .08em; opacity: .75; }
-.kp-btn.on { background: var(--me, #ffd23f); transform: translateY(3px); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25); }
+.kp-btn.on { background: var(--me, #ffd23f); color: var(--me-ink, #111); transform: translateY(3px); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25); }
 .kp-gas { background: rgba(46, 196, 106, .25); border-color: rgba(46, 196, 106, .6); font-size: clamp(26px, calc(8 * var(--vh)), 44px); }
 .kp-gas.on { background: #22c55e; }
 .kp-brake { background: rgba(229, 72, 77, .2); border-color: rgba(229, 72, 77, .55); font-size: clamp(18px, calc(5 * var(--vh)), 26px); }

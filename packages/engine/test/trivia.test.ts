@@ -27,7 +27,7 @@ function room(n: number, opts: Partial<TriviaCfg> = {}, ages: Player['age'][] = 
     timer: (ms, key) => { timers.push({ at: now + ms, key }); }, clearTimers: () => { timers.length = 0; },
     toHost() {}, toPlayer() {}, end: () => { ended = true; }, blob: () => undefined, setBlob() {},
     settings: { teams: 'off', units: 'metric', translation: 'WEB', divineName: 'Jehovah', doodleTime: 0, packsOff: {} },
-    draw: (items, k) => items.slice(0, k).map(x => x.payload),
+    draw: (items, k) => items.slice(0, k).map(x => x.payload), custom: () => [],
     stat: (pid, key, v, mode = 'add') => { const st = stats[pid] || (stats[pid] = {}); st[key] = mode === 'add' ? (st[key] || 0) + v : st[key] === undefined ? v : Math[mode](st[key], v); },
   };
   const cfg: TriviaCfg = { name: 'T', emoji: 'T', blurb: '', cats: CATS, content: { easy: pool('e'), medium: pool('m'), hard: pool('h') }, ...opts };

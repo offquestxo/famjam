@@ -100,6 +100,7 @@ packages/ui      shared components, theme tokens (family + bible themes)
 - **Never show "JW"** anywhere in the product.
 - **Divine name**: host toggle Jehovah or Yahweh (default Jehovah); "GOD" is removed as an option. The toggle fills marked placeholders only in our own content and our edited default Bible text. ASV, KJV and WEB verse text stays exactly as published.
 - **Content-filter pass** over all sample content (word lists, prompts, facts, voice lines): a report lists every flagged item with a suggested rewrite. Flag only, delete nothing; the owner approves each fix.
+- **Drawing content (owner, Phase 6):** stickers, word lists, Doodle prompts and twists have no magic, spirits, monsters, horror, violence, birthdays, holidays or celebrations. No halos, crosses, stained glass or harp/cherub angels in any sticker or frame. God, Jehovah, Yahweh or any divine name is never a drawing word (a content test enforces it); Jesus is allowed. The content-filter report covers all of these.
 
 ---
 
@@ -123,6 +124,17 @@ The owner creates all final art and animation. Build with **named placeholder sl
 Rejected: bold flat 2D (family), classical oil and stained glass (Bible).
 
 ---
+
+### Brand update (owner, after Phase 6; built as Phase 6b)
+
+The owner's full BRAND UPDATE block is still to come (it wasn't in the message). These decisions sit on top of it:
+
+- **Art style:** everything moves to flat cartoon with a thick black outline (#111111), to match Ette. This covers UI art, avatars, stickers, frames and the lobby, and replaces the "stylized 3D / glossy" notes above and in the art manifest briefs. PartyKart's in-game 3D scenes stay 3D for now; the owner decides their look later.
+- **Bow tie:** Ette's home color is coral-red #F4533F (replaces the lobby gold). In a game, the per-game color applies: Trivia blue, Mystery Box purple, Doodle pink, Sketch teal, Most Likely orange, Guesstimate green, PartyKart red. Games not on that list take the color of the family game with the same mechanic (Bible Trivia, Finish the Verse and Who Said It? are Trivia blue, Bible Sketch is Sketch teal, Spot the Real One is Mystery Box purple); Timeline and Swap colors are the owner's to pick later. Art is drawn with a coral tie and the code recolors it per game.
+- **Rename Hoot → Ette everywhere:** code, copy, voice line IDs and audio slots. Line IDs are ETTE-### (family games and lobby) and ETTEB-### (Bible games, Bible-outfit Ette); audio files are ette_*.wav. Today's stand-in lines are renumbered, with an old-to-new table in the voice script. Announcer files are announcer_kart_###.wav.
+- **Second host:** leave a clean hook for a second host and voice pack (Etty). Build nothing for her yet.
+- **Avatars (done in Phase 6 prep):** 16 animal friends, flat cartoon, one signature color each; files art/avatars/avatar.01.png to avatar.16.png. In order: Bramble 🐻 #E5484D, Pip 🐧 #2563EB, Maple 🦊 #FF8A3D, Clover 🐰 #2FA84F, Biscuit 🐶 #FFC53D, Juno 🦒 #14B8A6, Hazel 🐨 #9B5DE5, Rivet 🦝 #64748B, Sunny 🦁 #9BD93F, Poppy 🐘 #FFB38A, Wally 🐢 #4F46E5, Tempo 🐱 #C2255C, Bao 🐼 #6EE7B7, Marina 🦦 #38BDF8, Hazelnut 🦔 #8B5E3C, Flora 🦩 #F06EAA (packages/engine/src/constants.ts). The avatar's color is the player's color everywhere (picker ring, TV lobby, leaderboards, kart body and name tag). The picker shows each avatar's name as a label; players still type their own first name. Avatars aren't one per player: two players can pick the same animal and share its color (owner, Phase 6). Profiles are in the owner's FamJam Avatars doc.
+- **Landing page:** no tracking pixels and no analytics that track people.
 
 ## 5. PartyKart
 
@@ -185,15 +197,17 @@ Rejected: bold flat 2D (family), classical oil and stained glass (Bible).
 - Art-museum gold frames; fast time-lapse replay of each drawing; owl reads captions; winner spotlight + confetti. Drawings are not saved.
 - 200 built-in prompts + one player-written round. Twist rounds: opposite hand, finish the doodle (shared starting squiggle), draw a player.
 - Awards: Picasso, Mad Genius, Speed Sketcher.
+- **Phase 6 decisions (owner):** round-winner bonus +250 for the most total votes across the three categories. Rounds: 1 normal, 2 a random twist, 3 a player-written prompt. Picasso = most Best Art votes, Mad Genius = most Most Creative votes, Speed Sketcher = fastest submits. A majority flag or a host hide means no points for that drawing.
 
 ### Sketch & Guess
 - Each player draws once (max 8), 80 s. Drawer picks 1 of 3 words (easy/medium/hard; harder pays more), matched to drawer's age; one free skip in first 10 s.
 - Guessing: small typos accepted (edit distance), private "So close!" nudge; letter hints at 1/2 and 3/4 time; drawing live on phones too; all guesses on TV.
-- Scoring: speed + first-guess bonus; drawer earns per correct guesser weighted by difficulty. Optional Pictionary teams.
+- Scoring: speed + first-guess bonus; drawer earns per correct guesser weighted by difficulty. Optional Team mode.
 - Drawing kit + shapes + kid stickers; "No letters!" reminder; guessers vote to flag (majority voids drawer points).
 - Emoji reactions; round ends with word + time-lapse.
 - 600 words (200/200/200), family word list, packs: Animals, Movies & characters (generic, non-trademarked), Food.
 - Awards: Mind Reader, Master Artist, Lightning.
+- **Phase 6 decisions (owner):** difficulty pay easy ×1, medium ×1.5, hard ×2, for guesser and drawer. First-guess bonus +100. Typos: none for words up to 3 letters, 1 for 4-7, 2 for 8+; "So close!" at one more. **Team mode** (never called "Pictionary"): teams take turns drawing, and only the drawer's team guesses. A majority flag or a host hide means no points for that drawing. Awards: Mind Reader (most correct guesses), Master Artist (most-guessed drawings), Lightning (fastest guesses).
 
 ### Most Likely To
 - Mixed styles ("Most likely to…", "Who would…", "Best at…"), 10 rounds, 15 s votes, self-votes allowed. Show counts only, never who voted.
@@ -258,6 +272,7 @@ All: joyful and respectful tone, parchment/gold theme, 66-book Protestant canon,
 - Parchment canvas, soft music, host instant-hide for flagged drawings, story wall of all drawings at the end.
 - 300 words in 3 tiers, book packs, custom words, optional teams.
 - Awards: Bezalel, Prophet, Storyteller, Quick Witness.
+- **Phase 6 decisions (owner):** Bezalel = best artist, Prophet = best guesser, Storyteller = story chain, Quick Witness = fastest. Sample words get DRAFT difficulty and Bible book tags (no word text changes), listed in a review report for the owner. 12 family + 12 Bible sticker slots.
 
 ### Bible Timeline
 - 6 rounds, 45 s. Kids 3 events, Teens 4, Adults 5 (same story set). Drag cards onto a timeline (tap-to-order fallback).
@@ -305,6 +320,7 @@ Launch libraries (~5,000 items; 1,810 Bible items need full owner review):
 5. **Mystery Box + Spot the Real One** (was Bible Bluff).
 5b. **Scope-change pass** (owner, after Phase 5): renames and decoy wording through built code, Swap rule, divine name, Most Likely To packs, kart item names, Kids-only read-aloud + announcer slots, content-filter report.
 6. **Drawing kit** → Doodle Duel, Sketch & Guess, Bible Sketch.
+6b. **Brand update** (owner, after Phase 6): Hoot → Ette rename through code, copy, voice IDs and audio slots; flat outlined art style in briefs and placeholders; coral home color and per-game bow-tie colors; Etty hook; avatar stand-in swap; no-tracking rule for the landing page. Waits for the full BRAND UPDATE block.
 7. **Most Likely To, Guesstimate, Finish the Verse, Who Said It?, Bible Timeline.**
 8. **PartyKart expansion**: 4 more tracks, Battle arena, Coin rush, customization, unlockables.
 9. **Accounts + Stripe host pass + content admin + Astro site.** Plus Etsy access codes: a code-redeem flow on the host account (no player accounts).

@@ -4,12 +4,17 @@
 // approves each fix. Published Bible text (verse/quote fields, Finish the Verse and Who Said It
 // quotations) is not scanned: it stays exactly as published.
 //
+// Drawing content (owner, Phase 6): word lists, Doodle prompts and twists, sticker names and frame
+// briefs also get the drawing rules (scope 'drawing'); stickers and frames get the art rules (scope 'art').
+//
 // Run: npm run content:filter
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { LIBRARY } from '../packages/content/src/index.ts';
 import { HOOT_LINES, ANNOUNCER_LINES } from '../packages/ui/src/voice/lines.ts';
+import { STICKERS, MANIFEST } from '../packages/ui/src/art/manifest.ts';
+import { TWIST_TEXT } from '../packages/engine/src/games/doodle.ts';
 
-type Scope = 'all' | 'family' | 'bible';
+type Scope = 'all' | 'family' | 'bible' | 'drawing' | 'art';
 interface Rule { cat: string; re: RegExp; scope: Scope; sev: 'Review' | 'Check' }
 
 // Categories for a family + faith audience. "Review" = likely needs a change; "Check" = the owner's call.
@@ -26,6 +31,15 @@ const RULES: Rule[] = [
   { cat: 'Gossip or getting out of trouble', re: /\b(gossip|way out of trouble)\b/i, scope: 'all', sev: 'Check' },
   { cat: 'Crude or potty word', re: /\b(poop|butt|ass)\b/i, scope: 'all', sev: 'Check' },
   { cat: 'Brand name', re: /\b(pringles|iphone|lego|disney|coca-?cola)\b/i, scope: 'all', sev: 'Check' },
+  // Drawing content (owner, Phase 6).
+  { cat: 'Divine name as a drawing word', re: /\{DIVINE_NAME\}|\b(god|jehovah|yahweh|jah|lord|almighty|most high|elohim|adonai)\b/i, scope: 'drawing', sev: 'Review' },
+  { cat: 'Drawing: spirits or magic', re: /\b(spirits?|demons?|devil|satan|fair(y|ies)|ogres?|trolls?|sorcer\w*|enchant\w*|potions?|curse[sd]?|genie)\b/i, scope: 'drawing', sev: 'Review' },
+  { cat: 'Drawing: horror', re: /\b(horror|haunted|skeletons?|skulls?|vampires?|mumm(y|ies)|creepy|blood(y)?|graves?|coffins?|tombs?)\b/i, scope: 'drawing', sev: 'Check' },
+  { cat: 'Drawing: violence', re: /\b(swords?|guns?|weapons?|fight\w*|battles?|war|bombs?|knife|knives|kill\w*|slings?|spears?|arrows?|cannons?|thorns)\b/i, scope: 'drawing', sev: 'Check' },
+  { cat: 'Drawing: birthdays, holidays or celebrations', re: /\b(birthday|part(y|ies)|holidays?|christmas|easter|halloween|valentine|celebrat\w*|parade|fireworks|wedding|anniversary|candles?|confetti|presents?|gifts?)\b/i, scope: 'drawing', sev: 'Review' },
+  { cat: 'Drawing: Christmas-linked scene', re: /\b(manger|wise men|magi|nativity|star of bethlehem)\b/i, scope: 'drawing', sev: 'Check' },
+  { cat: 'Drawing: angel (no halos, harps or cherubs)', re: /\bangels?\b/i, scope: 'drawing', sev: 'Check' },
+  { cat: 'Art: halos, crosses, stained glass, harp/cherub angels', re: /\b(halos?|cross(es)?|crucifix|stained[- ]glass|harps?|cherubs?|cherubim|angel wings)\b/i, scope: 'art', sev: 'Review' },
   { cat: 'Wording that differs by tradition', re: /\b(protestant|catholic|holy week|last supper|crucifixion|on the cross|saint)\b/i, scope: 'bible', sev: 'Check' },
 ];
 
@@ -79,6 +93,16 @@ const REWRITE: Record<string, string> = {
   'The unicorn has stood for Scotland in its royal coat of arms for hundreds of years.': '(goes with the unicorn row: the swapped prompt has its own why)',
   'loch ness monster': '(goes away with the Scotland prompt rewrite)',
   'Who was the 16th president of the United States?': 'Keep (a history fact, not politics)',
+  // Bible Sketch words (drawing rules, Phase 6)
+  'manger': "Owner call: Luke 2, but a nativity picture. Swap idea: Joseph's coat",
+  'crown of thorns': 'Owner call: part of the execution account. Swap idea: fishing net',
+  'sling': "Keep (David's sling is the account), or swap idea: shepherd's staff",
+  'angel': 'Keep as a word (no angel sticker exists), or swap idea: Jacob\'s well',
+  'wise men': 'Owner call: tied to Christmas pictures. Swap idea: Daniel in the lions\' pit',
+  'three wise men': '(goes with the wise men row)',
+  'magi': '(goes with the wise men row)',
+  'empty tomb': 'Keep (resurrection account), or swap idea: fishing net full of fish',
+  'tomb': '(goes with the empty tomb row)',
   'What was the weirdest thing you were scared of as a kid?': 'Keep, or: What was the weirdest thing that confused you as a kid?',
 };
 
@@ -96,14 +120,16 @@ function strings(v: unknown, path: string, out: [string, string][]) {
   else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (!SKIP_KEYS.has(k)) strings(x, path ? `${path}.${k}` : k, out);
 }
 
-function check(scope: 'family' | 'bible', game: string, id: string, field: string, text: string) {
+function check(scope: Scope | Scope[], game: string, id: string, field: string, text: string) {
+  const scopes = ([] as Scope[]).concat(scope);
   for (const r of RULES) {
-    if (r.scope !== 'all' && r.scope !== scope) continue;
+    if (r.scope !== 'all' && !scopes.includes(r.scope)) continue;
     const m = text.match(r.re);
     if (m) hits.push({ game, id, field, text, cat: r.cat, sev: r.sev, match: m[0] });
   }
 }
 
+const DRAWING = new Set(['doodle', 'sketch', 'bibleSketch', 'bibleChains']);
 const BIBLE = new Set(['bibleTrivia', 'verses', 'whoSaid', 'spotReal', 'bibleSketch', 'bibleTimeline', 'memoryVerses']);
 for (const [key, items] of Object.entries(LIBRARY)) {
   for (const it of items as { id: string; game: string; payload: unknown }[]) {
@@ -113,11 +139,16 @@ for (const [key, items] of Object.entries(LIBRARY)) {
     for (const [field, text] of out) {
       // The quotation (q) is published text; so is Finish the Verse's ending (a). Who Said It's answers are names we wrote.
       if (QUOTED_GAMES.has(it.game) && (field === 'q' || (field === 'a' && it.game === 'finish-verse'))) continue;
-      check(BIBLE.has(key) ? 'bible' : 'family', it.game, it.id, field || 'text', text);
+      const side: Scope = BIBLE.has(key) ? 'bible' : 'family';
+      check(DRAWING.has(key) ? [side, 'drawing'] : side, it.game, it.id, field || 'text', text);
     }
   }
 }
 for (const l of [...HOOT_LINES, ...ANNOUNCER_LINES]) { scanned++; check('family', 'voice', l.id, 'line', l.text); }
+// Drawing kit and frames. Sticker briefs say what to leave out, so only the names are scanned.
+for (const [set, list] of Object.entries(STICKERS)) for (const st of list) { scanned++; check([set as Scope, 'drawing', 'art'], 'sticker', st.key, 'name', st.name); }
+for (const sl of MANIFEST.filter(m => m.key.startsWith('frame.'))) { scanned++; check(['art', 'drawing'], 'frame', sl.key, 'brief', sl.brief); }
+for (const [k, t] of Object.entries(TWIST_TEXT)) { scanned++; check(['family', 'drawing'], 'doodle-duel twist', k, 'text', t); }
 
 const esc = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const own = (h: Hit) => REWRITE[h.text] ?? REWRITE[h.match.toLowerCase()];
@@ -130,13 +161,15 @@ const table = (list: Hit[]) => list.length
      ...list.map(h => `| ${h.game} | \`${h.id}\` | ${h.field} | ${esc(h.text)} | ${h.cat} ("${h.match}") | ${esc(suggest(h))} |`)].join('\n')
   : '_None._';
 
+const SCOPE_TEXT: Record<Scope, string> = { all: 'all content', family: 'family content', bible: 'Bible content',
+  drawing: 'drawing content: sketch words, Doodle prompts and twists, sticker names, frames', art: 'stickers and frames' };
 const md = `# Content-filter report
 
 Generated by \`npm run content:filter\`. **Flag only: nothing has been changed or deleted.** Each fix
 waits for the owner's approval. Published Bible text (verse quotes, Finish the Verse and Who Said It
 quotations) is not scanned and stays exactly as published.
 
-Scanned ${scanned} items (sample content and ${HOOT_LINES.length + ANNOUNCER_LINES.length} voice lines). Flagged ${hits.length}: ${review.length} to review, ${checks.length} to check.
+Scanned ${scanned} items (sample content, ${HOOT_LINES.length + ANNOUNCER_LINES.length} voice lines, the drawing kit's stickers, frames and Doodle twists). Flagged ${hits.length}: ${review.length} to review, ${checks.length} to check.
 
 - **Review**: likely needs a change for a family + faith audience.
 - **Check**: the owner's call; many are fine to keep.
@@ -151,7 +184,7 @@ ${table(checks)}
 
 ## Categories
 
-${RULES.map(r => `- **${r.cat}** (${r.sev}, ${r.scope === 'all' ? 'all content' : r.scope + ' content'}): \`${r.re.source}\``).join('\n')}
+${RULES.map(r => `- **${r.cat}** (${r.sev}, ${SCOPE_TEXT[r.scope]}): \`${r.re.source}\``).join('\n')}
 `;
 
 mkdirSync('content', { recursive: true });

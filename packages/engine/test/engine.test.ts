@@ -131,7 +131,14 @@ describe('room rules', () => {
     const sim = party();
     sim.start('sketch-guess');
     sim.now = sim.state.timers[0].at; sim.send({ t: 'tick', now: sim.now });
-    const v = views(sim.state, sim.now);
+    // Choosing: only the drawer sees the three offers.
+    let v = views(sim.state, sim.now);
+    const withOffers = v.players.filter(p => p.msg.view.offers);
+    expect(withOffers).toHaveLength(1);
+    expect(withOffers[0].msg.view.offers).toHaveLength(3);
+    expect(v.host.view.offers).toBeUndefined();
+    sim.send({ t: 'act', now: sim.now, pid: withOffers[0].pid, msg: { t: 'pick', i: 2 } });
+    v = views(sim.state, sim.now);
     const withWord = v.players.filter(p => p.msg.view.word);
     expect(withWord).toHaveLength(1);
     expect(withWord[0].msg.view.role).toBe('drawer');
