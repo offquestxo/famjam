@@ -29,7 +29,8 @@ export function makeKart(cfg: KartCfg): GameEngine<S> {
     bind(s, api) {
       const isRacer = (pid: unknown) => typeof pid === 'string' && s.racers.some(r => r.id === pid);
       return {
-        start() { api.timer(api.T(8 * 60000), 'safety'); }, // safety net if the TV never reports
+        // Safety net if the TV never reports. Not scaled by SPEED: the race itself always runs in real time.
+        start() { api.timer(8 * 60000, 'safety'); },
         onTimer() { api.end(); },
         skip() { api.end(); },
         onFast(pid, msg) {
