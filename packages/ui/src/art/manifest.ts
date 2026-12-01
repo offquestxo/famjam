@@ -21,6 +21,12 @@ export interface ArtSlot {
   prompt: string;
 }
 
+/**
+ * House style (owner, Phase 6b): flat cartoon with a thick #111111 outline, to match Ette. Covers UI art,
+ * avatars, stickers, frames and the lobby. PartyKart's 3D scenes (kart bodies, tracks) stay 3D for now.
+ */
+export const ART_STYLE = 'Flat cartoon, thick #111111 outline';
+
 const s = (key: string, group: string, size: string, format: ArtSlot['format'], count: number, usedIn: string, phase: number, brief: string): ArtSlot =>
   ({ key, group, size, format, count, usedIn, phase, brief, prompt: '' });
 
@@ -55,28 +61,28 @@ export const GAME_KEYS = [
 export const MANIFEST: ArtSlot[] = [
   // Brand and backgrounds
   s('logo', 'brand', '1200x400', 'png', 1, 'TV lobby, phone join screen', 2, 'FamJam wordmark (working name), transparent background'),
-  s('bg.family.light', 'backgrounds', '1920x1080', 'webp', 1, 'TV menus and lobby (family light theme)', 2, 'Soft lavender ground, subtle shapes, lots of calm space for white cards'),
-  s('bg.family.stage', 'backgrounds', '1920x1080', 'webp', 1, 'TV in-game (family stage theme)', 2, 'Deep purple/blue stage with soft glossy light, room for answer cards'),
-  s('bg.bible', 'backgrounds', '1920x1080', 'webp', 1, 'TV menus and games (Bible theme)', 2, 'Warm parchment with golden light, painterly storybook texture'),
+  s('bg.family.light', 'backgrounds', '1920x1080', 'webp', 1, 'TV menus and lobby (family light theme)', 2, 'Soft lavender ground, a few big flat cartoon shapes, lots of calm space for white cards'),
+  s('bg.family.stage', 'backgrounds', '1920x1080', 'webp', 1, 'TV in-game (family stage theme)', 2, 'Deep purple/blue stage, flat cartoon spotlights and shapes, room for answer cards'),
+  s('bg.bible', 'backgrounds', '1920x1080', 'webp', 1, 'TV menus and games (Bible theme)', 2, 'Warm parchment, flat cartoon shapes with a thick #111111 outline'),
   s('bg.phone.family', 'backgrounds', '1080x1920', 'webp', 1, 'Phone screens (family)', 2, 'Light lavender, quiet pattern'),
   s('bg.phone.bible', 'backgrounds', '1080x1920', 'webp', 1, 'Phone screens (Bible)', 2, 'Parchment, quiet texture'),
 
   // Host character
-  ...ETTE_POSES.map(p => s(`ette.${p}`, 'ette', '1024x1024', 'png', 1, 'TV lobby, intros, reveals, final; phone final', 2, `Ette, ${p} pose, stylized 3D, transparent background`)),
-  ...ETTE_POSES.map(p => s(`ette.bible.${p}`, 'ette', '1024x1024', 'png', 1, 'Bible games', 2, `Ette in her Bible outfit, ${p} pose, transparent background`)),
+  ...ETTE_POSES.map(p => s(`ette.${p}`, 'ette', '1024x1024', 'png', 1, 'TV lobby, intros, reveals, final; phone final', 2, `Ette, ${p} pose, flat cartoon, thick #111111 outline, coral bow tie #F4533F (the game recolours it), transparent background`)),
+  ...ETTE_POSES.map(p => s(`ette.bible.${p}`, 'ette', '1024x1024', 'png', 1, 'Bible games', 2, `Ette in her Bible outfit, ${p} pose, flat cartoon, thick #111111 outline, coral bow tie #F4533F (the game recolours it), transparent background`)),
 
   // Players
-  { ...s('avatar.{01-16}', 'avatars', '512x512', 'png', AVATAR_SLOTS, 'Phone avatar picker, TV lobby, leaderboards, awards; PartyKart drivers', 2, 'Illustrated character, stylized 3D, head and shoulders, transparent background'), prompt: 'see FamJam Avatars doc' },
+  { ...s('avatar.{01-16}', 'avatars', '512x512', 'png', AVATAR_SLOTS, 'Phone avatar picker, TV lobby, leaderboards, awards; PartyKart drivers', 2, 'Animal friend, flat cartoon, thick #111111 outline, head and shoulders, transparent background'), prompt: 'see FamJam Avatars doc' },
 
   // Menus and awards
-  s('game.{game-key}', 'menus', '640x400', 'webp', GAME_KEYS.length, 'TV game picker, phone leader picker', 2, `Game tile art. Keys: ${GAME_KEYS.join(', ')}`),
-  s('award.badge', 'awards', '512x512', 'png', 1, 'Final screen award cards', 2, 'Trophy/ribbon badge, transparent background'),
-  s('award.badge.bible', 'awards', '512x512', 'png', 1, 'Final screen award cards (Bible games)', 2, 'Laurel/scroll badge in gold, transparent background'),
+  s('game.{game-key}', 'menus', '640x400', 'webp', GAME_KEYS.length, 'TV game picker, phone leader picker', 2, `Game tile art, flat cartoon, thick #111111 outline. Keys: ${GAME_KEYS.join(', ')}`),
+  s('award.badge', 'awards', '512x512', 'png', 1, 'Final screen award cards', 2, 'Trophy/ribbon badge, flat cartoon, thick #111111 outline, transparent background'),
+  s('award.badge.bible', 'awards', '512x512', 'png', 1, 'Final screen award cards (Bible games)', 2, 'Laurel/scroll badge in gold, flat cartoon, thick #111111 outline, transparent background'),
 
   // Later phases (listed now so the art can be made in parallel)
-  s('kart.body.{name}', 'partykart', 'model, ~5k tris', 'glb', 0, 'PartyKart karts', 3, 'Kart body, stylized 3D, nose toward +Z, ~4.5 m long; meshes named *paint* take the racer colour. Phase 3 uses kart.body.default'),
-  s('kart.item.{track}.{item}', 'partykart', '256x256', 'png', 10, 'PartyKart phone item slot', 3, 'Item icon, transparent background. Tracks: meadow, beach. Items: boost, banana (Meadow banana peel / Beach coconut), bonk (Meadow acorn bonk / Beach crab pinch: a silly bonk, never a weapon), shield, ink (ink / squid ink)'),
-  s('kart.track.{name}', 'partykart', '1280x720 thumb + glb', 'glb', 6, 'PartyKart tracks (Phase 3: meadow, beach; later Snow, Candy, Desert, Space)', 3, 'Scenery model around the road (the road itself is drawn from the race centre line), plus a menu thumbnail'),
+  s('kart.body.{name}', 'partykart', 'model, ~5k tris', 'glb', 0, 'PartyKart karts', 3, 'Kart body, stylized 3D (stays 3D for now), nose toward +Z, ~4.5 m long; meshes named *paint* take the racer colour. Phase 3 uses kart.body.default'),
+  s('kart.item.{track}.{item}', 'partykart', '256x256', 'png', 10, 'PartyKart phone item slot', 3, 'Item icon, flat cartoon, thick #111111 outline, transparent background. Tracks: meadow, beach. Items: boost, banana (Meadow banana peel / Beach coconut), bonk (Meadow acorn bonk / Beach crab pinch: a silly bonk, never a weapon), shield, ink (ink / squid ink)'),
+  s('kart.track.{name}', 'partykart', '1280x720 thumb + glb', 'glb', 6, 'PartyKart tracks (Phase 3: meadow, beach; later Snow, Candy, Desert, Space)', 3, 'Scenery model (stays 3D for now) around the road (the road itself is drawn from the race centre line), plus a menu thumbnail'),
   s('pic.question.{content-id}', 'family pictures', '1600x900', 'webp', 0, 'Family Trivia picture questions', 4, 'One per picture question'),
   s('pic.answer.{content-id}.{1-4}', 'kids picture answers', '512x512', 'png', 0, 'Kids picture answers (trivia, Finish the Verse)', 4, 'One per answer option'),
   s('snd.question.{content-id}', 'sounds', 'clip, under 10 s', 'mp3', 0, 'Trivia sound questions (replay button on TV and phones)', 4, 'One per sound question'),
@@ -84,16 +90,16 @@ export const MANIFEST: ArtSlot[] = [
   s('ette_b{nnn}', 'ette voice', 'clip', 'wav', 0, "Ette's Bible-game lines ETTEB-### (Bible outfit)", 5, "One file per line, ETTEB-001 is ette_b001.wav; names and text in art/VOICE_LINES.csv. A stand-in text-to-speech voice reads any line without a file"),
   s('announcer_kart_{n}', 'announcer voice', 'clip', 'wav', 0, 'PartyKart race announcer (countdown, final lap, winner, results)', 5, "Same actor as Ette, separate files: announcer_kart_001.wav etc., named as in art/VOICE_LINES.csv. A stand-in text-to-speech voice reads any line without a file"),
   s('ette_q_{content-id}', 'ette voice', 'clip', 'wav', 0, 'Ette reads a question or prompt aloud (Kids trivia questions only, plus Mystery Box and Spot the Real One prompts)', 5, 'Content id with / as _, e.g. ette_q_family-trivia_sample_easy_3.wav; the full list with text is in art/VOICE_LINES.csv'),
-  s('mystery.box.closed', 'mystery box', '1024x1024', 'png', 1, 'Mystery Box and Spot the Real One TV: shakes while players write and during the reveal', 5, 'A closed mystery box with a question mark, stylized 3D, transparent background'),
-  s('mystery.box.open', 'mystery box', '1024x1024', 'png', 1, 'Mystery Box and Spot the Real One TV: bursts open when the real answer is shown', 5, 'The same mystery box bursting open with sparkles, stylized 3D, transparent background'),
-  s('sticker.family.{name}', 'stickers', '256x256', 'png', 12, 'Drawing kit (family games)', 6, 'Kid sticker, transparent background. Names: ' + STICKERS.family.map(x => x.name).join(', ') + '. No magic, spirits, monsters, horror, violence, birthdays, holidays or celebrations'),
-  s('sticker.bible.{name}', 'stickers', '256x256', 'png', 12, 'Drawing kit (Bible games): animals, nature, people shapes, objects', 6, 'Bible sticker. Names: ' + STICKERS.bible.map(x => x.name).join(', ') + '. No halos, crosses, stained glass or harp/cherub angels. Transparent background'),
-  s('frame.gold', 'frames', '1200x1200', 'png', 1, 'Doodle Duel art-museum frame', 6, 'Gold picture frame, transparent centre'),
-  s('frame.parchment', 'frames', '1600x1000', 'webp', 1, 'Bible Sketch canvas', 6, 'Parchment drawing surface'),
-  s('frame.scroll', 'frames', '1600x600', 'png', 1, 'Finish the Verse scroll unroll', 7, 'Scroll ends and paper, in pieces for the unroll animation'),
-  s('bible.portrait.{speaker}', 'portraits', '768x1024', 'png', 60, 'Who Said It? portrait cards', 7, 'Speaker portrait, one art style; God and Jesus symbolic only (light, crown, lamb), never a face'),
-  s('bible.scene.{content-id}', 'scenes', '1600x900', 'webp', 0, 'Who Said It? / Spot the Real One reveals', 7, 'Scene illustration, painterly storybook'),
-  s('bible.timeline.{content-id}.{n}', 'timeline cards', '600x400', 'webp', 0, 'Bible Timeline event cards', 7, 'Illustrated event card'),
+  s('mystery.box.closed', 'mystery box', '1024x1024', 'png', 1, 'Mystery Box and Spot the Real One TV: shakes while players write and during the reveal', 5, 'A closed mystery box with a question mark, flat cartoon, thick #111111 outline, transparent background'),
+  s('mystery.box.open', 'mystery box', '1024x1024', 'png', 1, 'Mystery Box and Spot the Real One TV: bursts open when the real answer is shown', 5, 'The same mystery box bursting open with sparkles, flat cartoon, thick #111111 outline, transparent background'),
+  s('sticker.family.{name}', 'stickers', '256x256', 'png', 12, 'Drawing kit (family games)', 6, 'Kid sticker, flat cartoon, thick #111111 outline, transparent background. Names: ' + STICKERS.family.map(x => x.name).join(', ') + '. No magic, spirits, monsters, horror, violence, birthdays, holidays or celebrations'),
+  s('sticker.bible.{name}', 'stickers', '256x256', 'png', 12, 'Drawing kit (Bible games): animals, nature, people shapes, objects', 6, 'Bible sticker, flat cartoon, thick #111111 outline. Names: ' + STICKERS.bible.map(x => x.name).join(', ') + '. No halos, crosses, stained glass or harp/cherub angels. Transparent background'),
+  s('frame.gold', 'frames', '1200x1200', 'png', 1, 'Doodle Duel art-museum frame', 6, 'Gold picture frame, flat cartoon, thick #111111 outline, transparent centre'),
+  s('frame.parchment', 'frames', '1600x1000', 'webp', 1, 'Bible Sketch canvas', 6, 'Parchment drawing surface, flat, quiet'),
+  s('frame.scroll', 'frames', '1600x600', 'png', 1, 'Finish the Verse scroll unroll', 7, 'Scroll ends and paper, flat cartoon, thick #111111 outline, in pieces for the unroll animation'),
+  s('bible.portrait.{speaker}', 'portraits', '768x1024', 'png', 60, 'Who Said It? portrait cards', 7, 'Speaker portrait, flat cartoon, thick #111111 outline; God and Jesus symbolic only (light, crown, lamb), never a face'),
+  s('bible.scene.{content-id}', 'scenes', '1600x900', 'webp', 0, 'Who Said It? / Spot the Real One reveals', 7, 'Scene illustration, flat cartoon, thick #111111 outline'),
+  s('bible.timeline.{content-id}.{n}', 'timeline cards', '600x400', 'webp', 0, 'Bible Timeline event cards', 7, 'Event card, flat cartoon, thick #111111 outline'),
 ];
 
 /** Every concrete key the Phase 2 screens ask for (used by the placeholder check). */

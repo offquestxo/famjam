@@ -15,6 +15,8 @@
   --ans0: #ff4d6d; --ans1: #4d96ff; --ans2: #ffc23d; --ans3: #2ec4b6;
   --good: #1fb26b; --bad: #e5484d;
   --r-lg: 24px; --r-md: 16px; --r-sm: 10px;
+  /* House style (owner, Phase 6b): flat cartoon, thick #111111 outline. */
+  --outline: #111111;
   font-family: var(--font-ui);
   color: var(--ink);
   background: var(--bg-grad), var(--bg);
@@ -76,16 +78,17 @@
 @keyframes fj-pop { from { transform: scale(.6); opacity: 0; } }
 
 /* ---------- Art slots ---------- */
+/* Placeholders in the house style: flat fill, thick #111111 outline; faint stripes mark art still to come. */
 .fj-art { display: block; object-fit: contain; }
 .fj-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; overflow: hidden;
-  border: 2px dashed color-mix(in srgb, var(--ink-soft) 55%, transparent); border-radius: var(--r-md); color: var(--ink-soft);
-  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--ink-soft) 8%, transparent) 0 10px, transparent 10px 20px); font-size: 12px; line-height: 1.2; padding: 6px; }
+  border: 3px solid var(--outline); border-radius: var(--r-md); color: var(--ink-soft);
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--ink-soft) 7%, transparent) 0 10px, transparent 10px 20px), var(--surface-2); font-size: 12px; line-height: 1.2; padding: 6px; }
 .fj-ph b { font-size: 13px; color: var(--ink); word-break: break-all; }
 .fj-ph .glyph { font-size: 2.2em; line-height: 1; }
 
 /* ---------- Avatars ---------- */
 .fj-avatar { --size: 44px; width: var(--size); height: var(--size); border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center;
-  font-size: calc(var(--size) * .55); border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); overflow: hidden; position: relative; }
+  font-size: calc(var(--size) * .55); border: 3px solid var(--outline); overflow: hidden; position: relative; }
 .fj-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .fj-avatar .slot { position: absolute; bottom: -2px; right: -2px; font-size: 9px; background: rgba(0, 0, 0, .55); color: #fff; border-radius: 6px; padding: 0 3px; }
 
