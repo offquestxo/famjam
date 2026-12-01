@@ -90,7 +90,7 @@ import { startGamepad as startKartPad } from './gamepad.ts';
 
     // Family Trivia and Bible Trivia (packages/engine/src/games/trivia.ts).
     trivia(v) {
-      const qLine = `<span class="pill">${v.bonus ? '⭐ Bonus' : v.final ? '💰 Final' : `Q ${v.qn}/${v.questions}`}</span>${timerHtml(v)}`;
+      const qLine = `<span class="pill">${v.bonus ? '⭐ Bonus' : v.final ? '🎯 Confidence Round' : `Q ${v.qn}/${v.questions}`}</span>${timerHtml(v)}`;
       if (v.phase === 'intro') {
         const mv = v.memory ? `<div class="memv"><div class="lbl">Memory verse · ${esc(v.memory.translation)}</div><div class="mtext">“${esc(v.memory.text)}”</div><b>${esc(v.memory.ref)}</b></div>` : '';
         return screen(msg(v.emoji, esc(v.title), 'Get ready…') + mv);
@@ -101,26 +101,26 @@ import { startGamepad as startKartPad } from './gamepad.ts';
         $app.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { vib(30); act({ t: 'vote', cat: b.dataset.cat }); });
         return;
       }
-      if (v.phase === 'wager') {
-        if (v.bet != null) return screen(msg('💰', `Bet locked: ${v.bet}`, 'Final question coming up…'), timerHtml(v));
+      if (v.phase === 'confidence') {
+        if (v.stake != null) return screen(msg('🎯', `Points set: ${v.stake}`, 'Final question coming up…'), timerHtml(v));
         const steps = [0, Math.round(v.max / 4), Math.round(v.max / 2), v.max];
-        screen(`<h2>Final question!</h2><div class="lbl">Category: ${esc(v.cat.emoji)} ${esc(v.cat.label)}</div>
-          <div class="muted">You have ${v.score} points. Bet up to ${v.max}: right wins your bet, wrong loses it.</div>
-          <div class="wager"><input type="range" id="wr" min="0" max="${v.max}" step="10" value="${steps[2]}"><b id="wn">${steps[2]}</b></div>
+        screen(`<h2>Confidence Round!</h2><div class="lbl">Category: ${esc(v.cat.emoji)} ${esc(v.cat.label)}</div>
+          <div class="muted">You have ${v.score} points. How sure are you? Put up to ${v.max} on the final question: right adds them, wrong takes them away.</div>
+          <div class="stake"><input type="range" id="wr" min="0" max="${v.max}" step="10" value="${steps[2]}"><b id="wn">${steps[2]}</b></div>
           <div class="row wq">${steps.map((n, i) => `<button class="btn ghost" data-w="${n}">${i === 3 ? 'All in' : n}</button>`).join('')}</div>
-          <button class="btn primary" id="wb">Lock in my bet</button>`, timerHtml(v));
+          <button class="btn primary" id="wb">Confirm my points</button>`, timerHtml(v));
         const r = $app.querySelector('#wr'), n = $app.querySelector('#wn');
         r.oninput = () => { n.textContent = r.value; };
         $app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { r.value = b.dataset.w; n.textContent = r.value; vib(10); });
-        $app.querySelector('#wb').onclick = () => { vib(30); act({ t: 'wager', n: +r.value }); };
+        $app.querySelector('#wb').onclick = () => { vib(30); act({ t: 'confidence', n: +r.value }); };
         return;
       }
       if (v.waiting) return screen(msg('⏳', 'Next question is yours', 'Watch the TV for this one.'));
       if (v.phase === 'question') {
         if (v.sitOut) return screen(msg('🤫', 'That one is yours!', 'Sit back and watch your family guess.'), qLine);
-        if (v.chosen != null) return screen(msg(FJ.SHAPES[v.chosen], 'Locked in!', v.armed ? `${POWER[v.armed].icon} ${POWER[v.armed].name} on` : v.final ? `Bet: ${v.bet}` : 'Fingers crossed…'), qLine);
+        if (v.chosen != null) return screen(msg(FJ.SHAPES[v.chosen], 'Locked in!', v.armed ? `${POWER[v.armed].icon} ${POWER[v.armed].name} on` : v.final ? `On the line: ${v.stake}` : 'Fingers crossed…'), qLine);
         const media = (v.img ? `<div class="qmedia">${FJ.artHtml(v.img, 'Picture')}</div>` : '') + (v.snd ? `<button class="btn ghost" id="replay">🔊 Play the sound</button>` : '');
-        const badge = v.final ? `<span class="pill">💰 Bet: ${v.bet}</span>` : v.penalty ? `<span class="pill" style="background:rgba(239,68,68,.35)">Round 3: wrong answers -100</span>` : '';
+        const badge = v.final ? `<span class="pill">🎯 On the line: ${v.stake}</span>` : v.penalty ? `<span class="pill" style="background:rgba(239,68,68,.35)">Round 3: wrong answers -100</span>` : '';
         const opt = (o, i) => v.hidden.includes(i) ? ''
           : `<button class="ans c${i}" data-ans="${i}">${v.pics ? FJ.artHtml(v.pics[i], o, 'pa') : `<span class="shape">${FJ.SHAPES[i]}</span>`}<span>${esc(o)}</span></button>`;
         const powers = v.powers.length || v.armed ? `<div class="powers">${['fifty', 'double', 'swap'].map(k => {
@@ -144,7 +144,7 @@ import { startGamepad as startKartPad } from './gamepad.ts';
         v.correct && v.streak > 1 ? `🔥 ${v.streak} in a row` : '',
         `You're #${v.rank}`,
       ].filter(Boolean).join('<br>');
-      if (v.correct) return screen(msg('✅', v.final ? `You won your bet! +${v.gained}` : `Correct! +${v.gained}`, extra, 'result good'));
+      if (v.correct) return screen(msg('✅', `Correct! +${v.gained}`, extra, 'result good'));
       screen(msg(v.chosen == null ? '⏰' : '❌', v.chosen == null ? "Time's up!" : v.gained < 0 ? `Not quite · ${v.gained}` : 'Not quite', extra, 'result bad'));
     },
 

@@ -1,5 +1,5 @@
 """Family Trivia end to end: a TV and three phones (Kid, Teen, Adult) play a whole game
-through the real UI: category votes, power-ups, Know Your Family, the wager finale.
+through the real UI: category votes, power-ups, Know Your Family, the Confidence Round.
 Screenshots of every phase land in test/shots/trivia_*.png.
 
 Start the server first (npm run dev), then: npm run test:trivia"""
@@ -19,7 +19,7 @@ async def shot(page, name):
     seen.add(name); await page.screenshot(path=f'{OUT}/trivia_{name}.png')
 
 async def phone(page, i, stop, log):
-    """Plays like a person: votes (Know Your Family in round 2), uses one power-up early, answers, bets."""
+    """Plays like a person: votes (Know Your Family in round 2), uses one power-up early, answers, chooses Confidence Round points."""
     used = False
     while not stop.is_set():
         try:
@@ -30,8 +30,8 @@ async def phone(page, i, stop, log):
                 log.append(('vote', i, pick, cats, rnd)); await shot(page, f'phone{i}_vote')
                 await page.click(f'[data-cat="{pick}"]')
             elif await page.locator('#wb').count():
-                await shot(page, f'phone{i}_wager')
-                await page.click('[data-w]:nth-child(3)'); await page.click('#wb'); log.append(('bet', i))
+                await shot(page, f'phone{i}_confidence')
+                await page.click('[data-w]:nth-child(3)'); await page.click('#wb'); log.append(('stake', i))
             elif await page.locator('[data-ans]').count():
                 await shot(page, f'phone{i}_question')
                 if not used and await page.locator('[data-pw]:not([disabled])').count():
@@ -47,7 +47,7 @@ async def phone(page, i, stop, log):
             elif await page.locator('.bigmsg').count():
                 t = await page.locator('.bigmsg').inner_text()
                 if 'That one is yours' in t: log.append(('sitout', i)); await shot(page, f'phone{i}_sitout')
-                if 'Correct' in t or 'Not quite' in t or 'won your bet' in t: await shot(page, f'phone{i}_reveal')
+                if 'Correct' in t or 'Not quite' in t or 'Correct' in t: await shot(page, f'phone{i}_reveal')
         except Exception:
             pass
         await asyncio.sleep(0.3)
@@ -72,11 +72,11 @@ async def main():
                 await pg.fill('#secret', f'{name} answer {k + 1}'); await pg.click('#secret-send'); await asyncio.sleep(0.4)
             phones.append(pg)
 
-        # Votes and bets can finish in under a second, so the TV notes each phase as it renders.
+        # Votes and Confidence Round points can finish in under a second, so the TV notes each phase as it renders.
         await host.evaluate("""() => { window.__seen = new Set(); new MutationObserver(() => {
           const t = document.getElementById('main')?.innerText || '';
           if (t.includes('Pick a category')) window.__seen.add('vote');
-          if (t.includes('place your bets')) window.__seen.add('wager'); }).observe(document.body, { childList: true, subtree: true, characterData: true }); }""")
+          if (t.includes('Confidence Round!')) window.__seen.add('confidence'); }).observe(document.body, { childList: true, subtree: true, characterData: true }); }""")
         await host.click('[data-tab="Family"]'); await host.click('[data-game="family-trivia"]')
         stop, log = asyncio.Event(), []
         bots = [asyncio.create_task(phone(pg, i, stop, log)) for i, pg in enumerate(phones)]
@@ -84,7 +84,7 @@ async def main():
         while time.time() - t0 < 240 and not await host.locator('.tv-podium').count():
             ph = await host.evaluate("(() => { const h = document.getElementById('header').innerText; return h; })()")
             main = await host.locator('#main').inner_text()
-            key = 'vote' if 'Pick a category' in main else 'wager' if 'place your bets' in main else 'reveal' if await host.locator('.ans.right').count() else 'question' if await host.locator('.qcard').count() else 'intro'
+            key = 'vote' if 'Pick a category' in main else 'confidence' if 'Confidence Round!' in main else 'reveal' if await host.locator('.ans.right').count() else 'question' if await host.locator('.qcard').count() else 'intro'
             if not phases or phases[-1] != key: phases.append(key)
             await shot(host, f'tv_{key}' + ('_kyf' if 'wrote this one' in main else ''))
             if 'wrote this one' in main: kyf_seen = True
@@ -97,14 +97,14 @@ async def main():
         check('game reaches the podium', await host.locator('.tv-podium').count() > 0, f'{time.time() - t0:.0f}s')
         votes = [x for x in log if x[0] == 'vote']
         check('a category vote before each of the 3 rounds', {x[4] for x in votes} == {f'Round {n}: pick a category' for n in (1, 2, 3)}, str({x[4] for x in votes}))
-        check('wager finale on the TV', 'wager' in phases, ' '.join(phases))
+        check('Confidence Round on the TV', 'confidence' in phases, ' '.join(phases))
         check('categories offered on phones', any(len(x[3]) >= 2 for x in votes), str({x[2] for x in votes}))
         check('Know Your Family offered and played', any('kyf' in x[3] for x in votes) and kyf_seen)
         check('the author sits a Know Your Family question out', any(x[0] == 'sitout' for x in log))
         powers = {x[2]: x[3] for x in log if x[0] == 'power'}
         check('power-ups used from phones', 'double' in powers and 'fifty' in powers, str(powers))
         check('50/50 hides two answers', powers.get('fifty') == 2, str(powers.get('fifty')))
-        check('every phone placed a bet', len([x for x in log if x[0] == 'bet']) == 3)
+        check('every phone chose Confidence Round points', len([x for x in log if x[0] == 'stake']) == 3)
         print('picture question shown:', picture_seen)
         await br.close()
     print('JS errors:', errors or 'none')

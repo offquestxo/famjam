@@ -68,7 +68,7 @@ import { startKart } from './kart3d.ts';
   function triviaSound(v) {
     const k = `trivia|${v.qn}|${v.phase}`;
     if (v.phase === 'vote') return say(k, [['owl_trivia_001']]);
-    if (v.phase === 'wager') return say(k, [['owl_trivia_003']]);
+    if (v.phase === 'confidence') return say(k, [['owl_trivia_003']]);
     if (v.phase !== 'question') return;
     const cards = v.cards, c = cards[0];
     const read = c.kind === 'kyf' ? [['owl_trivia_004']] : cards.length === 1 && c.voice ? [[FJ.questionLine(c.voice), c.q]] : [['owl_trivia_002']];
@@ -159,11 +159,11 @@ import { startKart } from './kart3d.ts';
 
     // Family Trivia and Bible Trivia (packages/engine/src/games/trivia.ts).
     trivia(v) {
-      const tag = v.bonus ? '⭐ Bonus question' : v.final ? '💰 Final question' : v.phase === 'vote' ? `Round ${v.round} of 3` : v.qn ? `Round ${v.round} · Question ${v.qn} of ${v.questions}` : '';
+      const tag = v.bonus ? '⭐ Bonus question' : v.final ? '🎯 Confidence Round' : v.phase === 'vote' ? `Round ${v.round} of 3` : v.qn ? `Round ${v.round} · Question ${v.qn} of ${v.questions}` : '';
       const extra = (tag ? `<span class="pill" style="font-size:20px">${tag}</span>` : '') + (v.phase === 'question' ? `<span class="pill" style="font-size:20px">✋ ${v.answered}/${v.total} answered</span>` : '');
-      $header.innerHTML = `<span style="font-size:34px">${esc(v.emoji)}</span><span class="title">${esc(v.title)}</span><span class="grow"></span>${extra}${['question', 'vote', 'wager'].includes(v.phase) ? timerHtml(v) : ''}`;
+      $header.innerHTML = `<span style="font-size:34px">${esc(v.emoji)}</span><span class="title">${esc(v.title)}</span><span class="grow"></span>${extra}${['question', 'vote', 'confidence'].includes(v.phase) ? timerHtml(v) : ''}`;
       if (v.phase === 'intro') {
-        const how = v.bible ? '👶 Kids · 🧑 Teens · 🧓 Adults · 3 rounds · power-ups · a wager to finish' : '👶 Kids · 🧑 Teens · 🧓 Adults each get their own questions · power-ups · a wager to finish';
+        const how = v.bible ? '👶 Kids · 🧑 Teens · 🧓 Adults · 3 rounds · power-ups · a Confidence Round to finish' : '👶 Kids · 🧑 Teens · 🧓 Adults each get their own questions · power-ups · a Confidence Round to finish';
         $main.innerHTML = introHtml(v, how) + (v.memory ? `<div class="tmem"><div class="muted">Memory verse · ${esc(v.memory.translation)}</div><div class="mtext">“${esc(v.memory.text)}”</div><b>${esc(v.memory.ref)}</b></div>` : '');
         return;
       }
@@ -173,11 +173,11 @@ import { startKart } from './kart3d.ts';
           <div class="muted" style="font-size:22px">${v.voted}/${v.total} voted</div></div>`;
         return;
       }
-      if (v.phase === 'wager') {
-        $main.innerHTML = `<div class="center grow" style="gap:26px"><div class="ge" style="font-size:110px">💰</div><div class="huge">Final question: place your bets!</div>
+      if (v.phase === 'confidence') {
+        $main.innerHTML = `<div class="center grow" style="gap:26px"><div class="ge" style="font-size:110px">🎯</div><div class="huge">Confidence Round!</div>
           <div class="pill" style="font-size:28px;padding:12px 24px">${esc(v.cat.emoji)} ${esc(v.cat.label)}</div>
-          <div class="big muted">Bet on your phone: right wins your bet, wrong loses it.</div>
-          <div class="donechips">${v.betting.map(p => avatar(p, p.done ? '' : 'no')).join('')}</div></div>`;
+          <div class="big muted">How sure are you? Choose your points on your phone: right adds them, wrong takes them away.</div>
+          <div class="donechips">${v.staking.map(p => avatar(p, p.done ? '' : 'no')).join('')}</div></div>`;
         return;
       }
       const reveal = v.phase === 'reveal';

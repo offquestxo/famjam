@@ -54,17 +54,17 @@ function room(n: number, opts: Partial<TriviaCfg> = {}, ages: Player['age'][] = 
 }
 
 describe('trivia shape', () => {
-  it('3 rounds of 3 with a category vote before each, then the wager finale, 10 questions', () => {
+  it('3 rounds of 3 with a category vote before each, then the Confidence Round, 10 questions', () => {
     const r = room(2);
     const seen: string[] = [];
     let last = '';
     for (let i = 0; i < 400 && !r.ended; i++) {
       const v = r.host();
-      const k = `${v.phase}${v.phase === 'vote' || v.phase === 'wager' ? '' : v.qn}`;
+      const k = `${v.phase}${v.phase === 'vote' || v.phase === 'confidence' ? '' : v.qn}`;
       if (k !== last && v.phase !== 'reveal') { seen.push(k); last = k; }
       r.tick();
     }
-    expect(seen).toEqual(['intro0', 'vote', 'question1', 'question2', 'question3', 'vote', 'question4', 'question5', 'question6', 'vote', 'question7', 'question8', 'question9', 'wager', 'question10']);
+    expect(seen).toEqual(['intro0', 'vote', 'question1', 'question2', 'question3', 'vote', 'question4', 'question5', 'question6', 'vote', 'question7', 'question8', 'question9', 'confidence', 'question10']);
     expect(r.ended).toBe(true);
   });
 
@@ -134,7 +134,7 @@ describe('power-ups', () => {
     r.to('question', 2);
     expect(r.view(0).powers).toEqual(['fifty', 'swap']);
     expect(r.act(0, { t: 'power', kind: 'double' })).toBe(false);
-    r.to('wager'); r.act(0, { t: 'wager', n: 0 }); r.act(1, { t: 'wager', n: 0 });
+    r.to('confidence'); r.act(0, { t: 'confidence', n: 0 }); r.act(1, { t: 'confidence', n: 0 });
     expect(r.view(0).powers).toEqual([]);
     expect(r.act(0, { t: 'power', kind: 'fifty' })).toBe(false);
   });
@@ -193,14 +193,14 @@ describe('power-ups', () => {
   });
 });
 
-describe('wager finale', () => {
-  it('bet up to your score (500 if lower); right wins the bet, wrong loses it', () => {
+describe('Confidence Round', () => {
+  it('put up to your score (500 if lower) on it; right adds it, wrong takes it away', () => {
     const r = room(3);
-    r.to('wager');
+    r.to('confidence');
     r.players[0].score = 2000; r.players[1].score = 100; r.players[2].score = 3000;
     expect(r.view(0).max).toBe(2000);
     expect(r.view(1).max).toBe(500);
-    r.act(0, { t: 'wager', n: 99999 }); r.act(1, { t: 'wager', n: 400 }); r.act(2, { t: 'wager', n: 1000 });
+    r.act(0, { t: 'confidence', n: 99999 }); r.act(1, { t: 'confidence', n: 400 }); r.act(2, { t: 'confidence', n: 1000 });
     const v = r.host();
     expect(v.phase).toBe('question');
     expect(v.final).toBe(true);

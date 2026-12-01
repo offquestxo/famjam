@@ -19,7 +19,7 @@ export const HOOT_LINES: HootLine[] = [
   ...Object.entries(GAME_NAMES).map(([key, name]) => ({ id: `owl_intro_${key}_001`, text: `Let's play ${name}!`, when: `${name} intro` })),
   { id: 'owl_trivia_001', text: 'Pick a category on your phone!', when: 'Trivia: category vote' },
   { id: 'owl_trivia_002', text: 'Everyone has their own question. Check the screen!', when: 'Trivia: Kids, Teens and Adults get different questions' },
-  { id: 'owl_trivia_003', text: 'Final question! Place your bets.', when: 'Trivia: wager' },
+  { id: 'owl_trivia_003', text: 'Confidence Round! How sure are you about the final question?', when: 'Trivia: Confidence Round' },
   { id: 'owl_trivia_004', text: 'Who wrote this one? Know Your Family!', when: 'Trivia: Know Your Family question' },
   { id: 'owl_bluff_001', text: 'Fakes are in. Which one is the truth?', when: 'Mystery Box / Bible Bluff: vote' },
   { id: 'owl_bluff_002', text: 'And the truth is…', when: 'Mystery Box / Bible Bluff: the truth is revealed' },
