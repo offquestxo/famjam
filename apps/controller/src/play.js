@@ -60,7 +60,7 @@ import { startGamepad as startKartPad } from './gamepad.ts';
     const hadFocus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.keep;
     (V[v.type] || V.wait)(v);
     dropPads();
-    // A screen can fill an input on purpose (Lie for me): data-filled keeps its value.
+    // A screen can fill an input on purpose (Decoy for me): data-filled keeps its value.
     $app.querySelectorAll('input[data-keep]').forEach(i => { if (saved[i.dataset.keep] != null && !i.dataset.filled) i.value = saved[i.dataset.keep]; delete i.dataset.filled; if (hadFocus === i.dataset.keep) i.focus(); });
   }
   function screen(inner, timer) {
@@ -148,40 +148,40 @@ import { startGamepad as startKartPad } from './gamepad.ts';
       screen(msg(v.chosen == null ? '⏰' : '❌', v.chosen == null ? "Time's up!" : v.gained < 0 ? `Not quite · ${v.gained}` : 'Not quite', extra, 'result bad'));
     },
 
-    bluff(v) {
+    decoy(v) {
       const head = `<span class="pill">Round ${v.round}/${v.rounds}${v.final ? ' · Final ×3' : ''}</span>${timerHtml(v)}`;
-      if (v.phase === 'intro') return screen(msg('📦', 'Time to bluff!', 'Write fakes that sound real. Find the truth.'));
-      if (v.sitOut) return screen(msg('🤫', 'That one is yours!', 'Sit back and watch your family bluff.'), head);
+      if (v.phase === 'intro') return screen(msg('📦', 'Mystery time!', 'Write decoys that sound real. Spot the real answer.'));
+      if (v.sitOut) return screen(msg('🤫', 'That one is yours!', 'Sit back and watch your family guess.'), head);
       // Big answer cards with a heart: one like per round, worth +100 to whoever wrote it.
       const hearts = (list, intro) => `<div class="lbl">${intro}</div><div class="bcards">${list.map(o => `<div class="bcard${v.voted === o.id ? ' picked' : ''}">
           <span class="bt">${esc(o.text)}</span><button class="heart${v.liked === o.id ? ' on' : ''}" data-like="${o.id}" ${v.liked ? 'disabled' : ''} aria-label="Like">${v.liked === o.id ? '❤️' : '🤍'}</button></div>`).join('')}</div>`;
       const bindHearts = () => $app.querySelectorAll('[data-like]:not([disabled])').forEach(b => b.onclick = e => { e.stopPropagation(); vib(20); act({ t: 'like', id: b.dataset.like }); });
       if (v.phase === 'write') {
-        if (v.submitted) return screen(msg('✍️', 'Fake submitted!', `"${esc(v.submitted)}"${v.knew ? '<br>You knew the truth: +500 at the reveal!' : ''}`), head);
+        if (v.submitted) return screen(msg('✍️', 'Decoy sent!', `"${esc(v.submitted)}"${v.knew ? '<br>You knew the real answer: +500 at the reveal!' : ''}`), head);
         screen(`<h2>${esc(v.prompt)}</h2>
-          ${v.knew ? `<div class="pill knew">😮 You know the real answer! +500 at the reveal. Now write a FAKE to fool the others.</div>` : `<div class="lbl">Write a FAKE answer that sounds real:</div>`}
-          <input class="field" id="bt" data-keep="bluff${v.round}" maxlength="40" autocomplete="off" placeholder="Your fake answer">
-          <div class="row" style="gap:10px">${v.canLie ? '<button class="btn" id="lie">🎲 Lie for me</button>' : ''}<button class="btn primary grow" id="bs">Submit</button></div>`, head);
+          ${v.knew ? `<div class="pill knew">😮 You know the real answer! +500 at the reveal. Now write a decoy for the others.</div>` : `<div class="lbl">Write a decoy: a made-up answer that sounds real.</div>`}
+          <input class="field" id="bt" data-keep="decoy${v.round}" maxlength="40" autocomplete="off" placeholder="Your decoy">
+          <div class="row" style="gap:10px">${v.canSuggest ? '<button class="btn" id="suggest">🎲 Decoy for me</button>' : ''}<button class="btn primary grow" id="bs">Submit</button></div>`, head);
         const input = $app.querySelector('#bt');
         // A new suggestion fills the box once; the player can still edit it.
         if (v.suggest && V._sug !== v.suggest) { V._sug = v.suggest; input.value = v.suggest; input.dataset.filled = '1'; }
         const send = () => { const t = input.value.trim(); if (t) act({ t: 'write', text: t }); };
         $app.querySelector('#bs').onclick = send;
-        const lie = $app.querySelector('#lie'); if (lie) lie.onclick = () => { vib(15); act({ t: 'lie' }); };
+        const sug = $app.querySelector('#suggest'); if (sug) sug.onclick = () => { vib(15); act({ t: 'suggest' }); };
         input.onkeydown = e => { if (e.key === 'Enter') send(); };
         return;
       }
       if (v.phase === 'vote') {
-        if (v.knew) { screen(msg('😎', 'You knew it!', 'You skip the vote. Like your favorite fake:') + hearts(v.likeable, ''), head); return bindHearts(); }
-        if (v.voted) { screen(msg('🗳️', 'Vote in!', 'Look at the big screen…') + hearts(v.likeable, 'Like your favorite fake (+100 to its writer):'), head); return bindHearts(); }
-        screen(`<h2>${esc(v.prompt)}</h2><div class="lbl">Tap the TRUTH. Tap 🤍 to like a funny fake.</div><div class="bcards">${v.options.map(o => `<div class="bcard" data-v="${o.id}" role="button">
+        if (v.knew) { screen(msg('😎', 'You knew it!', 'You skip the vote. Like your favorite decoy:') + hearts(v.likeable, ''), head); return bindHearts(); }
+        if (v.voted) { screen(msg('🗳️', 'Vote in!', 'Look at the big screen…') + hearts(v.likeable, 'Like your favorite decoy (+100 to its writer):'), head); return bindHearts(); }
+        screen(`<h2>${esc(v.prompt)}</h2><div class="lbl">Tap the REAL answer. Tap 🤍 to like a funny decoy.</div><div class="bcards">${v.options.map(o => `<div class="bcard" data-v="${o.id}" role="button">
             <span class="bt">${esc(o.text)}</span><button class="heart${v.liked === o.id ? ' on' : ''}" data-like="${o.id}" ${v.liked ? 'disabled' : ''} aria-label="Like">${v.liked === o.id ? '❤️' : '🤍'}</button></div>`).join('')}</div>`, head);
         $app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { vib(30); act({ t: 'vote', id: b.dataset.v }); });
         return bindHearts();
       }
-      if (!v.done) { screen(msg('📦', 'Watch the TV!', 'The box is opening…') + hearts(v.likeable, v.liked ? 'Thanks for the like!' : 'Still time to like a fake:')); return bindHearts(); }
-      const how = v.knew ? 'You knew it!' : v.found ? 'You found it!' : v.voted ? 'You got fooled!' : '';
-      screen(resultMsg(v.gained, `${how ? how + '<br>' : ''}The truth: <b>${esc(v.truth)}</b>`));
+      if (!v.done) { screen(msg('📦', 'Watch the TV!', 'The box is opening…') + hearts(v.likeable, v.liked ? 'Thanks for the like!' : 'Still time to like a decoy:')); return bindHearts(); }
+      const how = v.knew ? 'You knew it!' : v.found ? 'You found it!' : v.voted ? 'You picked a decoy!' : '';
+      screen(resultMsg(v.gained, `${how ? how + '<br>' : ''}The real answer: <b>${esc(v.truth)}</b>`));
     },
 
     doodle(v) {

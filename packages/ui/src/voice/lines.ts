@@ -8,7 +8,7 @@ export interface HootLine { id: string; text: string; when: string }
 const GAME_NAMES: Record<string, string> = {
   'party-kart': 'PartyKart', 'family-trivia': 'Family Trivia', 'mystery-box': 'Mystery Box', 'doodle-duel': 'Doodle Duel',
   'sketch-guess': 'Sketch and Guess', guesstimate: 'Guesstimate', 'bible-trivia': 'Bible Trivia',
-  'finish-verse': 'Finish the Verse', 'who-said-it': 'Who Said It', 'bible-bluff': 'Bible Bluff', 'bible-sketch': 'Bible Sketch',
+  'finish-verse': 'Finish the Verse', 'who-said-it': 'Who Said It', 'spot-the-real-one': 'Spot the Real One', 'bible-sketch': 'Bible Sketch',
   'bible-timeline': 'Bible Timeline',
   // Most Likely To has no host voice (HANDOFF.md).
 };
@@ -21,9 +21,9 @@ export const HOOT_LINES: HootLine[] = [
   { id: 'owl_trivia_002', text: 'Everyone has their own question. Check the screen!', when: 'Trivia: Kids, Teens and Adults get different questions' },
   { id: 'owl_trivia_003', text: 'Confidence Round! How sure are you about the final question?', when: 'Trivia: Confidence Round' },
   { id: 'owl_trivia_004', text: 'Who wrote this one? Know Your Family!', when: 'Trivia: Know Your Family question' },
-  { id: 'owl_bluff_001', text: 'Fakes are in. Which one is the truth?', when: 'Mystery Box / Bible Bluff: vote' },
-  { id: 'owl_bluff_002', text: 'And the truth is…', when: 'Mystery Box / Bible Bluff: the truth is revealed' },
-  { id: 'owl_bluff_003', text: 'Final round! Everything counts triple.', when: 'Mystery Box / Bible Bluff: final round starts' },
+  { id: 'owl_decoy_001', text: 'The answers are in. Which one is real?', when: 'Mystery Box / Spot the Real One: vote' },
+  { id: 'owl_decoy_002', text: 'And the real answer is…', when: 'Mystery Box / Spot the Real One: the real answer is revealed' },
+  { id: 'owl_decoy_003', text: 'Final round! Everything counts triple.', when: 'Mystery Box / Spot the Real One: final round starts' },
   { id: 'owl_final_001', text: 'We have a winner! Well played, everyone.', when: 'Final results' },
   { id: 'owl_final_002', text: 'What a team effort! Well played, everyone.', when: 'Final results with teams' },
 ];

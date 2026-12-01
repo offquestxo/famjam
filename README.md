@@ -52,7 +52,7 @@ npm run test:browser       # Playwright: TV + 3 phones through every game; needs
 npm run test:kart-browser  # Playwright: PartyKart with touch phones: two-thumb gamepad, input reaches the TV race (landscape and rotation-locked portrait), pinch/double-tap zoom guard (one phone imitates iOS zoom), Fix zoom, relay, full race
 npm run test:draw          # Playwright: drawing pads start blank in every new game
 npm run test:trivia        # Playwright: TV + 3 phones play a whole Family Trivia game (votes, power-ups, Know Your Family, wager)
-npm run test:bluff         # Playwright: TV + 3 phones play a whole Mystery Box game (Lie for me, typed truth, likes, family round, host hide, reveal, Hoot)
+npm run test:decoy         # Playwright: TV + 3 phones play a whole Mystery Box game (Lie for me, typed truth, likes, family round, host hide, reveal, Hoot)
 ```
 
 ## Art

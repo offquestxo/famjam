@@ -10,7 +10,7 @@ from playwright.async_api import async_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'test', os.environ.get('SHOTS', 'shots')); os.makedirs(OUT, exist_ok=True)
 URL = os.environ.get('BASE_URL', 'http://127.0.0.1:8787')
-GAMES = sys.argv[1].split(',') if len(sys.argv) > 1 else ['family-trivia', 'mystery-box', 'doodle-duel', 'sketch-guess', 'most-likely', 'guesstimate', 'bible-trivia', 'finish-verse', 'who-said-it', 'bible-bluff', 'bible-sketch', 'bible-timeline', 'party-kart']
+GAMES = sys.argv[1].split(',') if len(sys.argv) > 1 else ['family-trivia', 'mystery-box', 'doodle-duel', 'sketch-guess', 'most-likely', 'guesstimate', 'bible-trivia', 'finish-verse', 'who-said-it', 'spot-the-real-one', 'bible-sketch', 'bible-timeline', 'party-kart']
 errors = []
 failed = []
 def check(name, ok, extra=''):
@@ -23,7 +23,7 @@ async def phone_bot(page, name, stop):
             if await page.locator('[data-ans]').count():
                 await page.locator('[data-ans]').nth(random.randrange(4)).click()
             elif await page.locator('#bt').count():
-                await page.fill('#bt', f'fake from {name}'); await page.click('#bs')
+                await page.fill('#bt', f'decoy from {name}'); await page.click('#bs')
             elif await page.locator('[data-v]').count():
                 await page.locator('[data-v]').first.click()
             elif await page.locator('#ds').count():

@@ -39,7 +39,7 @@ export async function edgeSuite(s: Server): Promise<[string, boolean][]> {
   const truth = LIBRARY.mysteryBox.find(x => x.payload.q === prompt)!.payload.a;
   a.c.send('act', { t: 'write', text: '  ' + truth.toUpperCase() + '!' });
   await until(() => a.c.view.view.knew === true, 2000);
-  check('typed truth counts as knowing it (then write a fake)', a.c.view.view.knew === true && a.c.view.view.submitted === null);
+  check('typed truth counts as knowing it (then write a decoy)', a.c.view.view.knew === true && a.c.view.view.submitted === null);
 
   // Refresh: drop and rejoin with the same player id mid-game.
   a.c.close();
@@ -47,7 +47,7 @@ export async function edgeSuite(s: Server): Promise<[string, boolean][]> {
   const a2 = player(s, room.code, { name: 'Ann', age: 'kid' });
   a2.c.pid = ra.pid;
   const r2 = await a2.joined;
-  await until(() => a2.c.view?.view?.type === 'bluff', 3000);
+  await until(() => a2.c.view?.view?.type === 'decoy', 3000);
   check('rejoined with same id mid-game', r2.pid === ra.pid && a2.c.view.view.phase === 'write' && tv.view.players.length === 2);
 
   // TV refresh: a new connection with the saved token takes the same room back.
@@ -55,7 +55,7 @@ export async function edgeSuite(s: Server): Promise<[string, boolean][]> {
   await wait(300);
   const tv2 = mkHost(s, room);
   await until(() => !!tv2.view, 3000);
-  check('host reclaims room with token', tv2.view?.code === room.code && tv2.view.view.type === 'bluff');
+  check('host reclaims room with token', tv2.view?.code === room.code && tv2.view.view.type === 'decoy');
 
   // Phase 2 shared systems over the wire (back in the lobby).
   await tv2.request('control', { t: 'lobby' });

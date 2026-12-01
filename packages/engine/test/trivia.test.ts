@@ -1,4 +1,4 @@
-// Family/Bible Trivia rules (HANDOFF.md, owner's Phase 4 decisions), on a fake room so
+// Family/Bible Trivia rules (HANDOFF.md, owner's Phase 4 decisions), on a test room so
 // every number can be checked exactly.
 import { describe, it, expect } from 'vitest';
 import type { MemoryVerse, QuizItem, Served } from '@famjam/content';

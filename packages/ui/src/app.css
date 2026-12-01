@@ -191,7 +191,7 @@ input { font-family: inherit; }
 .tnote { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 14px; padding: 8px 12px; font-size: 18px; }
 .col { display: flex; flex-direction: column; }
 
-/* Bluff (Mystery Box, Bible Bluff) */
+/* Decoy games (Mystery Box, Spot the Real One) */
 .bbox { width: 200px; height: 200px; flex: none; }
 .bbox > * { width: 100%; height: 100%; object-fit: contain; }
 .bbox.shake { animation: bshake 1.2s ease-in-out infinite; }

@@ -116,7 +116,7 @@ html.fj-unstick, html.fj-unstick body, html.fj-unstick .kp, html.fj-unstick .kp 
 .pw.on { border-color: var(--gold); background: rgba(255, 210, 63, .2); }
 .pw[disabled]:not(.on) { opacity: .35; }
 
-/* Bluff (Mystery Box, Bible Bluff): big answer cards with a heart. */
+/* Decoy games (Mystery Box, Spot the Real One): big answer cards with a heart. */
 .bcards { display: flex; flex-direction: column; gap: 10px; }
 .bcard { display: flex; align-items: center; gap: 10px; background: var(--card2); border-radius: 16px; padding: 16px 12px 16px 18px; min-height: 64px; font-size: 21px; font-weight: 700; cursor: pointer; transition: transform .1s; }
 .bcard:active { transform: scale(.98); }

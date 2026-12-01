@@ -71,29 +71,29 @@ export const trivia: { easy: QuizItem[]; medium: QuizItem[]; hard: QuizItem[] } 
   ],
 };
 
-// Bluff prompts: weird-but-true facts. alt = other accepted spellings of the truth.
-// lies (Lie for me) and why (reveal line) are Phase 5 drafts for the owner's spot check.
-export const bluff = [
-  { q: 'A group of flamingos is called a ____.', a: 'flamboyance', lies: ["parade", "fiesta", "sunset"], why: "Flamingos are so bright and showy that a group got a showy name too." },
-  { q: 'An octopus has ____ hearts.', a: 'three', alt: ['3'], lies: ["two", "five", "six"], why: "Two hearts pump blood to the gills and one pumps it to the rest of the body." },
-  { q: 'The national animal of Scotland is the ____.', a: 'unicorn', lies: ["red deer", "golden eagle", "loch ness monster"], why: "The unicorn has stood for Scotland in its royal coat of arms for hundreds of years." },
-  { q: 'The dot over a lowercase "i" is called a ____.', a: 'tittle', lies: ["speck", "jot", "pip"], why: "The little dot over i and j is called a tittle." },
-  { q: 'A baby kangaroo is called a ____.', a: 'joey', lies: ["kit", "pup", "roo-let"], why: "Joeys live in their mother's pouch for months after they're born." },
-  { q: 'Wombat poop is shaped like ____.', a: 'cubes', alt: ['cube', 'a cube', 'squares'], lies: ["stars", "triangles", "hearts"], why: "Wombats leave cube-shaped droppings, and scientists still study how their guts shape them." },
-  { q: 'The plastic tip on the end of a shoelace is called an ____.', a: 'aglet', lies: ["eyelet", "endcap", "lacelet"], why: "The aglet keeps the lace from fraying and makes it easy to thread." },
-  { q: 'The inventor of the Pringles can had some of his ashes buried in a ____.', a: 'Pringles can', alt: ['pringles can', 'pringles'], lies: ["chip bag", "soup can", "cookie jar"], why: "Fredric Baur was so proud of his can design that his family honored his wish." },
-  { q: 'Before alarm clocks, people paid "knocker-uppers" to wake them by tapping on their ____.', a: 'windows', alt: ['window'], lies: ["doors", "chimneys", "roofs"], why: "Knocker-uppers used long sticks or pea shooters to tap on upstairs windows." },
-  { q: 'Sea otters hold ____ while they sleep so they don\'t drift apart.', a: 'hands', alt: ['hand', 'paws'], lies: ["tails", "seaweed", "their breath"], why: "Floating otters link paws so the current doesn't carry them away from each other." },
-  { q: 'Bananas are technically a type of ____.', a: 'berry', alt: ['berries'], lies: ["herb", "grass", "nut"], why: "To a botanist, a banana is a berry, but a strawberry is not." },
-  { q: 'In Switzerland, it is illegal to own just one ____.', a: 'guinea pig', alt: ['guinea pigs'], lies: ["goldfish", "parrot", "hamster"], why: "Guinea pigs are social animals, so Swiss law says they need a buddy." },
-  { q: 'Peanuts aren\'t actually nuts. They are ____.', a: 'legumes', alt: ['legume', 'beans'], lies: ["seeds", "roots", "fruits"], why: "Peanuts grow in pods underground, like peas and beans." },
-  { q: 'A "jiffy" is a real unit of ____.', a: 'time', lies: ["distance", "weight", "speed"], why: "Scientists have used jiffy as a name for tiny slices of time." },
-  { q: 'Honey found in ancient Egyptian tombs was still ____.', a: 'edible', alt: ['good to eat', 'eatable'], lies: ["sticky", "golden", "sweet-smelling"], why: "Honey has so little water that germs can't grow in it, so it keeps for thousands of years." },
-  { q: 'Cows have best ____ and get stressed when separated.', a: 'friends', alt: ['friend'], lies: ["colors", "songs", "toys"], why: "Studies found cows are calmer when they stay with a favorite herd mate." },
-  { q: 'A shrimp\'s heart is located in its ____.', a: 'head', lies: ["tail", "legs", "back"], why: "A shrimp's vital organs sit up front, in its head." },
-  { q: 'The first oranges weren\'t orange. They were ____.', a: 'green', lies: ["yellow", "red", "purple"], why: "Oranges from warm places stay green; the orange color comes with cooler weather." },
-  { q: 'Butterflies taste with their ____.', a: 'feet', alt: ['foot'], lies: ["wings", "antennae", "eyes"], why: "Taste sensors on their feet tell a butterfly if a leaf is good for its eggs." },
-  { q: 'Scotland has over 400 words for ____.', a: 'snow', lies: ["rain", "sheep", "fog"], why: "Researchers collected hundreds of Scots words for snow, like 'flindrikin' for a light snow shower." },
+// Mystery Box prompts: weird-but-true facts. alt = other accepted spellings of the real answer.
+// decoys (Decoy for me) and why (reveal line) are Phase 5 drafts for the owner's spot check.
+export const decoy = [
+  { q: 'A group of flamingos is called a ____.', a: 'flamboyance', decoys: ["parade", "fiesta", "sunset"], why: "Flamingos are so bright and showy that a group got a showy name too." },
+  { q: 'An octopus has ____ hearts.', a: 'three', alt: ['3'], decoys: ["two", "five", "six"], why: "Two hearts pump blood to the gills and one pumps it to the rest of the body." },
+  { q: 'The national animal of Scotland is the ____.', a: 'unicorn', decoys: ["red deer", "golden eagle", "loch ness monster"], why: "The unicorn has stood for Scotland in its royal coat of arms for hundreds of years." },
+  { q: 'The dot over a lowercase "i" is called a ____.', a: 'tittle', decoys: ["speck", "jot", "pip"], why: "The little dot over i and j is called a tittle." },
+  { q: 'A baby kangaroo is called a ____.', a: 'joey', decoys: ["kit", "pup", "roo-let"], why: "Joeys live in their mother's pouch for months after they're born." },
+  { q: 'Wombat poop is shaped like ____.', a: 'cubes', alt: ['cube', 'a cube', 'squares'], decoys: ["stars", "triangles", "hearts"], why: "Wombats leave cube-shaped droppings, and scientists still study how their guts shape them." },
+  { q: 'The plastic tip on the end of a shoelace is called an ____.', a: 'aglet', decoys: ["eyelet", "endcap", "lacelet"], why: "The aglet keeps the lace from fraying and makes it easy to thread." },
+  { q: 'The inventor of the Pringles can had some of his ashes buried in a ____.', a: 'Pringles can', alt: ['pringles can', 'pringles'], decoys: ["chip bag", "soup can", "cookie jar"], why: "Fredric Baur was so proud of his can design that his family honored his wish." },
+  { q: 'Before alarm clocks, people paid "knocker-uppers" to wake them by tapping on their ____.', a: 'windows', alt: ['window'], decoys: ["doors", "chimneys", "roofs"], why: "Knocker-uppers used long sticks or pea shooters to tap on upstairs windows." },
+  { q: 'Sea otters hold ____ while they sleep so they don\'t drift apart.', a: 'hands', alt: ['hand', 'paws'], decoys: ["tails", "seaweed", "their breath"], why: "Floating otters link paws so the current doesn't carry them away from each other." },
+  { q: 'Bananas are technically a type of ____.', a: 'berry', alt: ['berries'], decoys: ["herb", "grass", "nut"], why: "To a botanist, a banana is a berry, but a strawberry is not." },
+  { q: 'In Switzerland, it is illegal to own just one ____.', a: 'guinea pig', alt: ['guinea pigs'], decoys: ["goldfish", "parrot", "hamster"], why: "Guinea pigs are social animals, so Swiss law says they need a buddy." },
+  { q: 'Peanuts aren\'t actually nuts. They are ____.', a: 'legumes', alt: ['legume', 'beans'], decoys: ["seeds", "roots", "fruits"], why: "Peanuts grow in pods underground, like peas and beans." },
+  { q: 'A "jiffy" is a real unit of ____.', a: 'time', decoys: ["distance", "weight", "speed"], why: "Scientists have used jiffy as a name for tiny slices of time." },
+  { q: 'Honey found in ancient Egyptian tombs was still ____.', a: 'edible', alt: ['good to eat', 'eatable'], decoys: ["sticky", "golden", "sweet-smelling"], why: "Honey has so little water that germs can't grow in it, so it keeps for thousands of years." },
+  { q: 'Cows have best ____ and get stressed when separated.', a: 'friends', alt: ['friend'], decoys: ["colors", "songs", "toys"], why: "Studies found cows are calmer when they stay with a favorite herd mate." },
+  { q: 'A shrimp\'s heart is located in its ____.', a: 'head', decoys: ["tail", "legs", "back"], why: "A shrimp's vital organs sit up front, in its head." },
+  { q: 'The first oranges weren\'t orange. They were ____.', a: 'green', decoys: ["yellow", "red", "purple"], why: "Oranges from warm places stay green; the orange color comes with cooler weather." },
+  { q: 'Butterflies taste with their ____.', a: 'feet', alt: ['foot'], decoys: ["wings", "antennae", "eyes"], why: "Taste sensors on their feet tell a butterfly if a leaf is good for its eggs." },
+  { q: 'Scotland has over 400 words for ____.', a: 'snow', decoys: ["rain", "sheep", "fog"], why: "Researchers collected hundreds of Scots words for snow, like 'flindrikin' for a light snow shower." },
 ];
 
 export const doodle = [

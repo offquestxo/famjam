@@ -10,16 +10,16 @@ owl_intro_guesstimate_001.wav,Let's play Guesstimate!,Guesstimate intro
 owl_intro_bible-trivia_001.wav,Let's play Bible Trivia!,Bible Trivia intro
 owl_intro_finish-verse_001.wav,Let's play Finish the Verse!,Finish the Verse intro
 owl_intro_who-said-it_001.wav,Let's play Who Said It!,Who Said It intro
-owl_intro_bible-bluff_001.wav,Let's play Bible Bluff!,Bible Bluff intro
+owl_intro_spot-the-real-one_001.wav,Let's play Spot the Real One!,Spot the Real One intro
 owl_intro_bible-sketch_001.wav,Let's play Bible Sketch!,Bible Sketch intro
 owl_intro_bible-timeline_001.wav,Let's play Bible Timeline!,Bible Timeline intro
 owl_trivia_001.wav,Pick a category on your phone!,Trivia: category vote
 owl_trivia_002.wav,Everyone has their own question. Check the screen!,"Trivia: Kids, Teens and Adults get different questions"
 owl_trivia_003.wav,Confidence Round! How sure are you about the final question?,Trivia: Confidence Round
 owl_trivia_004.wav,Who wrote this one? Know Your Family!,Trivia: Know Your Family question
-owl_bluff_001.wav,Fakes are in. Which one is the truth?,Mystery Box / Bible Bluff: vote
-owl_bluff_002.wav,And the truth is…,Mystery Box / Bible Bluff: the truth is revealed
-owl_bluff_003.wav,Final round! Everything counts triple.,Mystery Box / Bible Bluff: final round starts
+owl_decoy_001.wav,The answers are in. Which one is real?,Mystery Box / Spot the Real One: vote
+owl_decoy_002.wav,And the real answer is…,Mystery Box / Spot the Real One: the real answer is revealed
+owl_decoy_003.wav,Final round! Everything counts triple.,Mystery Box / Spot the Real One: final round starts
 owl_final_001.wav,"We have a winner! Well played, everyone.",Final results
 owl_final_002.wav,"What a team effort! Well played, everyone.",Final results with teams
 owl_q_family-trivia_sample_easy_0.wav,How many legs does a spider have?,family-trivia: read the question
@@ -138,23 +138,23 @@ owl_q_mystery-box_sample_all_16.wav,A shrimp's heart is located in its blank.,my
 owl_q_mystery-box_sample_all_17.wav,The first oranges weren't orange. They were blank.,mystery-box: read the question
 owl_q_mystery-box_sample_all_18.wav,Butterflies taste with their blank.,mystery-box: read the question
 owl_q_mystery-box_sample_all_19.wav,Scotland has over 400 words for blank.,mystery-box: read the question
-owl_q_bible-bluff_sample_all_0.wav,Samson killed a thousand Philistines using the jawbone of a blank.,bible-bluff: read the question
-owl_q_bible-bluff_sample_all_1.wav,Methuselah lived to be blank years old.,bible-bluff: read the question
-owl_q_bible-bluff_sample_all_2.wav,Zacchaeus climbed a blank tree to see Jesus.,bible-bluff: read the question
-owl_q_bible-bluff_sample_all_3.wav,God sent blank to feed Elijah bread and meat by the brook.,bible-bluff: read the question
-owl_q_bible-bluff_sample_all_4.wav,Balaam was scolded by his talking blank.,bible-bluff: read the question
-owl_q_bible-bluff_sample_all_5.wav,John the Baptist ate locusts and wild blank.,bible-bluff: read the question
-owl_q_bible-bluff_sample_all_6.wav,Eutychus fell asleep during Paul's long sermon and fell out of a blank.,bible-bluff: read the question
-owl_q_bible-bluff_sample_all_7.wav,"When young men mocked Elisha for being bald, two blank came out of the woods.",bible-bluff: read the question
-owl_q_bible-bluff_sample_all_8.wav,Esau sold his birthright for a bowl of blank.,bible-bluff: read the question
-owl_q_bible-bluff_sample_all_9.wav,Lot's wife looked back and became a pillar of blank.,bible-bluff: read the question
-owl_q_bible-bluff_sample_all_10.wav,Paul was shipwrecked on the island of blank.,bible-bluff: read the question
-owl_q_bible-bluff_sample_all_11.wav,Rahab hid the two spies under stalks of blank on her roof.,bible-bluff: read the question
-owl_q_bible-bluff_sample_all_12.wav,"Noah first sent out a raven, and then a blank.",bible-bluff: read the question
-owl_q_bible-bluff_sample_all_13.wav,Absalom's hair got caught in the branches of an blank tree.,bible-bluff: read the question
-owl_q_bible-bluff_sample_all_14.wav,Goliath came from the Philistine city of blank.,bible-bluff: read the question
-owl_q_bible-bluff_sample_all_15.wav,"After a viper bit Paul's hand on Malta, he shook it off into a blank.",bible-bluff: read the question
-owl_q_bible-bluff_sample_all_16.wav,Gideon tested God by laying out a blank fleece overnight.,bible-bluff: read the question
-owl_q_bible-bluff_sample_all_17.wav,"Jonah sat under a plant God provided, then God sent a blank to destroy it.",bible-bluff: read the question
-owl_q_bible-bluff_sample_all_18.wav,Nebuchadnezzar lived like an animal and ate blank like an ox.,bible-bluff: read the question
-owl_q_bible-bluff_sample_all_19.wav,Joseph's silver cup was hidden in the sack of his brother blank.,bible-bluff: read the question
+owl_q_spot-the-real-one_sample_all_0.wav,Samson killed a thousand Philistines using the jawbone of a blank.,spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_1.wav,Methuselah lived to be blank years old.,spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_2.wav,Zacchaeus climbed a blank tree to see Jesus.,spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_3.wav,God sent blank to feed Elijah bread and meat by the brook.,spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_4.wav,Balaam was scolded by his talking blank.,spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_5.wav,John the Baptist ate locusts and wild blank.,spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_6.wav,Eutychus fell asleep during Paul's long sermon and fell out of a blank.,spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_7.wav,"When young men mocked Elisha for being bald, two blank came out of the woods.",spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_8.wav,Esau sold his birthright for a bowl of blank.,spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_9.wav,Lot's wife looked back and became a pillar of blank.,spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_10.wav,Paul was shipwrecked on the island of blank.,spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_11.wav,Rahab hid the two spies under stalks of blank on her roof.,spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_12.wav,"Noah first sent out a raven, and then a blank.",spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_13.wav,Absalom's hair got caught in the branches of an blank tree.,spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_14.wav,Goliath came from the Philistine city of blank.,spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_15.wav,"After a viper bit Paul's hand on Malta, he shook it off into a blank.",spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_16.wav,Gideon tested God by laying out a blank fleece overnight.,spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_17.wav,"Jonah sat under a plant God provided, then God sent a blank to destroy it.",spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_18.wav,Nebuchadnezzar lived like an animal and ate blank like an ox.,spot-the-real-one: read the question
+owl_q_spot-the-real-one_sample_all_19.wav,Joseph's silver cup was hidden in the sack of his brother blank.,spot-the-real-one: read the question

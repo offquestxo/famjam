@@ -3,7 +3,7 @@
 Read HANDOFF.md first: it is the full product brief, architecture and build order.
 
 - Run: `npm install && npm run dev` (wrangler dev on :8787; TV: /host, phones: /play; open the TV via the computer's IP so phones can reach the QR link)
-- Tests: `npm test` (typecheck, engine + kart unit tests, build, bots/edge/sleep on wrangler dev); `npm run test:browser`, `npm run test:kart-browser`, `npm run test:draw`, `npm run test:trivia` and `npm run test:bluff` against a running dev server
+- Tests: `npm test` (typecheck, engine + kart unit tests, build, bots/edge/sleep on wrangler dev); `npm run test:browser`, `npm run test:kart-browser`, `npm run test:draw`, `npm run test:trivia` and `npm run test:decoy` against a running dev server
 - Engines in packages/engine must stay pure: state + event in, state + effects out; no I/O, no Date.now, no Math.random.
 - Every decision in HANDOFF.md was made by the owner. Ask before changing scope.
 - Bible content: only owner-approved items ever ship.

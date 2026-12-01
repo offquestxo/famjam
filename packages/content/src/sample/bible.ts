@@ -102,8 +102,8 @@ export const whoSaid = [
   { q: '"Lord, I believe; help thou mine unbelief."', a: 'A father whose son needed healing', w: ['Thomas', 'Peter', 'Nicodemus'], ref: 'Mark 9:24' },
 ];
 
-// Bible Bluff prompts. alt = other accepted forms of the true answer.
-export const bluff = [
+// Spot the Real One prompts. alt = other accepted forms of the true answer.
+export const spotReal = [
   { q: 'Samson killed a thousand Philistines using the jawbone of a ____.', a: 'donkey', alt: ['ass'] },
   { q: 'Methuselah lived to be ____ years old.', a: '969', alt: ['nine hundred sixty nine', 'nine hundred and sixty nine'] },
   { q: 'Zacchaeus climbed a ____ tree to see Jesus.', a: 'sycamore', alt: ['sycomore', 'sycamore fig'] },

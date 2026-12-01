@@ -1,16 +1,16 @@
-// Mystery Box / Bible Bluff rules (HANDOFF.md, owner's Phase 5 decisions), on a fake room so
+// Mystery Box / Spot the Real One rules (HANDOFF.md, owner's Phase 5 decisions), on a test room so
 // every number can be checked exactly.
 import { describe, it, expect } from 'vitest';
-import type { BluffItem, Served } from '@famjam/content';
+import type { DecoyItem, Served } from '@famjam/content';
 import type { Api, Player } from '../src/types.ts';
-import { makeBluff, type BluffCfg } from '../src/games/bluff.ts';
+import { makeDecoy, type DecoyCfg } from '../src/games/decoy.ts';
 import { nextRandom } from '../src/util.ts';
 
-const item = (i: number, extra: Partial<BluffItem> = {}): Served<BluffItem> =>
+const item = (i: number, extra: Partial<DecoyItem> = {}): Served<DecoyItem> =>
   ({ id: `g/p/all/${i}`, pack: 'p', ageTier: 'all', payload: { q: `Prompt ${i} ____.`, a: `truth${i}`, ...extra } });
-const POOL = Array.from({ length: 10 }, (_, i) => item(i, { lies: [`lieA${i}`, `lieB${i}`] }));
+const POOL = Array.from({ length: 10 }, (_, i) => item(i, { decoys: [`decoyA${i}`, `decoyB${i}`] }));
 
-function room(n: number, opts: Partial<BluffCfg> = {}, answers: Player['answers'][] = []) {
+function room(n: number, opts: Partial<DecoyCfg> = {}, answers: Player['answers'][] = []) {
   const players: Player[] = Array.from({ length: n }, (_, i) => ({
     id: 'p' + i, name: 'P' + i, avatar: i, emoji: '🙂', color: '#000', age: 'adult', score: 0, connected: true,
     conn: 'c' + i, team: null, lobbyQ: null, answers: answers[i] || [],
@@ -29,8 +29,8 @@ function room(n: number, opts: Partial<BluffCfg> = {}, answers: Player['answers'
     draw: (items, k) => items.slice(0, k).map(x => x.payload),
     stat: (pid, key, v, mode = 'add') => { const st = stats[pid] || (stats[pid] = {}); st[key] = mode === 'add' ? (st[key] || 0) + v : st[key] === undefined ? v : Math[mode](st[key], v); },
   };
-  const cfg: BluffCfg = { name: 'B', emoji: 'B', blurb: '', content: POOL, lobbyPrefix: 'lobby/family/', ...opts };
-  const eng = makeBluff(cfg);
+  const cfg: DecoyCfg = { name: 'B', emoji: 'B', blurb: '', content: POOL, lobbyPrefix: 'lobby/family/', ...opts };
+  const eng = makeDecoy(cfg);
   const s = eng.init(api);
   const h = eng.bind(s, api);
   h.start();
@@ -42,15 +42,15 @@ function room(n: number, opts: Partial<BluffCfg> = {}, answers: Player['answers'
     act: (i: number, msg: any) => h.onAction('p' + i, msg),
     tick() { timers.sort((a, b) => a.at - b.at); const t = timers.shift(); if (!t) return false; now = t.at; h.onTimer(t.key); return true; },
     to(phase: string, round?: number) { for (let i = 0; i < 300; i++) { const v = h.hostView(); if (v.phase === phase && (round === undefined || v.round === round)) return v; if (!r.tick()) break; } throw new Error(`never reached ${phase} ${round}`); },
-    /** Everyone who can writes "fake<i>" (or the given text). */
-    writeAll(texts: Record<number, string> = {}) { players.forEach((_, i) => { if (r.view(i).phase === 'write' && !r.view(i).sitOut) r.act(i, { t: 'write', text: texts[i] ?? `fake${i}` }); }); },
+    /** Everyone who can writes "decoy<i>" (or the given text). */
+    writeAll(texts: Record<number, string> = {}) { players.forEach((_, i) => { if (r.view(i).phase === 'write' && !r.view(i).sitOut) r.act(i, { t: 'write', text: texts[i] ?? `decoy${i}` }); }); },
     optId: (text: string) => r.s.options.find(o => o.text.toLowerCase() === text.toLowerCase())!.id,
     score: (i: number) => players[i].score,
   };
   return r;
 }
 
-describe('bluff shape', () => {
+describe('decoy game shape', () => {
   it('6 rounds, the last one marked final ×3, then the game ends', () => {
     const r = room(2);
     const rounds: number[] = [];
@@ -70,43 +70,43 @@ describe('bluff shape', () => {
 });
 
 describe('scoring', () => {
-  it('find the truth 1000, fool 500 per player, no cost for being fooled', () => {
+  it('find the real answer 1000, 500 per player who picks your decoy, no cost for picking a decoy', () => {
     const r = room(3); r.to('write', 1);
     r.writeAll();
     r.act(0, { t: 'vote', id: 'truth' });
-    r.act(1, { t: 'vote', id: r.optId('fake0') });
-    r.act(2, { t: 'vote', id: r.optId('fake0') });
+    r.act(1, { t: 'vote', id: r.optId('decoy0') });
+    r.act(2, { t: 'vote', id: r.optId('decoy0') });
     expect(r.host().phase).toBe('reveal');
     expect([r.score(0), r.score(1), r.score(2)]).toEqual([1000 + 2 * 500, 0, 0]);
-    expect(r.stats.p0).toMatchObject({ found: 1, fooled: 2 });
+    expect(r.stats.p0).toMatchObject({ found: 1, picked: 2 });
   });
 
   it('the final round counts ×3', () => {
     const r = room(2); r.to('write', 6);
     r.writeAll();
     r.act(0, { t: 'vote', id: 'truth' });
-    r.act(1, { t: 'vote', id: r.optId('fake0') });
+    r.act(1, { t: 'vote', id: r.optId('decoy0') });
     expect([r.score(0), r.score(1)]).toEqual([3 * (1000 + 500), 0]);
   });
 
-  it('matching fakes merge into one option and every author gets the credit', () => {
+  it('matching decoys merge into one option and every author gets the credit', () => {
     const r = room(3); r.to('write', 1);
-    r.writeAll({ 0: 'Same lie', 1: 'same  LIE!' });
+    r.writeAll({ 0: 'Same guess', 1: 'same  GUESS!' });
     expect(r.s.options.filter(o => !o.truth)).toHaveLength(2);
-    r.act(2, { t: 'vote', id: r.optId('same lie') });
-    r.act(0, { t: 'vote', id: r.optId('fake2') }); r.act(1, { t: 'vote', id: r.optId('fake2') });
+    r.act(2, { t: 'vote', id: r.optId('same guess') });
+    r.act(0, { t: 'vote', id: r.optId('decoy2') }); r.act(1, { t: 'vote', id: r.optId('decoy2') });
     expect([r.score(0), r.score(1), r.score(2)]).toEqual([500, 500, 1000]);
   });
 
-  it('fakes stay anonymous until the reveal', () => {
+  it('decoys stay anonymous until the reveal', () => {
     const r = room(3); r.to('write', 1); r.writeAll();
     expect(JSON.stringify(r.host().options)).not.toMatch(/authors|p0|P0/);
-    expect(r.view(0).options.map((o: any) => o.text)).not.toContain('Fake0'); // never your own
+    expect(r.view(0).options.map((o: any) => o.text)).not.toContain('Decoy0'); // never your own
   });
 });
 
 describe('typing the truth', () => {
-  it('+500 at the reveal, then write a fake, and skip the vote', () => {
+  it('+500 at the reveal, then write a decoy, and skip the vote', () => {
     const r = room(3); r.to('write', 1);
     r.act(0, { t: 'write', text: 'TRUTH0!' });
     expect(r.view(0)).toMatchObject({ knew: true, submitted: null });
@@ -115,7 +115,7 @@ describe('typing the truth', () => {
     expect(r.host().phase).toBe('vote');
     expect(r.view(0).options).toEqual([]);
     expect(r.act(0, { t: 'vote', id: 'truth' })).toBe(false);
-    r.act(1, { t: 'vote', id: r.optId('fake0') });
+    r.act(1, { t: 'vote', id: r.optId('decoy0') });
     r.act(2, { t: 'vote', id: 'truth' });
     expect(r.host().phase).toBe('reveal');
     expect(r.score(0)).toBe(500 + 500);
@@ -129,19 +129,19 @@ describe('typing the truth', () => {
   });
 });
 
-describe('Lie for me', () => {
-  it("suggests the prompt's own fakes first, then real answers from other prompts, never the truth", () => {
+describe('Decoy for me', () => {
+  it("suggests the prompt's own decoys first, then real answers from other prompts, never the truth", () => {
     const r = room(2); r.to('write', 1);
     const got: string[] = [];
-    for (let k = 0; k < 4; k++) { r.act(0, { t: 'lie' }); got.push(r.view(0).suggest); }
-    expect(got.slice(0, 2).sort()).toEqual(['lieA0', 'lieB0']);
+    for (let k = 0; k < 4; k++) { r.act(0, { t: 'suggest' }); got.push(r.view(0).suggest); }
+    expect(got.slice(0, 2).sort()).toEqual(['decoyA0', 'decoyB0']);
     expect(got.slice(2).every(t => /^truth[1-9]$/.test(t))).toBe(true);
     expect(got).not.toContain('truth0');
   });
 
-  it('borrows from other prompts when a prompt has no fakes yet', () => {
+  it('borrows from other prompts when a prompt has no decoys yet', () => {
     const r = room(2, { content: [item(0), item(1), item(2)] }); r.to('write', 1);
-    r.act(0, { t: 'lie' });
+    r.act(0, { t: 'suggest' });
     expect(['truth1', 'truth2']).toContain(r.view(0).suggest);
   });
 });
@@ -149,10 +149,10 @@ describe('Lie for me', () => {
 describe('likes', () => {
   it('one like per phone per round, not your own, +100 to the author, Crowd Favorite stat', () => {
     const r = room(3); r.to('write', 1); r.writeAll();
-    expect(r.act(0, { t: 'like', id: r.optId('fake0') })).toBe(false); // own answer
-    r.act(1, { t: 'like', id: r.optId('fake0') });
-    expect(r.act(1, { t: 'like', id: r.optId('fake2') })).toBe(false); // second like
-    r.act(2, { t: 'like', id: r.optId('fake0') });
+    expect(r.act(0, { t: 'like', id: r.optId('decoy0') })).toBe(false); // own answer
+    r.act(1, { t: 'like', id: r.optId('decoy0') });
+    expect(r.act(1, { t: 'like', id: r.optId('decoy2') })).toBe(false); // second like
+    r.act(2, { t: 'like', id: r.optId('decoy0') });
     r.act(0, { t: 'vote', id: 'truth' }); r.act(1, { t: 'vote', id: 'truth' }); r.act(2, { t: 'vote', id: 'truth' });
     expect(r.score(0)).toBe(1000 + 2 * 100);
     expect(r.stats.p0.liked).toBe(2);
@@ -162,7 +162,7 @@ describe('likes', () => {
     const r = room(3); r.to('write', 6); r.writeAll();
     for (const i of [0, 1, 2]) r.act(i, { t: 'vote', id: 'truth' });
     const before = r.score(0);
-    r.act(1, { t: 'like', id: r.optId('fake0') });
+    r.act(1, { t: 'like', id: r.optId('decoy0') });
     expect(r.score(0) - before).toBe(100);
   });
 });
@@ -187,24 +187,24 @@ describe('family rounds from lobby answers', () => {
   it('falls back to a normal prompt with only 2 players or no lobby answers', () => {
     expect(room(2, {}, [ans(0), ans(1)]).to('write', 3).family).toBeNull();
     expect(room(3).to('write', 3).family).toBeNull();
-    // Bible Bluff only takes faith-life lobby answers.
+    // Spot the Real One only takes faith-life lobby answers.
     expect(room(3, { lobbyPrefix: 'lobby/faith/' }, [ans(0), ans(1), ans(2)]).to('write', 3).family).toBeNull();
   });
 
-  it("Lie for me offers the other players' answers to the same lobby question", () => {
+  it("Decoy for me offers the other players' answers to the same lobby question", () => {
     const r = room(3, {}, [ans(0), ans(1), ans(2)]); const v = r.to('write', 3);
     const author = Number(v.family.id.slice(1));
     const me = author === 0 ? 1 : 0;
-    r.act(me, { t: 'lie' });
+    r.act(me, { t: 'suggest' });
     expect(r.view(me).suggest).toMatch(/^food\d$/);
     expect(r.view(me).suggest).not.toBe(`food${author}`);
   });
 });
 
-describe('host hides a fake', () => {
+describe('host hides a decoy', () => {
   it('removes it from the vote, drops votes and likes on it, and its author scores nothing for it', () => {
     const r = room(3); r.to('write', 1); r.writeAll();
-    const bad = r.optId('fake0');
+    const bad = r.optId('decoy0');
     r.act(1, { t: 'vote', id: bad }); r.act(2, { t: 'like', id: bad });
     expect(r.h.onHostAction!({ t: 'hide', id: 'truth' })).toBe(false);
     r.h.onHostAction!({ t: 'hide', id: bad });
@@ -217,27 +217,27 @@ describe('host hides a fake', () => {
 });
 
 describe('reveal', () => {
-  it('one by one: least-voted fake first, the truth last, then the board and the next round', () => {
+  it('one by one: least-voted decoy first, the truth last, then the board and the next round', () => {
     const r = room(4); r.to('write', 1); r.writeAll();
-    r.act(0, { t: 'vote', id: r.optId('fake1') }); r.act(2, { t: 'vote', id: r.optId('fake1') });
-    r.act(1, { t: 'vote', id: r.optId('fake0') }); r.act(3, { t: 'vote', id: 'truth' });
+    r.act(0, { t: 'vote', id: r.optId('decoy1') }); r.act(2, { t: 'vote', id: r.optId('decoy1') });
+    r.act(1, { t: 'vote', id: r.optId('decoy0') }); r.act(3, { t: 'vote', id: 'truth' });
     const v = r.host();
     expect(v.phase).toBe('reveal');
     const texts = v.options.map((o: any) => o.text);
     expect(texts.at(-1)).toBe('Truth0');
-    expect(texts.at(-2)).toBe('Fake1');
+    expect(texts.at(-2)).toBe('Decoy1');
     expect(v.step).toBe(0);
     expect(r.view(3).done).toBe(false); // phones wait for the truth
     expect(r.view(3).truth).toBeUndefined();
     const steps: number[] = [];
     while (r.host().phase === 'reveal') { steps.push(r.host().step); r.tick(); }
-    expect(steps).toEqual([0, 1, 2, 3, 4, 5]); // 4 fakes + the truth, then the board
+    expect(steps).toEqual([0, 1, 2, 3, 4, 5]); // 4 decoys + the real answer, then the board
     expect(r.host()).toMatchObject({ phase: 'write', round: 2 });
   });
 
   it('phones see their result once the truth is shown', () => {
     const r = room(2); r.to('write', 1); r.writeAll();
-    r.act(0, { t: 'vote', id: 'truth' }); r.act(1, { t: 'vote', id: r.optId('fake0') });
+    r.act(0, { t: 'vote', id: 'truth' }); r.act(1, { t: 'vote', id: r.optId('decoy0') });
     while (r.host().step < 2) r.tick();
     expect(r.view(0)).toMatchObject({ done: true, found: true, gained: 1500, truth: 'Truth0' });
   });
