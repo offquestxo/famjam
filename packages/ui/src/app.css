@@ -190,3 +190,22 @@ input { font-family: inherit; }
 .opts .ans .fj-ph.tpa { font-size: 9px; padding: 2px; }
 .tnote { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 14px; padding: 8px 12px; font-size: 18px; }
 .col { display: flex; flex-direction: column; }
+
+/* Bluff (Mystery Box, Bible Bluff) */
+.bbox { width: 200px; height: 200px; flex: none; }
+.bbox > * { width: 100%; height: 100%; object-fit: contain; }
+.bbox.shake { animation: bshake 1.2s ease-in-out infinite; }
+.bbox.burst { animation: bburst .6s ease-out; }
+@keyframes bshake { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-6deg); } 80% { transform: rotate(6deg); } 85% { transform: rotate(-4deg); } 90% { transform: rotate(4deg); } }
+@keyframes bburst { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.bopt { position: relative; }
+.bopt .bhide { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; font-size: 14px; background: rgba(255,255,255,.08); color: var(--muted); opacity: .5; }
+.bopt .bhide:hover { opacity: 1; background: var(--bad, #e5484d); color: #fff; }
+.bopt.bstage { font-size: clamp(30px, 3.4vw, 56px); padding: 26px 34px; min-width: min(900px, 80vw); text-align: center; animation: pop .4s; }
+.bopt.bstage .who { justify-content: center; font-size: 22px; }
+.bopt.small { font-size: clamp(16px, 1.6vw, 24px); }
+.bopt .blikes { margin-left: 12px; font-size: .7em; }
+.bwhy { max-width: 1000px; text-align: center; font-size: clamp(18px, 1.8vw, 26px); display: flex; flex-direction: column; gap: 6px; }
+.bdone { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; opacity: .7; }
+.pill.bfam, .pill.bknew { font-size: 20px; display: inline-flex; align-items: center; gap: 8px; }
+.pill.bknew { background: var(--good); color: #052e14; }
