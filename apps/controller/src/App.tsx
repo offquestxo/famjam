@@ -194,7 +194,7 @@ function Final({ state }: { state: any }) {
           <div className="fj-col" style={{ gap: 2, textAlign: 'left' }}><b>{a.title}</b><span className="fj-muted">{a.desc}</span></div>
         </div>
       ))}
-      <Ette pose="cheer" bible={bible} size={90} caption={v.rank === 1 ? 'Champion!' : 'Great game!'} />
+      <Ette pose="cheer" bible={bible} game={v.key} size={90} caption={v.rank === 1 ? 'Champion!' : 'Great game!'} />
       <div className="fj-muted">Look at the TV for the next game.</div>
     </div>
   );

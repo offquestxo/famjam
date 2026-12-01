@@ -572,7 +572,7 @@ export function views(room: RoomState, now: number): Views {
     else if (r.state === 'final' && r.final) {
       const rank = r.final.board.findIndex(b => b.id === p.id) + 1;
       pv = {
-        type: 'final', rank, score: p.score, total: r.final.board.length, game: r.final.game, category: r.final.category,
+        type: 'final', rank, score: p.score, total: r.final.board.length, game: r.final.game, key: r.final.key, category: r.final.category,
         awards: r.final.awards.filter(a => a.player.id === p.id).map(a => ({ title: a.title, desc: a.desc })),
       };
     } else {

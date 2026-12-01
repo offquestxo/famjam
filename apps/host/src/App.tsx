@@ -167,7 +167,7 @@ function Final({ state, games, run }: { state: View; games: GameInfo[]; run: (m:
       <header className="tv-top"><span className="tv-final-title">{v.emoji} {v.game} · Final results</span></header>
       <div className="tv-final-body">
         <div className="fj-col tv-final-left">
-          <Ette pose="cheer" bible={bible} caption={caption} size={150} />
+          <Ette pose="cheer" bible={bible} game={v.key} caption={caption} size={150} />
           <div className="tv-podium">
             {podium.map((p, i) => p ? (
               <div key={p.id} className={`tv-step s${[2, 1, 3][i]}`}>
