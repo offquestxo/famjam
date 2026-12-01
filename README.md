@@ -40,7 +40,7 @@ npm run dev          # builds the TV + phone apps, then wrangler dev on port 878
 
 **In the lobby, phones** answer secret questions (used by later games' family rounds), pick a team when teams are "players choose", add family content, and send emoji reactions that float up on the TV.
 
-**PartyKart:** up to 8 racers; CPU karts fill the grid to 4. Players who join mid-race watch, then race next time. On the TV, **Follow pack / Whole track** (bottom left, or press **C**) switches the camera; the choice is remembered. Phones: hold sideways. Left thumb steers (slide between ◀ and ▶), right thumb gas (slide down to brake), tap the middle slot to use your item. **Auto-gas** and **Tilt** (https only) are per phone. If a phone ever ends up zoomed in, it snaps back by itself; if it can't, a **Fix zoom** button appears: tap it, then pinch out.
+**PartyKart:** up to 8 racers; CPU karts fill the grid to 4. Players who join mid-race watch, then race next time. On the TV, **Follow pack / Whole track** (bottom left, or press **C**) switches the camera; the choice is remembered. Phones: hold sideways (with rotation lock on, the pad is drawn sideways for you: turn the phone so its top points left). Left thumb steers (slide between ◀ and ▶), right thumb gas (slide down to brake), tap the middle slot to use your item. **Auto-gas** and **Tilt** (https only) are per phone. If a phone ever ends up zoomed in, it snaps back by itself; if it can't, a **Fix zoom** button appears: tap it, then pinch out.
 
 **Demo mode for filming:** open `/host?autopilot=1`. Karts whose player isn't touching anything drive themselves.
 
@@ -49,7 +49,8 @@ npm run dev          # builds the TV + phone apps, then wrangler dev on port 878
 ```bash
 npm test                 # typecheck, engine unit tests, build, then bots / edge cases / sleep test on wrangler dev
 npm run test:browser       # Playwright: TV + 3 phones through every game; needs a fast-timer server, see the top of test/browser_test.py; screenshots in test/shots
-npm run test:kart-browser  # Playwright: PartyKart with touch phones: two-thumb gamepad, pinch/double-tap zoom guard (one phone imitates iOS zoom), Fix zoom, relay, full race
+npm run test:kart-browser  # Playwright: PartyKart with touch phones: two-thumb gamepad, input reaches the TV race (landscape and rotation-locked portrait), pinch/double-tap zoom guard (one phone imitates iOS zoom), Fix zoom, relay, full race
+npm run test:draw          # Playwright: drawing pads start blank in every new game
 ```
 
 ## Art
