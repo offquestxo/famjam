@@ -12,7 +12,7 @@ export interface ArtSlot {
   group: string;
   /** Pixel size (w×h) to export at; 3D models give the target size on screen. */
   size: string;
-  format: 'png' | 'webp' | 'jpg' | 'svg' | 'glb';
+  format: 'png' | 'webp' | 'jpg' | 'svg' | 'glb' | 'mp3';
   count: number;
   usedIn: string;
   /** Build phase that first shows this slot (HANDOFF.md section 9). */
@@ -63,6 +63,8 @@ export const MANIFEST: ArtSlot[] = [
   s('kart.track.{name}', 'partykart', '1280x720 thumb + glb', 'glb', 6, 'PartyKart tracks (Phase 3: meadow, beach; later Snow, Candy, Desert, Space)', 3, 'Scenery model around the road (the road itself is drawn from the race centre line), plus a menu thumbnail'),
   s('pic.question.{content-id}', 'family pictures', '1600x900', 'webp', 0, 'Family Trivia picture questions', 4, 'One per picture question'),
   s('pic.answer.{content-id}.{1-4}', 'kids picture answers', '512x512', 'png', 0, 'Kids picture answers (trivia, Finish the Verse)', 4, 'One per answer option'),
+  s('snd.question.{content-id}', 'sounds', 'clip, under 10 s', 'mp3', 0, 'Trivia sound questions (replay button on TV and phones)', 4, 'One per sound question'),
+  s('voice.{content-id}', 'owl voice', 'clip', 'mp3', 0, 'Owl reads the question aloud on the TV (trivia)', 4, 'Owl voice reading the question; silent until the file exists. Content ids look like family-trivia/sample/easy/3: use dots, voice.family-trivia.sample.easy.3'),
   s('sticker.family.{name}', 'stickers', '256x256', 'png', 0, 'Drawing kit (family games)', 6, 'Kid sticker, transparent background'),
   s('sticker.bible.{name}', 'stickers', '256x256', 'png', 0, 'Drawing kit (Bible games): animals, nature, people shapes, objects', 6, 'Bible sticker, transparent background'),
   s('frame.gold', 'frames', '1200x1200', 'png', 1, 'Doodle Duel art-museum frame', 6, 'Gold picture frame, transparent centre'),

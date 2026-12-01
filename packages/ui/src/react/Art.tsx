@@ -26,6 +26,17 @@ export function Art({ k, width, height, glyph, label, className = '', style }: {
   );
 }
 
+/** Content ids contain slashes (family-trivia/sample/easy/3); slot keys and file names use dots. */
+export const slotKey = (k: string) => k.replace(/\//g, '.');
+
+const escHtml = (t: string) => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+/** The same slot as <Art>, as an HTML string, for the legacy game screens. */
+export function artHtml(k: string, label = '', cls = ''): string {
+  const key = slotKey(k), url = artUrl(key);
+  if (url) return `<img class="fj-art ${cls}" src="${escHtml(url)}" alt="${escHtml(label)}" draggable="false">`;
+  return `<div class="fj-ph ${cls}" data-art="${escHtml(key)}" title="Art slot ${escHtml(key)}">${label ? `<span>${escHtml(label)}</span>` : ''}<b>${escHtml(key)}</b><span>${escHtml(slotSize(key))}</span></div>`;
+}
+
 export interface AvatarLike { avatar?: number; emoji?: string; color?: string; name?: string }
 
 /** A player's avatar: their character art, or the slot's fallback glyph on their colour. */
