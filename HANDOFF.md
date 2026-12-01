@@ -125,6 +125,17 @@ Rejected: bold flat 2D (family), classical oil and stained glass (Bible).
 
 ---
 
+### Brand update (owner, after Phase 6; built as Phase 6b)
+
+The owner's full BRAND UPDATE block is still to come (it wasn't in the message). These decisions sit on top of it:
+
+- **Art style:** everything moves to flat cartoon with a thick black outline (#111111), to match Ette. This covers UI art, avatars, stickers, frames and the lobby, and replaces the "stylized 3D / glossy" notes above and in the art manifest briefs. PartyKart's in-game 3D scenes stay 3D for now; the owner decides their look later.
+- **Bow tie:** Ette's home color is coral-red #F4533F (replaces the lobby gold). In a game, the per-game color applies: Trivia blue, Mystery Box purple, Doodle pink, Sketch teal, Most Likely orange, Guesstimate green, PartyKart red. Games not on that list take the color of the family game with the same mechanic (Bible Trivia, Finish the Verse and Who Said It? are Trivia blue, Bible Sketch is Sketch teal, Spot the Real One is Mystery Box purple); Timeline and Swap colors are the owner's to pick later. Art is drawn with a coral tie and the code recolors it per game.
+- **Rename Hoot → Ette everywhere:** code, copy, voice line IDs and audio slots. Line IDs are ETTE-### (family games and lobby) and ETTEB-### (Bible games, Bible-outfit Ette); audio files are ette_*.wav. Today's stand-in lines are renumbered, with an old-to-new table in the voice script. Announcer files are announcer_kart_###.wav.
+- **Second host:** leave a clean hook for a second host and voice pack (Etty). Build nothing for her yet.
+- **Avatars:** 16 animal friends, flat cartoon, files avatar.01.png to avatar.16.png. Profiles come from the owner. The stand-in emoji 🥳 🦄 🦖 become 🐨 🦉 🐳.
+- **Landing page:** no tracking pixels and no analytics that track people.
+
 ## 5. PartyKart
 
 | Area | Spec |
@@ -309,6 +320,7 @@ Launch libraries (~5,000 items; 1,810 Bible items need full owner review):
 5. **Mystery Box + Spot the Real One** (was Bible Bluff).
 5b. **Scope-change pass** (owner, after Phase 5): renames and decoy wording through built code, Swap rule, divine name, Most Likely To packs, kart item names, Kids-only read-aloud + announcer slots, content-filter report.
 6. **Drawing kit** → Doodle Duel, Sketch & Guess, Bible Sketch.
+6b. **Brand update** (owner, after Phase 6): Hoot → Ette rename through code, copy, voice IDs and audio slots; flat outlined art style in briefs and placeholders; coral home color and per-game bow-tie colors; Etty hook; avatar stand-in swap; no-tracking rule for the landing page. Waits for the full BRAND UPDATE block.
 7. **Most Likely To, Guesstimate, Finish the Verse, Who Said It?, Bible Timeline.**
 8. **PartyKart expansion**: 4 more tracks, Battle arena, Coin rush, customization, unlockables.
 9. **Accounts + Stripe host pass + content admin + Astro site.** Plus Etsy access codes: a code-redeem flow on the host account (no player accounts).
