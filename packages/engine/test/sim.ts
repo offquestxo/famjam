@@ -84,7 +84,7 @@ export class Sim {
         }
         break;
       case 'bluff':
-        if (v.phase === 'write' && !v.submitted) return act({ t: 'write', text: 'zzfake ' + bot.name + v.round });
+        if (v.phase === 'write' && !v.submitted && !v.sitOut) return act({ t: 'write', text: 'zzfake ' + bot.name + v.round });
         if (v.phase === 'vote' && !v.voted && v.options.length) return act({ t: 'vote', id: rnd<any>(v.options).id });
         break;
       case 'doodle':

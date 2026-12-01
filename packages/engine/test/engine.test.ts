@@ -117,13 +117,13 @@ describe('room rules', () => {
     expect(r.state.state).toBe('lobby');
   });
 
-  it('typing the truth in a bluff round is rejected', () => {
+  it('typing the truth in a bluff round counts as knowing it, then asks for a fake', () => {
     const sim = party();
     sim.start('mystery-box');
     sim.now = sim.state.timers[0].at; sim.send({ t: 'tick', now: sim.now });
     const truth = sim.state.game.prompts[0].a;
     sim.send({ t: 'act', now: sim.now, pid: sim.bots[0].pid, msg: { t: 'write', text: '  ' + truth.toUpperCase() + '!' } });
-    expect(sim.bots[0].view.view.rejected).toBe(true);
+    expect(sim.bots[0].view.view.knew).toBe(true);
     expect(sim.bots[0].view.view.submitted).toBeNull();
   });
 

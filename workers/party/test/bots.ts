@@ -41,7 +41,7 @@ export async function botsSuite(s: Server): Promise<string[]> {
         }
         break;
       case 'bluff':
-        if (v.phase === 'write' && !v.submitted) go(() => c.send('act', { t: 'write', text: 'zzfake ' + bot.name + v.round }));
+        if (v.phase === 'write' && !v.submitted && !v.sitOut) go(() => c.send('act', { t: 'write', text: 'zzfake ' + bot.name + v.round }));
         if (v.phase === 'vote' && !v.voted && v.options.length) go(() => c.send('act', { t: 'vote', id: rnd<any>(v.options).id }));
         break;
       case 'doodle':
