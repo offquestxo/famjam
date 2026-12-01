@@ -13,7 +13,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@famjam/content": "*"
+    "@famjam/content": "*",
+    "@famjam/kart": "*"
   },
   "devDependencies": {
     "vitest": "^5.1.2"

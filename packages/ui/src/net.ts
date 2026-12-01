@@ -10,6 +10,7 @@ const PARTY = 'room';
 class Emitter {
   private handlers = new Map<string, Handler[]>();
   on(evt: string, fn: Handler) { (this.handlers.get(evt) || this.handlers.set(evt, []).get(evt)!).push(fn); return this; }
+  off(evt: string, fn: Handler) { const l = this.handlers.get(evt); if (l) { const i = l.indexOf(fn); if (i >= 0) l.splice(i, 1); } return this; }
   fire(evt: string, data?: unknown) { for (const fn of this.handlers.get(evt) || []) { try { fn(data); } catch (e) { console.error(e); } } }
 }
 
@@ -78,6 +79,7 @@ export function hostSocket() {
 
   return {
     on(evt: string, fn: Handler) { out.on(evt, fn); return this; },
+    off(evt: string, fn: Handler) { out.off(evt, fn); return this; },
     emit(evt: string, data?: unknown, ack?: Handler) { sock?.send(evt, data, ack); },
   };
 }
@@ -108,6 +110,7 @@ export function playerSocket() {
 
   return {
     on(evt: string, fn: Handler) { out.on(evt, fn); return this; },
+    off(evt: string, fn: Handler) { out.off(evt, fn); return this; },
     async emit(evt: string, data?: any, ack?: Handler) {
       if (evt === 'player:join') {
         const code = String(data?.code || '').toUpperCase().trim();

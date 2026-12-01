@@ -119,6 +119,8 @@ export type RoomEvent =
   | { t: 'react'; now: number; pid: string; msg: any }
   | { t: 'fast'; now: number; pid: string; msg: any }
   | { t: 'hostact'; now: number; msg: any }
+  /** High-frequency TV → phones relay (PartyKart state ~10 Hz). Never saved, never a view broadcast. */
+  | { t: 'hostfast'; now: number; msg: any }
   | { t: 'tick'; now: number };
 
 export interface Result {
@@ -168,6 +170,8 @@ export interface GameHandlers {
   /** High-frequency input. Return true when state changed and should be saved (lazily). */
   onFast?(pid: string, msg: any): boolean | void;
   onHostAction?(msg: any): boolean | void;
+  /** High-frequency message from the TV, relayed to phones with toPlayer. */
+  onHostFast?(msg: any): void;
   onPlayerJoin?(pid: string): void;
   onPlayerLeave?(pid: string): void;
   onHostReconnect?(): void;

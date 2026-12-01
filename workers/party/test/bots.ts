@@ -11,7 +11,7 @@ export async function botsSuite(s: Server): Promise<string[]> {
   const seen: Record<string, number> = {};
   let sketchWord: string | null = null;
   tv.on('view', v => { seen[v.view.type + ':' + (v.view.phase || '')] = 1; });
-  tv.on('kartIn', () => { seen.kartInput = 1; });
+  tv.on('kartIn', m => { if (m.s && m.s.gas === true && m.s.steer === 1) seen.kartInput = 1; });
   tv.on('sketch', () => { seen.sketchStroke = 1; });
   tv.on('doodles', () => { seen.doodles = 1; });
   await until(() => !!tv.view, 5000);
@@ -47,7 +47,7 @@ export async function botsSuite(s: Server): Promise<string[]> {
       case 'timeline': if (v.phase === 'order' && !v.submitted) go(() => c.send('act', { t: 'order', ids: v.items.map((x: any) => x.id).sort(() => Math.random() - 0.5) })); break;
       case 'mostlikely': if (v.phase === 'vote' && !v.voted) go(() => c.send('act', { t: 'vote', pid: rnd<any>(v.choices).id })); break;
       case 'guesstimate': if (v.phase === 'guess' && v.guess == null) go(() => c.send('act', { t: 'guess', n: String(Math.floor(Math.random() * 3000)) })); break;
-      case 'kart': go(() => c.send('fast', { t: 'in', s: { l: 0, r: 1, g: 1, b: 0, i: 0 } })); break;
+      case 'kart': go(() => c.send('fast', { t: 'in', s: { steer: 1, gas: true, brake: false, use: 1 } })); break;
     }
   }
 
@@ -59,7 +59,16 @@ export async function botsSuite(s: Server): Promise<string[]> {
     const t0 = Date.now();
     if (g.key === 'party-kart') {
       await wait(300);
-      tv.send('hostact', { t: 'kartDone', order: bots.map(b => b.p.c.pid).reverse() });
+      // TV → phones relay: each phone gets only its own held item, plus everyone's mini-map dots.
+      const got: Record<string, any> = {};
+      for (const b of bots) b.p.c.on('kart', d => { got[b.name] = d; });
+      const me: Record<string, unknown> = {};
+      bots.forEach((b, i) => { me[b.p.c.pid] = { place: i + 1, n: 4, lap: 1, laps: 3, item: ['banana', 'shot', null][i], ev: i === 0 ? ['hit'] : [] }; });
+      tv.send('hostfast', { t: 'tick', phase: 'race', go: 5, me, map: bots.map((b, i) => [b.p.c.pid, i * 10, 0, '#fff']) });
+      await until(() => Object.keys(got).length === 3, 2000);
+      const relayOk = got.Ann?.item === 'banana' && got.Ben?.item === 'shot' && got.Cal?.item === null && got.Ann?.ev?.[0] === 'hit' && got.Cal?.map?.length === 3 && !('me' in (got.Ann || {}));
+      if (relayOk) seen.kartRelay = 1; else report.push('FAIL party-kart relay: ' + JSON.stringify(got).slice(0, 200));
+      tv.send('hostact', { t: 'kartDone', order: ['cpu-1', ...bots.map(b => b.p.c.pid).reverse()], stats: { [bots[0].p.c.pid]: { hits: 2, climb: 3 } } });
     }
     await until(() => tv.view.view.type === 'final', 60000, 50);
     if (tv.view.view.type !== 'final') {

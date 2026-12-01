@@ -510,6 +510,12 @@ export function reduce(state: RoomState, ev: RoomEvent): Result & { viewsFirst?:
       if (h.onHostAction(ev.msg) === false) broadcast = false;
       break;
     }
+    case 'hostfast': {
+      broadcast = false; persist = 'none';
+      const h = handlers(cx);
+      if (h?.onHostFast && ev.msg) h.onHostFast(ev.msg);
+      break;
+    }
     case 'tick': {
       let fired = 0;
       for (let guard = 0; guard < 1000; guard++) {

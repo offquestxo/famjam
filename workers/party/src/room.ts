@@ -111,6 +111,7 @@ export class Room extends Server<Env> {
     }
     if (m.evt === 'control') return this.apply({ t: 'control', now, by: { role: 'host' }, msg: m.data }, ack);
     if (m.evt === 'hostact') return this.apply({ t: 'hostact', now, msg: m.data });
+    if (m.evt === 'hostfast') return this.apply({ t: 'hostfast', now, msg: m.data });
   }
 
   onClose(conn: Connection<ConnState>) { return this.dropped(conn); }

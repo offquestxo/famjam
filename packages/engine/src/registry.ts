@@ -25,6 +25,10 @@ const A = {
   fast: (title: string): AwardDef => ({ title, desc: 'Fastest correct answer', stat: 'fastMs', best: 'min' }),
 };
 export const AWARDS: Record<string, AwardDef[]> = {
+  'party-kart': [
+    { title: 'Sharpshooter', desc: 'Hit the most karts with items', stat: 'hits', best: 'max', atLeast: 1 },
+    { title: 'Comeback Kid', desc: 'Climbed the most places in the race', stat: 'climb', best: 'max', atLeast: 2 },
+  ],
   'family-trivia': [
     { title: 'Fastest Fingers', desc: 'Fastest correct answer', stat: 'fastMs', best: 'min' },
     { title: 'Streak Master', desc: 'Most correct answers in a row', stat: 'bestStreak', best: 'max', atLeast: 2 },
