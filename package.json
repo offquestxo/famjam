@@ -23,7 +23,8 @@
     "test:kart-browser": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/kart_test.py",
     "test:draw": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/draw_test.py",
     "test:trivia": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/trivia_test.py",
-    "test:decoy": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/decoy_test.py"
+    "test:decoy": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/decoy_test.py",
+    "content:filter": "node scripts/content-filter.ts"
   },
   "devDependencies": {
     "typescript": "^7.0.2"
