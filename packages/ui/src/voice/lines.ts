@@ -28,9 +28,25 @@ export const HOOT_LINES: HootLine[] = [
   { id: 'owl_final_002', text: 'What a team effort! Well played, everyone.', when: 'Final results with teams' },
 ];
 
-export const lineText = (id: string) => HOOT_LINES.find(l => l.id === id)?.text ?? null;
+/**
+ * The announcer (same actor as Hoot, separate files): announcer_kart_001.wav etc., never owl_*.
+ * Lines never name a player, so every one can be recorded.
+ */
+export const ANNOUNCER_LINES: HootLine[] = [
+  { id: 'announcer_kart_001', text: 'Three, two, one, go!', when: 'PartyKart: the countdown starts' },
+  { id: 'announcer_kart_002', text: 'Final lap!', when: 'PartyKart: the leader starts the final lap' },
+  { id: 'announcer_kart_003', text: 'And we have a winner!', when: 'PartyKart: first kart crosses the line' },
+  { id: 'announcer_kart_004', text: 'Race over! Great driving, everyone.', when: 'PartyKart: results' },
+];
 
-/** Slot for Hoot reading a question or prompt aloud: owl_q_<content id with / as _>. */
+export const isAnnouncer = (id: string) => id.startsWith('announcer_');
+export const lineText = (id: string) => [...HOOT_LINES, ...ANNOUNCER_LINES].find(l => l.id === id)?.text ?? null;
+
+/**
+ * Slot for Hoot reading a question or prompt aloud: owl_q_<content id with / as _>. Trivia reads
+ * only the Kids question, and only when a Kids player is in the room; Teens/Adults questions stay
+ * on screen with no voice (owner decision).
+ */
 export const questionLine = (contentId: string) => `owl_q_${contentId.replace(/\//g, '_')}`;
 
 /** The actor's script: fixed lines, then one row per question or prompt Hoot reads. */
@@ -38,6 +54,7 @@ export function voiceScriptCsv(questions: { id: string; text: string; game: stri
   const q = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
   const rows = [
     ...HOOT_LINES.map(l => [l.id + '.wav', l.text, l.when]),
+    ...ANNOUNCER_LINES.map(l => [l.id + '.wav', l.text, `Announcer. ${l.when}`]),
     ...questions.map(x => [questionLine(x.id) + '.wav', x.text, `${x.game}: read the question`]),
   ];
   return ['file,text,when', ...rows.map(r => r.map(q).join(','))].join('\n') + '\n';

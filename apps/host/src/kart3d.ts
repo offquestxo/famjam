@@ -378,13 +378,17 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
     cb.tick({ t: 'tick', phase: st.phase, go: st.t, me, map });
   }
 
+  // The announcer (file-named slots announcer_kart_*, stand-in voice until the actor's takes exist).
+  let countSaid = false;
+  const say = (id: string) => (window as any).FJ?.announce?.(id);
+
   function onEvent(e: RaceEvent) {
     switch (e.t) {
       case 'go': sfx('go'); countEl.textContent = 'GO!'; countEl.className = 'k3-count show go'; break;
       case 'lead': banner(`${nameOf(e.id)} takes the lead!`); break;
       case 'lap': if (e.id === standings(st)[0].id && e.lap < o.laps) banner(`Lap ${e.lap}`, 1.5); note(e.id, 'lap'); break;
-      case 'finalLap': if (e.id === standings(st)[0].id) { banner('Final lap!'); sfx('ding'); } note(e.id, 'final'); break;
-      case 'finish': if (e.place === 1) { banner(`${nameOf(e.id)} wins!`, 3); sfx('win'); } note(e.id, 'finish'); break;
+      case 'finalLap': if (e.id === standings(st)[0].id) { banner('Final lap!'); sfx('ding'); say('announcer_kart_002'); } note(e.id, 'final'); break;
+      case 'finish': if (e.place === 1) { banner(`${nameOf(e.id)} wins!`, 3); sfx('win'); say('announcer_kart_003'); } note(e.id, 'finish'); break;
       case 'hit': note(e.id, 'hit'); if (human.has(e.id)) sfx('buzz'); break;
       case 'incoming': note(e.id, 'incoming'); break;
       case 'inked': note(e.id, 'ink'); break;
@@ -400,6 +404,7 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
   let finished = false, doneTimer = 0;
   function finish() {
     if (finished) return; finished = true;
+    say('announcer_kart_004');
     const order = standings(st);
     resultsEl.innerHTML = `<div class="k3-card"><h2>🏁 Results</h2>${order.map((k, i) => `<div class="row${i === 0 ? ' lead' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><i style="background:${k.color}"></i>${esc(k.name)}${k.cpu ? '<small>CPU</small>' : ''}<em>${k.done !== null ? k.done.toFixed(1) + 's' : 'DNF'}</em></div>`).join('')}</div>`;
     resultsEl.classList.add('show');
@@ -426,6 +431,7 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
     // Countdown.
     if (st.phase === 'countdown') {
       const n = Math.ceil(-st.t);
+      if (!countSaid) { countSaid = true; say('announcer_kart_001'); }
       if (countEl.dataset.n !== String(n)) { countEl.dataset.n = String(n); countEl.textContent = String(n); countEl.className = 'k3-count show'; sfx('tick'); }
     } else if (st.t > 1 && countEl.classList.contains('show')) countEl.className = 'k3-count';
 

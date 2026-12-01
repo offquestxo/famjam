@@ -1,18 +1,18 @@
 // Hoot's voice on the TV. Each line is a file-named slot (lines.ts): when art/voice/<id>.wav (or
 // .mp3) exists it plays, otherwise the STAND-IN voice reads the text.
 import { artUrl } from '../art/art.ts';
-import { lineText } from './lines.ts';
+import { lineText, isAnnouncer } from './lines.ts';
 
 // ─── STAND-IN VOICE (text-to-speech) ────────────────────────────────────────────────────────
 // Placeholder until the real actor takes are in. It uses the browser's built-in speech voices,
 // so no voice is recorded, licensed or shipped. Any line with a real file never reaches this.
 // To retire it: set STAND_IN_VOICE to false (lines without a file then stay silent).
 export const STAND_IN_VOICE = true;
-function standInSpeak(text: string, done: () => void) {
+function standInSpeak(text: string, announcer: boolean, done: () => void) {
   const synth = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null;
   if (!STAND_IN_VOICE || !synth || !text) return done();
   const u = new SpeechSynthesisUtterance(text);
-  u.pitch = 1.3; u.rate = 1.05; // a little owl-ish
+  if (announcer) { u.pitch = 0.9; u.rate = 1.15; } else { u.pitch = 1.3; u.rate = 1.05; } // owl-ish Hoot, punchier announcer
   // Some devices have no voices and never fire onend: don't let that stall the queue.
   let finished = false; const end = () => { if (!finished) { finished = true; done(); } };
   u.onend = end; u.onerror = end;
@@ -59,5 +59,8 @@ function next() {
     clip = new Audio(url);
     clip.onended = clip.onerror = after;
     clip.play().catch(after);
-  } else standInSpeak(item.text, after);
+  } else standInSpeak(item.text, isAnnouncer(item.id), after);
 }
+
+/** The race announcer: same queue as Hoot (one voice at a time), cuts in right away. */
+export function announce(id: string) { hoot(id, null, { interrupt: true }); }

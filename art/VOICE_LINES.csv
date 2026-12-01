@@ -22,6 +22,10 @@ owl_decoy_002.wav,And the real answer is…,Mystery Box / Spot the Real One: the
 owl_decoy_003.wav,Final round! Everything counts triple.,Mystery Box / Spot the Real One: final round starts
 owl_final_001.wav,"We have a winner! Well played, everyone.",Final results
 owl_final_002.wav,"What a team effort! Well played, everyone.",Final results with teams
+announcer_kart_001.wav,"Three, two, one, go!",Announcer. PartyKart: the countdown starts
+announcer_kart_002.wav,Final lap!,Announcer. PartyKart: the leader starts the final lap
+announcer_kart_003.wav,And we have a winner!,Announcer. PartyKart: first kart crosses the line
+announcer_kart_004.wav,"Race over! Great driving, everyone.",Announcer. PartyKart: results
 owl_q_family-trivia_sample_easy_0.wav,How many legs does a spider have?,family-trivia: read the question
 owl_q_family-trivia_sample_easy_1.wav,What color do you get when you mix blue and yellow?,family-trivia: read the question
 owl_q_family-trivia_sample_easy_2.wav,What is the biggest planet in our solar system?,family-trivia: read the question
@@ -40,42 +44,6 @@ owl_q_family-trivia_sample_easy_14.wav,What do caterpillars turn into?,family-tr
 owl_q_family-trivia_sample_easy_15.wav,True or false: fish can breathe under water.,family-trivia: read the question
 owl_q_family-trivia_sample_easy_16.wav,Which animal is this?,family-trivia: read the question
 owl_q_family-trivia_sample_easy_17.wav,Which animal makes this sound?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_0.wav,What is the capital of France?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_1.wav,What gas do plants take in from the air?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_2.wav,How many continents are there?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_3.wav,What is the chemical formula for water?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_4.wav,Who painted the Mona Lisa?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_5.wav,What is the fastest land animal?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_6.wav,How many players does a soccer team have on the field?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_7.wav,What is the largest mammal?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_8.wav,What is 12 × 12?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_9.wav,What is the hardest natural substance?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_10.wav,Which planet is known as the Red Planet?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_11.wav,How many minutes are in an hour?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_12.wav,Which organ pumps blood around your body?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_13.wav,What is the tallest animal in the world?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_14.wav,Which country is home to the kangaroo?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_15.wav,True or false: the Great Wall of China is in Japan.,family-trivia: read the question
-owl_q_family-trivia_sample_medium_16.wav,Which famous building is this?,family-trivia: read the question
-owl_q_family-trivia_sample_medium_17.wav,Which instrument is playing?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_0.wav,In what year did the Titanic sink?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_1.wav,What is the smallest country in the world?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_2.wav,Which element has the chemical symbol Au?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_3.wav,"Who wrote ""Pride and Prejudice""?",family-trivia: read the question
-owl_q_family-trivia_sample_hard_4.wav,What is the capital of Australia?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_5.wav,How many bones are in the adult human body?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_6.wav,Which country gave the Statue of Liberty to the United States?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_7.wav,In what year did humans first land on the Moon?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_8.wav,Who was the 16th president of the United States?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_9.wav,Which blood type is known as the universal donor?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_10.wav,What is the currency of Japan?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_11.wav,What is the largest desert in the world?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_12.wav,How many keys does a standard piano have?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_13.wav,Which planet has the shortest year?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_14.wav,What is the longest bone in the human body?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_15.wav,True or false: a tomato is a fruit.,family-trivia: read the question
-owl_q_family-trivia_sample_hard_16.wav,Which country's flag is this?,family-trivia: read the question
-owl_q_family-trivia_sample_hard_17.wav,Which song is this tune from?,family-trivia: read the question
 owl_q_bible-trivia_sample_easy_0.wav,Who built the ark?,bible-trivia: read the question
 owl_q_bible-trivia_sample_easy_1.wav,How many days did God take to create the world before resting?,bible-trivia: read the question
 owl_q_bible-trivia_sample_easy_2.wav,Who was swallowed by a great fish?,bible-trivia: read the question
@@ -90,34 +58,6 @@ owl_q_bible-trivia_sample_easy_10.wav,Who led the Israelites out of Egypt?,bible
 owl_q_bible-trivia_sample_easy_11.wav,Whose great strength was connected to his long hair?,bible-trivia: read the question
 owl_q_bible-trivia_sample_easy_12.wav,What was baby Jesus laid in after he was born?,bible-trivia: read the question
 owl_q_bible-trivia_sample_easy_13.wav,Who was the first woman God made?,bible-trivia: read the question
-owl_q_bible-trivia_sample_medium_0.wav,Which disciple betrayed Jesus?,bible-trivia: read the question
-owl_q_bible-trivia_sample_medium_1.wav,How many books are in the Protestant Bible?,bible-trivia: read the question
-owl_q_bible-trivia_sample_medium_2.wav,What was the apostle Paul's name before his conversion?,bible-trivia: read the question
-owl_q_bible-trivia_sample_medium_3.wav,In which river was Jesus baptized?,bible-trivia: read the question
-owl_q_bible-trivia_sample_medium_4.wav,Who was the mother of the prophet Samuel?,bible-trivia: read the question
-owl_q_bible-trivia_sample_medium_5.wav,Who denied knowing Jesus three times?,bible-trivia: read the question
-owl_q_bible-trivia_sample_medium_6.wav,Which king asked God for wisdom?,bible-trivia: read the question
-owl_q_bible-trivia_sample_medium_7.wav,Who was Abraham's wife?,bible-trivia: read the question
-owl_q_bible-trivia_sample_medium_8.wav,Which sea did God part for Moses?,bible-trivia: read the question
-owl_q_bible-trivia_sample_medium_9.wav,Which disciple was a tax collector?,bible-trivia: read the question
-owl_q_bible-trivia_sample_medium_10.wav,Who was sold into slavery by his brothers?,bible-trivia: read the question
-owl_q_bible-trivia_sample_medium_11.wav,The walls of which city fell after the Israelites marched around it?,bible-trivia: read the question
-owl_q_bible-trivia_sample_medium_12.wav,What is the first book of the Bible?,bible-trivia: read the question
-owl_q_bible-trivia_sample_medium_13.wav,Who was the twin brother of Jacob?,bible-trivia: read the question
-owl_q_bible-trivia_sample_hard_0.wav,Who is the oldest person recorded in the Bible?,bible-trivia: read the question
-owl_q_bible-trivia_sample_hard_1.wav,Which prophet was taken up to heaven in a whirlwind?,bible-trivia: read the question
-owl_q_bible-trivia_sample_hard_2.wav,Who was the father of John the Baptist?,bible-trivia: read the question
-owl_q_bible-trivia_sample_hard_3.wav,Which book comes right after Acts?,bible-trivia: read the question
-owl_q_bible-trivia_sample_hard_4.wav,Who was chosen to replace Judas as an apostle?,bible-trivia: read the question
-owl_q_bible-trivia_sample_hard_5.wav,Which judge defeated the Midianites with only 300 men?,bible-trivia: read the question
-owl_q_bible-trivia_sample_hard_6.wav,On what island was John when he received the Revelation?,bible-trivia: read the question
-owl_q_bible-trivia_sample_hard_7.wav,Who is known as the first Christian martyr?,bible-trivia: read the question
-owl_q_bible-trivia_sample_hard_8.wav,What was the name of Ruth's mother-in-law?,bible-trivia: read the question
-owl_q_bible-trivia_sample_hard_9.wav,Which priest raised the young Samuel in the temple?,bible-trivia: read the question
-owl_q_bible-trivia_sample_hard_10.wav,Which Babylonian king saw the handwriting on the wall?,bible-trivia: read the question
-owl_q_bible-trivia_sample_hard_11.wav,What was Abraham's name before God changed it?,bible-trivia: read the question
-owl_q_bible-trivia_sample_hard_12.wav,Who was Moses' older brother?,bible-trivia: read the question
-owl_q_bible-trivia_sample_hard_13.wav,Which prophet confronted King David about Bathsheba?,bible-trivia: read the question
 owl_q_mystery-box_sample_all_0.wav,A group of flamingos is called a blank.,mystery-box: read the question
 owl_q_mystery-box_sample_all_1.wav,An octopus has blank hearts.,mystery-box: read the question
 owl_q_mystery-box_sample_all_2.wav,The national animal of Scotland is the blank.,mystery-box: read the question

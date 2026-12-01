@@ -70,8 +70,10 @@ import { startKart } from './kart3d.ts';
     if (v.phase === 'vote') return say(k, [['owl_trivia_001']]);
     if (v.phase === 'confidence') return say(k, [['owl_trivia_003']]);
     if (v.phase !== 'question') return;
-    const cards = v.cards, c = cards[0];
-    const read = c.kind === 'kyf' ? [['owl_trivia_004']] : cards.length === 1 && c.voice ? [[FJ.questionLine(c.voice), c.q]] : [['owl_trivia_002']];
+    // Read-aloud only when a Kids player is in the room: Hoot reads the Kids question (actor's voice,
+    // stand-in until the take exists). Teens/Adults questions stay on screen, no voice (owner decision).
+    const cards = v.cards, c = cards[0], kids = cards.find(x => x.tier === 'easy');
+    const read = c.kind === 'kyf' ? [['owl_trivia_004']] : kids && kids.voice ? [[FJ.questionLine(kids.voice), kids.q]] : cards.length > 1 ? [['owl_trivia_002']] : [];
     say(k, [...read, ...cards.map(x => x.snd).filter(Boolean).map(sndLine)]);
   }
   // Players' answers can't have a recorded file, so Hoot's dramatic reading of them is always the
