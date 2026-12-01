@@ -18,6 +18,8 @@ import { startKart } from './kart3d.ts';
   socket.on('view', v => {
     FJ.offset = v.serverNow - Date.now();
     const prev = state; state = v;
+    // Drawings are kept per round number; a new game starts at round 1 again, so forget them between games.
+    if (v.state !== 'game') { sketch = { canvas: null, round: -1, strokes: [] }; doodles = { round: -1, imgs: {} }; }
     // Sound cues on phase changes.
     const key = [v.state, v.view.type, v.view.phase, v.view.round].join('|');
     if (key !== lastKey) {

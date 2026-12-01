@@ -20,7 +20,8 @@
     "test:all": "npm run typecheck && npm run test:engine && npm run test:kart && npm run build && npm run test:party",
     "art:manifest": "node scripts/art-manifest.ts",
     "test:kart": "npm test -w @famjam/kart",
-    "test:kart-browser": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/kart_test.py"
+    "test:kart-browser": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/kart_test.py",
+    "test:draw": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/draw_test.py"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

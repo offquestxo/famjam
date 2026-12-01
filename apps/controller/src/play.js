@@ -8,17 +8,20 @@ import { startGamepad as startKartPad } from './gamepad.ts';
   const socket = FJ.socket; // shared with the React shell (see setup.ts)
   const $app = document.getElementById('legacy');
   let state = null, lastSig = '';
-  const pads = {}; // persistent drawing pads by key
+  // Drawing pads by key, kept across re-renders while their drawing phase lasts. A pad
+  // that is off screen after a render is dropped, so the next game's round 1 starts blank.
+  const pads = {};
+  const dropPads = () => { for (const k in pads) if (!pads[k].el.isConnected) delete pads[k]; };
   let tlPick = []; let tlKey = '';
   let gp = null; // gamepad state
 
   socket.on('view', v => {
     FJ.offset = v.serverNow - Date.now();
     state = v;
-    if (v.state !== 'game') { stopGamepad(); lastSig = ''; $app.innerHTML = ''; return; }
+    if (v.state !== 'game') { stopGamepad(); lastSig = ''; $app.innerHTML = ''; dropPads(); return; }
     render();
   });
-  const reset = () => { stopGamepad(); state = null; lastSig = ''; $app.innerHTML = ''; };
+  const reset = () => { stopGamepad(); state = null; lastSig = ''; $app.innerHTML = ''; dropPads(); };
   socket.on('kicked', reset);
   socket.on('roomError', reset);
 
@@ -52,6 +55,7 @@ import { startGamepad as startKartPad } from './gamepad.ts';
     $app.querySelectorAll('input[data-keep]').forEach(i => { saved[i.dataset.keep] = i.value; });
     const hadFocus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.keep;
     (V[v.type] || V.wait)(v);
+    dropPads();
     $app.querySelectorAll('input[data-keep]').forEach(i => { if (saved[i.dataset.keep] != null) i.value = saved[i.dataset.keep]; if (hadFocus === i.dataset.keep) i.focus(); });
   }
   function screen(inner, timer) {
