@@ -119,6 +119,10 @@ async def main():
             r = await wait_for(lambda: roles(phones))
             picker = r and r.get('picker')
             if not picker: break
+            if rnd == 0:
+                tiers = [t.split(' ')[0] for t in await phones[picker].locator('[data-pick] .pill').all_inner_texts()]
+                want = ['Easy', 'Easy', 'Medium'] if picker == 'Kit' else ['Easy', 'Medium', 'Hard']
+                check('Bible Sketch: tagged words give a difficulty mix by age', sorted(tiers) == want, f'{picker}: {tiers}')
             await phones[picker].click('[data-pick="0"]')
             d = phones[picker]; await d.wait_for_selector('#padbox canvas')
             if rnd == 0:

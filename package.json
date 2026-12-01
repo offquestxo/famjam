@@ -26,7 +26,8 @@
     "test:decoy": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/decoy_test.py",
     "content:filter": "node scripts/content-filter.ts",
     "test:sketch": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/sketch_test.py",
-    "test:doodle": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/doodle_test.py"
+    "test:doodle": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/doodle_test.py",
+    "content:tags": "node scripts/sketch-tags.ts"
   },
   "devDependencies": {
     "typescript": "^7.0.2"
