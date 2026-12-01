@@ -46,7 +46,8 @@ export async function botsSuite(s: Server): Promise<string[]> {
         break;
       case 'doodle':
         if (v.phase === 'draw' && !v.submitted) go(() => c.send('act', { t: 'submit', strokes: [{ id: bot.name, c: '#111', w: 4, p: [[0.1, 0.2], [0.6, 0.7]] }] }));
-        if (v.phase === 'vote' && !v.voted) { const ch = v.choices.filter((x: any) => !x.mine); if (ch.length) go(() => c.send('act', { t: 'vote', pid: rnd<any>(ch).pid })); }
+        if (v.phase === 'write' && v.writer) go(() => c.send('act', { t: 'prompt', text: 'A happy tree' }));
+        if (v.phase === 'vote' && v.left.length) { const ch = v.choices.filter((x: any) => !x.mine); if (ch.length) for (const cat of v.left) go(() => c.send('act', { t: 'vote', cat, pid: rnd<any>(ch).pid })); }
         break;
       case 'sketch':
         if (v.phase === 'pick' && v.offers) go(() => c.send('act', { t: 'pick', i: 1 }));

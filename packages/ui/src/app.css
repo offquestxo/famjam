@@ -103,7 +103,15 @@ input { font-family: inherit; }
 .gallery img, .gallery canvas { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; border-radius: 10px; background: #fff; }
 .gallery figcaption { font-weight: 700; padding: 6px 4px 0; display: flex; align-items: center; gap: 8px; font-size: 18px; }
 .gallery .num { position: absolute; top: -10px; left: -10px; width: 44px; height: 44px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; }
-.gallery figure.win { outline: 6px solid var(--gold); }
+.gallery figure.win { outline: 6px solid var(--gold); transform: scale(1.06); z-index: 1; box-shadow: 0 0 40px rgba(250,204,21,.6); }
+.gallery figure.gold { border: 10px solid #c9a227; border-image: linear-gradient(135deg, #f6e27a, #b8860b 40%, #f6e27a 60%, #8b6508) 1; border-radius: 4px; }
+.gallery .frameart { position: absolute; inset: -8%; width: 116%; height: 116%; pointer-events: none; z-index: 2; }
+.gallery .cap { font-weight: 700; font-size: 18px; padding: 6px 4px 0; text-align: center; }
+.gallery .wonc { background: var(--gold); border-radius: 8px; padding: 0 4px; }
+.gallery .hidebtn { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.55); color: #fff; border-radius: 10px; padding: 4px 8px; font-size: 16px; z-index: 3; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+.confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 .sketchwrap { display: grid; grid-template-columns: 1fr 340px; gap: 22px; flex: 1; min-height: 0; }
 .canvasbox { background: #fff; border-radius: 22px; display: flex; align-items: center; justify-content: center; min-height: 0; overflow: hidden; }
 .canvasbox canvas { width: 100%; height: 100%; object-fit: contain; display: block; }

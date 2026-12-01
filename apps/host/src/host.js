@@ -84,6 +84,12 @@ import { startKart } from './kart3d.ts';
   // Players' answers can't have a recorded file, so Hoot's dramatic reading of them is always the
   // STAND-IN VOICE (text-to-speech). They are read as "answers", never anything else.
   const LIVE = 'owl_live';
+  /** Doodle Duel: when voting starts, Hoot reads each caption (players' own words: stand-in voice). */
+  function doodleVoice(v) {
+    if (v.phase !== 'vote') return;
+    const caps = (v.order || []).filter(o => o.caption && !o.hidden).map(o => [LIVE, `Number ${o.num}: ${o.caption}`]);
+    if (caps.length) say(`doodle|${v.round}|vote`, caps);
+  }
   function decoyVoice(v) {
     if (v.phase === 'write') return say(`decoy|${v.round}|write`, [...(v.final ? [['owl_decoy_003']] : []), ...(v.voice ? [[FJ.questionLine(v.voice), v.prompt.replace(/_+/g, 'blank')]] : [])]);
     if (v.phase === 'vote') return say(`decoy|${v.round}|vote`, [['owl_decoy_001']]);
@@ -251,16 +257,40 @@ import { startKart } from './kart3d.ts';
 
     doodle(v) {
       header(v);
-      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '🎨 Draw on your device · 🗳️ Vote for your favorite (not your own!)'); return; }
-      const prompt = `<div class="prompt">${esc(v.prompt)}</div>`;
-      if (v.phase === 'draw') { $main.innerHTML = `<div class="center grow" style="gap:30px"><div class="big muted">Everyone draw:</div>${prompt}${doneChips(v)}</div>`; return; }
-      const max = Math.max(0, ...(v.order || []).map(o => o.votes || 0));
-      const figs = (v.order || []).map((o, i) => `<figure class="${v.phase === 'reveal' && max && o.votes === max ? 'win' : ''}" style="animation-delay:${i * 80}ms"><span class="num">${o.num}</span>
-          ${doodles.imgs[o.pid] ? `<canvas class="doodle" data-pid="${esc(o.pid)}" width="600" height="600"></canvas>` : '<div style="aspect-ratio:1"></div>'}
-          ${v.phase === 'reveal' && o.by ? `<figcaption>${avatar(o.by)} ${esc(o.by.name)} <span style="margin-left:auto">❤️ ${o.votes}</span></figcaption>` : ''}</figure>`).join('');
-      if (v.phase === 'vote') $main.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px;flex:1;min-height:0">${prompt}<div class="gallery">${figs}</div><div class="center">${doneChips(v)}</div></div>`;
+      doodleVoice(v);
+      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '🎨 Draw on your device · 🗳️ Vote Funniest, Best Art and Most Creative (not your own!)'); return; }
+      const twist = { opposite: '✋ Twist: draw with your other hand!', finish: '🌀 Twist: finish the doodle!', player: '👤 Twist: draw a player!' }[v.twist];
+      const twistPill = twist ? `<div class="center"><span class="pill" style="font-size:24px;background:rgba(250,204,21,.25)">${twist}</span></div>` : '';
+      if (v.phase === 'write') { $main.innerHTML = `<div class="center grow" style="gap:24px">${avatar(v.writer)}<div class="big">${esc(v.writer && v.writer.name)} is writing this round's prompt…</div><div class="muted" style="font-size:22px">Then everyone draws it!</div></div>`; return; }
+      const prompt = `<div class="prompt">${esc(v.prompt)}</div>${v.written && v.writer ? `<div class="center muted">Prompt by ${esc(v.writer.name)}</div>` : ''}`;
+      if (v.phase === 'draw') {
+        $main.innerHTML = `<div class="center grow" style="gap:24px">${twistPill}<div class="big muted">Everyone draw:</div>${prompt}${v.base ? '<canvas class="base" width="300" height="300" style="width:220px;border-radius:14px;background:#fff"></canvas>' : ''}${doneChips(v)}</div>`;
+        const b = $main.querySelector('canvas.base'); if (b) FJ.drawAll(b, v.base);
+        return;
+      }
+      const frameUrl = FJ.slotUrl('frame.gold');
+      const CAT = { funny: '😂', art: '🎨', creative: '💡' };
+      const figs = (v.order || []).map((o, i) => {
+        const won = v.phase === 'reveal' && o.roundWinner;
+        const body = o.hidden ? '<div class="muted" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center">🚩 hidden</div>'
+          : doodles.imgs[o.pid] ? `<canvas class="doodle" data-pid="${esc(o.pid)}" width="600" height="600"></canvas>` : '<div style="aspect-ratio:1"></div>';
+        const cap = o.caption && !o.hidden ? `<div class="cap">“${esc(o.caption)}”</div>` : '';
+        const foot = v.phase === 'reveal' && o.by
+          ? `<figcaption>${avatar(o.by)} ${esc(o.by.name)} <span style="margin-left:auto">${Object.entries(CAT).map(([c, e]) => `<span class="${o.won.includes(c) ? 'wonc' : ''}">${e}${o.votes[c]}</span>`).join(' ')}</span></figcaption>`
+          : v.phase === 'vote' && !o.hidden ? `<button class="hidebtn" data-hide="${esc(o.pid)}" title="Hide this drawing">🙈${o.flags ? ` 🚩${o.flags}` : ''}</button>` : '';
+        return `<figure class="gold${won ? ' win' : ''}" style="animation-delay:${i * 80}ms">${frameUrl ? `<img class="frameart" src="${esc(frameUrl)}" alt="">` : ''}<span class="num">${o.num}</span>${body}${cap}${foot}</figure>`;
+      }).join('');
+      const legend = '<div class="center muted" style="font-size:20px">Vote on your device: 😂 Funniest · 🎨 Best Art · 💡 Most Creative</div>';
+      if (v.phase === 'vote') $main.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0">${prompt}<div class="gallery">${figs}</div>${legend}<div class="center">${doneChips(v)}</div></div>`;
       else $main.innerHTML = `<div class="split"><div style="display:flex;flex-direction:column;gap:14px;min-height:0">${prompt}<div class="gallery">${figs || '<div class="big muted">Not enough drawings this round.</div>'}</div></div>${boardHtml(v.board)}</div>`;
-      paintDoodles();
+      $main.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => { if (confirm('Hide this drawing? Its artist gets no points for it.')) socket.emit('hostact', { t: 'hide', pid: b.dataset.hide }); });
+      // Reveal: every drawing plays back as a fast time-lapse; the round winner gets confetti.
+      const rk = v.round + '|' + v.phase;
+      if (v.phase === 'reveal' && doodles.lapsed !== rk) {
+        doodles.lapsed = rk;
+        $main.querySelectorAll('canvas.doodle[data-pid]').forEach(c => FJ.timelapse(c, doodles.imgs[c.dataset.pid], 3000));
+        if ((v.order || []).some(o => o.roundWinner)) confetti();
+      } else paintDoodles();
     },
 
     sketch(v) {
@@ -344,6 +374,18 @@ import { startKart } from './kart3d.ts';
     },
   };
 
+  /** Confetti for the winner spotlight (plain CSS, no art needed). */
+  function confetti() {
+    const box = document.createElement('div'); box.className = 'confetti';
+    const colors = ['#facc15', '#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#f97316'];
+    for (let i = 0; i < 80; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + '%'; p.style.background = colors[i % colors.length];
+      p.style.animationDelay = Math.random() * 0.8 + 's'; p.style.animationDuration = 2 + Math.random() * 1.5 + 's';
+      box.appendChild(p);
+    }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 4500);
+  }
   function paintWall() { $main.querySelectorAll('canvas.wall').forEach(c => FJ.drawAll(c, wall[c.dataset.i])); }
   /** Draw each Doodle Duel drawing into its frame on the TV. */
   function paintDoodles() { $main.querySelectorAll('canvas.doodle').forEach(c => FJ.drawAll(c, doodles.imgs[c.dataset.pid])); }

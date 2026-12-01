@@ -42,6 +42,8 @@ export const AWARDS: Record<string, AwardDef[]> = {
     { title: 'Crowd Favorite', desc: 'Most likes on their answers', stat: 'liked', best: 'max' },
   ],
   'doodle-duel': [
+    { title: 'Picasso', desc: 'Most Best Art votes', stat: 'bestArt', best: 'max', atLeast: 1 },
+    { title: 'Mad Genius', desc: 'Most Most Creative votes', stat: 'creative', best: 'max', atLeast: 1 },
     { title: 'Speed Sketcher', desc: 'First to finish a drawing most often', stat: 'firstDone', best: 'max' },
   ],
   'sketch-guess': [

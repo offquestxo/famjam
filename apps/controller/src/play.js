@@ -213,25 +213,42 @@ import { startGamepad as startKartPad } from './gamepad.ts';
 
     doodle(v) {
       if (v.phase === 'intro') return screen(msg('🎨', 'Doodle Duel', 'Get your drawing finger ready!'));
+      if (v.phase === 'write') {
+        if (!v.writer) return screen(msg('✍️', `${esc(v.writerName)} is writing this round's prompt…`, 'Get ready to draw it!'), timerRow(v));
+        screen(`<h2>You write the prompt!</h2><div class="muted">Everyone will draw what you type. Keep it kind and silly.</div>
+          <input class="field" id="wp" data-keep="dprompt" maxlength="60" autocomplete="off" placeholder="e.g. A turtle on roller skates">
+          <button class="btn primary" id="wps">Use this prompt</button>`, timerRow(v));
+        const send = () => { const t = $app.querySelector('#wp').value.trim(); if (!t) return alertMsg('Type a prompt first!'); act({ t: 'prompt', text: t }); };
+        $app.querySelector('#wps').onclick = send;
+        $app.querySelector('#wp').onkeydown = e => { if (e.key === 'Enter') send(); };
+        return;
+      }
       if (v.phase === 'draw') {
         if (v.submitted) return screen(msg('🖼️', 'Masterpiece sent!', 'Waiting for the other artists…'), timerRow(v));
         const key = 'doodle' + v.round;
-        const pad = pads[key] || (pads[key] = FJ.createPad({ stickers: v.stickers || 'family' }));
-        screen(`<h2>Draw: ${esc(v.prompt)}</h2><div id="padbox"></div><button class="btn primary" id="ds">I'm done!</button>`, timerRow(v));
+        const pad = pads[key] || (pads[key] = FJ.createPad({ stickers: v.stickers || 'family', base: v.base || [] }));
+        const twist = { opposite: '✋ Twist: draw with your other hand!', finish: '🌀 Twist: finish the doodle!', player: '👤 Twist: draw a player!' }[v.twist];
+        screen(`${twist ? `<div class="pill" style="align-self:flex-start;background:rgba(250,204,21,.3)">${twist}</div>` : ''}<h2>Draw: ${esc(v.prompt)}</h2>${v.writtenBy ? `<div class="muted">Prompt by ${esc(v.writtenBy)}</div>` : ''}
+          <div id="padbox"></div><input class="field" id="cap" data-keep="caption" maxlength="60" autocomplete="off" placeholder="Caption (optional)"><button class="btn primary" id="ds">I'm done!</button>`, timerRow(v));
         $app.querySelector('#padbox').appendChild(pad.el);
-        $app.querySelector('#ds').onclick = () => { if (pad.isEmpty()) return alertMsg('Draw something first!'); act({ t: 'submit', strokes: pad.toStrokes() }); };
+        const submit = () => act({ t: 'submit', strokes: pad.toStrokes(), caption: ($app.querySelector('#cap') || {}).value || '' });
+        $app.querySelector('#ds').onclick = () => { if (pad.isEmpty()) return alertMsg('Draw something first!'); submit(); };
         // Auto-submit right before time runs out.
         clearTimeout(V._auto);
-        V._auto = setTimeout(() => { if (!pad.isEmpty() && state.view.type === 'doodle' && state.view.phase === 'draw' && !state.view.submitted) act({ t: 'submit', strokes: pad.toStrokes() }); }, Math.max(0, v.endsAt - (Date.now() + FJ.offset) - 1200));
+        if (v.endsAt) V._auto = setTimeout(() => { if (!pad.isEmpty() && state.view.type === 'doodle' && state.view.phase === 'draw' && !state.view.submitted) submit(); }, Math.max(0, v.endsAt - (Date.now() + FJ.offset) - 1200));
         return;
       }
       if (v.phase === 'vote') {
-        if (v.voted) return screen(msg('❤️', 'Vote in!', ''), timerRow(v));
-        screen(`<h2>Vote for your favorite!</h2><div class="muted">Match the number on the TV</div><div class="numgrid">${v.choices.map(c => `<button data-p="${c.pid}" ${c.mine ? 'disabled style="opacity:.3"' : ''}>${c.num}${c.mine ? '<div style="font-size:12px">yours</div>' : ''}</button>`).join('')}</div>`, timerRow(v));
-        $app.querySelectorAll('[data-p]:not([disabled])').forEach(b => b.onclick = () => { vib(30); act({ t: 'vote', pid: b.dataset.p }); });
+        if (!v.left.length) return screen(msg('❤️', 'Votes in!', 'Watch the TV for the winners.'), timerRow(v));
+        const CAT = [['funny', '😂 Funniest'], ['art', '🎨 Best Art'], ['creative', '💡 Most Creative']];
+        screen(`<h2>Vote in all three!</h2><div class="muted">Match the numbers on the TV</div>
+          ${CAT.map(([c, label]) => `<div class="lbl">${label}${v.voted[c] ? ' ✅' : ''}</div><div class="numgrid">${v.choices.map(ch => `<button data-cat="${c}" data-p="${ch.pid}" ${ch.mine || v.voted[c] ? 'disabled' : ''} style="${v.voted[c] === ch.pid ? 'outline:3px solid var(--gold)' : ch.mine ? 'opacity:.3' : v.voted[c] ? 'opacity:.5' : ''}">${ch.num}${ch.mine ? '<div style="font-size:12px">yours</div>' : ''}</button>`).join('')}</div>`).join('')}
+          <div class="row" style="flex-wrap:wrap;gap:6px;align-items:center"><span class="muted" style="font-size:14px">🚩 Not OK?</span>${v.choices.filter(ch => !ch.mine).map(ch => `<button class="btn ghost" data-flag="${ch.pid}" style="padding:4px 10px;font-size:14px" ${ch.flagged ? 'disabled' : ''}>${ch.flagged ? '🚩' : ''}${ch.num}</button>`).join('')}</div>`, timerRow(v));
+        $app.querySelectorAll('[data-cat][data-p]:not([disabled])').forEach(b => b.onclick = () => { vib(30); act({ t: 'vote', cat: b.dataset.cat, pid: b.dataset.p }); });
+        $app.querySelectorAll('[data-flag]:not([disabled])').forEach(b => b.onclick = () => { if (confirm('Flag this drawing as not OK? If most players flag it, it is hidden.')) act({ t: 'flag', pid: b.dataset.flag }); });
         return;
       }
-      screen(resultMsg(v.gained, v.gained ? `${v.gained / 500} vote${v.gained > 500 ? 's' : ''} for your drawing` : ''));
+      screen(resultMsg(v.gained, ''));
     },
 
     sketch(v) {
