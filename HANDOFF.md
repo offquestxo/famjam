@@ -137,6 +137,14 @@ Rejected: bold flat 2D (family), classical oil and stained glass (Bible).
 - Presentation: owl reads aloud; drumroll reveal with avatars jumping onto their pick; leaderboard beside every reveal; game-show music, countdown tension, crowd cheers, correct/wrong stings on phones.
 - Content: 500+ per age group; no repeats per device.
 - Awards: Fastest Fingers, Streak Master, Category Champ, Comeback Kid.
+- Rules decided by the owner (Phase 4, also Bible Trivia):
+  - Shape: 3 rounds of 3 questions, category vote before Q1, Q4 and Q7; Q10 is the wager finale.
+  - Streak bonus: +100 for 2 in a row, +200 for 3, +300 for 4 or more (on top of up to 1000 for correct + speed).
+  - Final-round penalty: -100 for a wrong answer in round 3 (Q7-9). No answer is not penalised.
+  - Power-ups: every player gets 50/50, Double points and Steal, one use each, at most one per question. Steal: used before answering; if you're right, you take half of what the current leader scores on that question (the leader keeps the other half).
+  - Wager: bet any amount up to your whole score; anyone under 500 can still bet 500. Right: + bet. Wrong: - bet.
+  - Know Your Family (Family Trivia): "Who said this?" questions from the lobby answers, with player names as options; whoever wrote it sits that one out. Offered as a 5th category when there are enough answers.
+  - Owl voice: silent until the owner's voice files exist (no browser text-to-speech).
 
 ### Mystery Box (bluff)
 - 6 rounds; writing ends when all submit. Weird-but-true kid-safe facts + family rounds from lobby questions.
