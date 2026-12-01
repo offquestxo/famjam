@@ -99,12 +99,12 @@ html.fj-unstick, html.fj-unstick body, html.fj-unstick .kp, html.fj-unstick .kp 
 .kp-fixzoom[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .kp-item.full, .kp-roll { animation: none; } }
 
-/* Trivia (Phase 4): memory verse, wager, media, power-ups. */
+/* Trivia (Phase 4): memory verse, Confidence Round, media, power-ups. */
 .memv { background: var(--card2); border-radius: 16px; padding: 14px 16px; text-align: center; margin-top: 8px; }
 .memv .mtext { font-size: 19px; line-height: 1.35; margin: 6px 0; }
-.wager { display: flex; align-items: center; gap: 14px; margin: 8px 0; }
-.wager input { flex: 1; accent-color: var(--gold); height: 36px; }
-.wager b { font-size: 30px; min-width: 90px; text-align: right; color: var(--gold); }
+.stake { display: flex; align-items: center; gap: 14px; margin: 8px 0; }
+.stake input { flex: 1; accent-color: var(--gold); height: 36px; }
+.stake b { font-size: 30px; min-width: 90px; text-align: right; color: var(--gold); }
 .wq { gap: 8px; } .wq .btn { flex: 1; padding: 12px 6px; font-size: 16px; }
 .qmedia { display: flex; justify-content: center; } .qmedia > * { max-width: 100%; max-height: 30vh; border-radius: 14px; }
 .pans.two { grid-template-columns: 1fr; min-height: 200px; }
@@ -116,7 +116,7 @@ html.fj-unstick, html.fj-unstick body, html.fj-unstick .kp, html.fj-unstick .kp 
 .pw.on { border-color: var(--gold); background: rgba(255, 210, 63, .2); }
 .pw[disabled]:not(.on) { opacity: .35; }
 
-/* Bluff (Mystery Box, Bible Bluff): big answer cards with a heart. */
+/* Decoy games (Mystery Box, Spot the Real One): big answer cards with a heart. */
 .bcards { display: flex; flex-direction: column; gap: 10px; }
 .bcard { display: flex; align-items: center; gap: 10px; background: var(--card2); border-radius: 16px; padding: 16px 12px 16px 18px; min-height: 64px; font-size: 21px; font-weight: 700; cursor: pointer; transition: transform .1s; }
 .bcard:active { transform: scale(.98); }

@@ -36,7 +36,7 @@ export interface Settings {
   teams: TeamMode;
   units: 'imperial' | 'metric';
   translation: 'KJV' | 'WEB';
-  divineName: 'Jehovah' | 'Yahweh' | 'GOD';
+  divineName: 'Jehovah' | 'Yahweh';
   /** Doodle Duel draw time in seconds; 0 = until everyone submits. */
   doodleTime: 0 | 60 | 80;
   /** Packs turned off, per game key. New packs are on by default. */

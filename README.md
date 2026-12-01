@@ -6,9 +6,9 @@ The TV (or laptop) shows the game. Everyone plays from their phone or iPad, with
 
 | | Game | How it plays | Players |
 |---|---|---|---|
-| 🏎️ | **PartyKart** | 3D kart race on the TV; each phone is a landscape gamepad (steer, gas, brake, item). Meadow and Beach tracks, 3 laps, themed items, CPU karts fill the grid to 4. | 1–8 per race |
-| 🧠 | **Family Trivia** | Age-matched questions (Kids, Teens and Adults each get their own in the same round). 3 rounds of 3 with a category vote before each, streak bonus, -100 for wrong answers in round 3, one 50/50, Double and Steal each, a wager on question 10, and **Know Your Family** ("Who said this?" from lobby answers). Picture and sound questions. | 1+ |
-| 📦 | **Mystery Box** | Weird-but-true facts with a blank. Everyone writes a convincing fake (or taps **Lie for me**), then votes for the truth. 6 rounds, final ×3, likes (+100), family rounds 3 and 6 from lobby answers, one-by-one reveal. | 2+ |
+| 🏎️ | **PartyKart** | 3D kart race on the TV; each phone is a landscape gamepad (steer, gas, brake, item). Meadow and Beach tracks, 3 laps, themed items (the homing item is a silly acorn bonk or crab pinch), CPU karts fill the grid to 4, and a race announcer. | 1–8 per race |
+| 🧠 | **Family Trivia** | Age-matched questions (Kids, Teens and Adults each get their own in the same round). 3 rounds of 3 with a category vote before each, streak bonus, -100 for wrong answers in round 3, one 50/50, Double and Swap each (Swap trades your score on that question with the leader's), a **Confidence Round** on question 10, and **Know Your Family** ("Who said this?" from lobby answers). Picture and sound questions. | 1+ |
+| 📦 | **Mystery Box** | Weird-but-true facts with a blank. Everyone writes a believable decoy (or taps **Decoy for me**), then votes for the real answer. 6 rounds, final ×3, likes (+100), family rounds 3 and 6 from lobby answers, one-by-one reveal. | 2+ |
 | 🎨 | **Doodle Duel** | Everyone draws the same silly prompt on their phone, then votes for the best drawing. | 2+ |
 | ✏️ | **Sketch & Guess** | One player draws, streamed live to the TV. Everyone else races to type the word. | 2+ |
 | 👉 | **Most Likely To** | Vote for the player who fits the prompt. Match the majority to score. | 2+ |
@@ -16,7 +16,7 @@ The TV (or laptop) shows the game. Everyone plays from their phone or iPad, with
 | 📖 | **Bible Trivia** | Same rules as Family Trivia, with Bible questions, plus a memory verse bonus when verses are approved. | 1+ |
 | 📜 | **Finish the Verse** | Pick the right ending to a KJV verse. | 1+ |
 | 🗣️ | **Who Said It?** | Famous Bible quotes: pick the speaker. | 1+ |
-| 🐑 | **Bible Bluff** | Real (and odd) Bible details with a blank. Same rules as Mystery Box; the reveal shows the verse, reference and a short recap. | 2+ |
+| 🔍 | **Spot the Real One** | Real (and odd) Bible details with a blank. Same rules as Mystery Box; decoys are labeled as decoys on reveal, and every round ends on the real verse, its reference and a 2-line recap. | 2+ |
 | 🕊️ | **Bible Sketch** | Sketch & Guess with Bible words. | 2+ |
 | ⏳ | **Bible Timeline** | Tap four Bible events into the order they happened. | 1+ |
 
@@ -36,7 +36,7 @@ npm run dev          # builds the TV + phone apps, then wrangler dev on port 878
 
 **Who controls the game:** the TV does (click a game card; Skip / End game in the footer). The first player to join is the **party leader 👑** and can also pick games, skip and end from their phone.
 
-**Settings (⚙️ on the TV lobby):** teams (off, Kids vs Adults, random, players choose), Doodle Duel draw time, units, Bible translation (KJV/WEB), divine name, content packs per game, and family content (facts, inside jokes, drawing words, prompts). The TV remembers these, and which questions it has already shown, in its browser storage and hands them to each new room.
+**Settings (⚙️ on the TV lobby):** teams (off, Kids vs Adults, random, players choose), Doodle Duel draw time, units, Bible translation (KJV/WEB), divine name (Jehovah or Yahweh, default Jehovah; published verse text is never changed), content packs per game, and family content (facts, inside jokes, drawing words, prompts). The TV remembers these, and which questions it has already shown, in its browser storage and hands them to each new room.
 
 **In the lobby, phones** answer secret questions (used by later games' family rounds), pick a team when teams are "players choose", add family content, and send emoji reactions that float up on the TV.
 
@@ -51,15 +51,16 @@ npm test                 # typecheck, engine unit tests, build, then bots / edge
 npm run test:browser       # Playwright: TV + 3 phones through every game; needs a fast-timer server, see the top of test/browser_test.py; screenshots in test/shots
 npm run test:kart-browser  # Playwright: PartyKart with touch phones: two-thumb gamepad, input reaches the TV race (landscape and rotation-locked portrait), pinch/double-tap zoom guard (one phone imitates iOS zoom), Fix zoom, relay, full race
 npm run test:draw          # Playwright: drawing pads start blank in every new game
-npm run test:trivia        # Playwright: TV + 3 phones play a whole Family Trivia game (votes, power-ups, Know Your Family, wager)
-npm run test:bluff         # Playwright: TV + 3 phones play a whole Mystery Box game (Lie for me, typed truth, likes, family round, host hide, reveal, Hoot)
+npm run test:trivia        # Playwright: TV + 3 phones play a whole Family Trivia game (votes, power-ups, Know Your Family, Confidence Round, Kids-only read-aloud)
+npm run test:decoy         # Playwright: TV + 3 phones play a whole Mystery Box game (Decoy for me, typed truth, likes, family round, host hide, reveal, Hoot)
+npm run content:filter     # writes content/FILTER_REPORT.md: sample content flagged for review, with suggested rewrites (changes nothing)
 ```
 
 ## Art
 
 Every picture in the apps is a named slot. Until its art exists, a slot shows a labelled placeholder with its key and size. To add art, save a file named by its key into `art/` (for example `art/owl/owl.wave.png`) and rebuild; no code changes. Sound works the same way: `snd.question.<id>` for sound questions (content ids with slashes use dots in the key).
 
-**Hoot's voice.** Every line the owl says is a file-named slot: drop `art/voice/owl_lobby_001.wav` (or any name from `art/VOICE_LINES.csv`, the full script with text) and rebuild. Questions are `owl_q_<content id with / as _>.wav`. Until a file exists, a **stand-in** text-to-speech voice (the browser's own voices) reads the line; it's marked `STAND-IN VOICE` in `packages/ui/src/voice/hoot.ts`. `npm run art:manifest` writes `art/MANIFEST.csv` (key, size, format, where used, prompt column) and lists which slots are still empty. See `art/README.md`.
+**Hoot's voice.** Every line the owl says is a file-named slot: drop `art/voice/owl_lobby_001.wav` (or any name from `art/VOICE_LINES.csv`, the full script with text) and rebuild. Questions are `owl_q_<content id with / as _>.wav`: trivia is read aloud only when a Kids player is in the room, and then only the Kids question (Teens and Adults questions stay on screen, and only Kids questions are in the actor's script). The PartyKart announcer (same actor, separate files) is `announcer_kart_001.wav` and up. Until a file exists, a **stand-in** text-to-speech voice (the browser's own voices) reads the line; it's marked `STAND-IN VOICE` in `packages/ui/src/voice/hoot.ts`. `npm run art:manifest` writes `art/MANIFEST.csv` (key, size, format, where used, prompt column) and lists which slots are still empty. See `art/README.md`.
 
 ## How it's built
 

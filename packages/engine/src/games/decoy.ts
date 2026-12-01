@@ -1,23 +1,23 @@
-// Bluffing game (Mystery Box, Bible Bluff): everyone writes a fake answer, then votes for the
-// real one. Owner's Phase 5 rules (HANDOFF.md): 6 rounds, final round ×3, Lie for me, likes,
-// family rounds 3 and 6 from lobby answers, typed truth = +500 then write a fake, host hides fakes,
+// Decoy game (Mystery Box, Spot the Real One): everyone writes a made-up answer (a decoy), then
+// votes for the real one. Owner's Phase 5 rules (HANDOFF.md): 6 rounds, final round ×3, Decoy for me,
+// likes, family rounds 3 and 6 from lobby answers, typed truth = +500 then write a decoy, host hides decoys,
 // one-by-one reveal with the truth last.
-import type { BluffItem, Served } from '@famjam/content';
+import type { DecoyItem, Served } from '@famjam/content';
 import type { GameEngine } from '../types.ts';
 import { shuffle, norm, sub } from '../util.ts';
 import type { GameMeta } from './meta.ts';
 
-export interface BluffCfg extends GameMeta {
-  rounds?: number; writeTime?: number; content: Served<BluffItem>[];
+export interface DecoyCfg extends GameMeta {
+  rounds?: number; writeTime?: number; content: Served<DecoyItem>[];
   /** Lobby answers whose content id starts with this feed the family rounds (3 and 6). */
   lobbyPrefix?: string;
 }
 
-export const FIND = 1000, FOOL = 500, TRUTH = 500, LIKE = 100, FINAL_X = 3;
+export const FIND = 1000, PICKED = 500, TRUTH = 500, LIKE = 100, FINAL_X = 3;
 export const FAMILY_ROUNDS = [3, 6];
 const VOTE_TIME = 30000, STEP_TIME = 3000, TRUTH_TIME = 6000, BOARD_TIME = 6000;
 
-type Prompt = BluffItem & { id: string | null };
+type Prompt = DecoyItem & { id: string | null };
 interface Option { id: string; text: string; authors: string[]; truth: boolean; hidden: boolean }
 interface Fam { pid: string; key: string; q: string; a: string }
 interface S {
@@ -25,19 +25,19 @@ interface S {
   prompts: Prompt[];
   fam: Fam | null; used: string[];
   writes: Record<string, string>; truthers: string[]; votes: Record<string, string>; likes: Record<string, string>;
-  /** Lie for me: the current round's suggestion list and how far each player has got through it. */
-  lies: string[]; lieAt: Record<string, number>; suggest: Record<string, string>;
+  /** Decoy for me: the current round's suggestion list and how far each player has got through it. */
+  ideas: string[]; ideaAt: Record<string, number>; suggest: Record<string, string>;
   options: Option[]; results: Record<string, number> | null; step: number;
 }
 
-export function makeBluff(cfg: BluffCfg): GameEngine<S> {
+export function makeDecoy(cfg: DecoyCfg): GameEngine<S> {
   const rounds = cfg.rounds || 6;
   return {
     init(api) {
       const withIds = cfg.content.map(x => ({ ...x, payload: { ...x.payload, id: x.id } as Prompt }));
       return {
         phase: 'intro', round: 0, endsAt: 0, duration: 0, prompts: api.draw(withIds, rounds), fam: null, used: [],
-        writes: {}, truthers: [], votes: {}, likes: {}, lies: [], lieAt: {}, suggest: {}, options: [], results: null, step: 0,
+        writes: {}, truthers: [], votes: {}, likes: {}, ideas: [], ideaAt: {}, suggest: {}, options: [], results: null, step: 0,
       };
     },
     bind(s, api) {
@@ -68,9 +68,9 @@ export function makeBluff(cfg: BluffCfg): GameEngine<S> {
         return f;
       }
 
-      /** Lie for me list: the prompt's own fakes first, then real answers borrowed from other prompts. */
-      function lieList(): string[] {
-        const own = shuffle([...(cur().lies || [])], api.rng);
+      /** Decoy for me list: the prompt's own decoys first, then real answers borrowed from other prompts. */
+      function decoyIdeas(): string[] {
+        const own = shuffle([...(cur().decoys || [])], api.rng);
         let borrowed: string[];
         if (s.fam) {
           // Family round: other players' answers to the same lobby question, then other prompts' answers.
@@ -87,8 +87,8 @@ export function makeBluff(cfg: BluffCfg): GameEngine<S> {
         s.round++;
         if (s.round > rounds) return api.end();
         s.fam = FAMILY_ROUNDS.includes(s.round) ? pickFamily() : null;
-        s.writes = {}; s.truthers = []; s.votes = {}; s.likes = {}; s.lieAt = {}; s.suggest = {}; s.options = []; s.results = null; s.step = 0;
-        s.lies = lieList();
+        s.writes = {}; s.truthers = []; s.votes = {}; s.likes = {}; s.ideaAt = {}; s.suggest = {}; s.options = []; s.results = null; s.step = 0;
+        s.ideas = decoyIdeas();
         setPhase('write', api.T(cfg.writeTime || 60000));
         api.timer(s.duration, 'vote');
       }
@@ -118,16 +118,16 @@ export function makeBluff(cfg: BluffCfg): GameEngine<S> {
           const o = s.options.find(x => x.id === oid);
           if (!o || o.hidden) continue;
           if (o.truth) { add(gained, pid, FIND * m); api.stat(pid, 'found', 1); }
-          else o.authors.forEach(a => { add(gained, a, FOOL * m); api.stat(a, 'fooled', 1); });
+          else o.authors.forEach(a => { add(gained, a, PICKED * m); api.stat(a, 'picked', 1); });
         }
         for (const [pid, oid] of Object.entries(s.likes)) likePoints(gained, pid, oid);
         s.results = gained;
-        // Fakes nobody picked go first, the most popular fake last before the truth.
+        // Decoys nobody picked go first, the most popular decoy last before the real answer.
         const votesFor = (o: Option) => Object.values(s.votes).filter(v => v === o.id).length;
-        const fakes = s.options.filter(o => !o.truth && !o.hidden).sort((a, b) => votesFor(a) - votesFor(b));
-        s.options = [...fakes, ...s.options.filter(o => o.truth), ...s.options.filter(o => o.hidden)];
+        const decoys = s.options.filter(o => !o.truth && !o.hidden).sort((a, b) => votesFor(a) - votesFor(b));
+        s.options = [...decoys, ...s.options.filter(o => o.truth), ...s.options.filter(o => o.hidden)];
         s.step = 0;
-        setPhase('reveal', api.T(fakes.length ? STEP_TIME : TRUTH_TIME));
+        setPhase('reveal', api.T(decoys.length ? STEP_TIME : TRUTH_TIME));
         api.timer(s.duration, 'step');
       }
 
@@ -164,16 +164,16 @@ export function makeBluff(cfg: BluffCfg): GameEngine<S> {
         onPlayerLeave() { if (s.phase === 'write' && everyoneWrote()) startVote(); else if (s.phase === 'vote' && allVoted()) reveal(); },
         onAction(pid, msg) {
           if (pid === author() && s.phase !== 'intro') return false;
-          if (s.phase === 'write' && msg.t === 'lie') {
-            if (!s.lies.length) return false;
-            const i = s.lieAt[pid] || 0;
-            s.suggest[pid] = s.lies[i % s.lies.length];
-            s.lieAt[pid] = i + 1;
+          if (s.phase === 'write' && msg.t === 'suggest') {
+            if (!s.ideas.length) return false;
+            const i = s.ideaAt[pid] || 0;
+            s.suggest[pid] = s.ideas[i % s.ideas.length];
+            s.ideaAt[pid] = i + 1;
           } else if (s.phase === 'write' && msg.t === 'write') {
             const text = String(msg.text || '').replace(/\s+/g, ' ').trim().slice(0, 40);
             if (!text) return false;
             if (isTruth(text)) {
-              // Knowing the answer: +500 at the reveal, then write a fake and skip the vote.
+              // Knowing the answer: +500 at the reveal, then write a decoy and skip the vote.
               if (s.truthers.includes(pid)) return false;
               s.truthers.push(pid); api.stat(pid, 'typedTruth', 1);
               delete s.writes[pid];
@@ -194,7 +194,7 @@ export function makeBluff(cfg: BluffCfg): GameEngine<S> {
           } else return false;
         },
         onHostAction(msg) {
-          // Kid-safety guard: the TV can hide a fake before (or during) the vote.
+          // Kid-safety guard: the TV can hide a decoy before (or during) the vote.
           if (s.phase !== 'vote' || msg.t !== 'hide') return false;
           const o = s.options.find(x => x.id === msg.id);
           if (!o || o.truth || o.hidden) return false;
@@ -204,7 +204,7 @@ export function makeBluff(cfg: BluffCfg): GameEngine<S> {
           if (allVoted()) reveal();
         },
         hostView() {
-          const v: any = { type: 'bluff', title: cfg.name, emoji: cfg.emoji, phase: s.phase, round: s.round, rounds, final: s.round === rounds, mult: mult(), endsAt: s.endsAt, duration: s.duration, blurb: cfg.blurb };
+          const v: any = { type: 'decoy', title: cfg.name, emoji: cfg.emoji, phase: s.phase, round: s.round, rounds, final: s.round === rounds, mult: mult(), endsAt: s.endsAt, duration: s.duration, blurb: cfg.blurb };
           if (s.phase === 'intro') return v;
           const c = cur();
           v.prompt = c.q;
@@ -233,12 +233,12 @@ export function makeBluff(cfg: BluffCfg): GameEngine<S> {
           return v;
         },
         playerView(pid) {
-          const v: any = { type: 'bluff', phase: s.phase, round: s.round, rounds, final: s.round === rounds, mult: mult(), endsAt: s.endsAt, duration: s.duration };
+          const v: any = { type: 'decoy', phase: s.phase, round: s.round, rounds, final: s.round === rounds, mult: mult(), endsAt: s.endsAt, duration: s.duration };
           if (s.phase === 'intro') return v;
           v.prompt = cur().q;
           if (pid === author()) return { ...v, sitOut: true };
           const truther = s.truthers.includes(pid);
-          if (s.phase === 'write') Object.assign(v, { submitted: s.writes[pid] || null, knew: truther, suggest: s.suggest[pid] || null, canLie: s.lies.length > 0 });
+          if (s.phase === 'write') Object.assign(v, { submitted: s.writes[pid] || null, knew: truther, suggest: s.suggest[pid] || null, canSuggest: s.ideas.length > 0 });
           if (s.phase === 'vote') Object.assign(v, {
             options: truther ? [] : optionsFor(pid), voted: s.votes[pid] || null, knew: truther,
             likeable: shown().filter(o => !o.authors.includes(pid)).map(o => ({ id: o.id, text: o.text })), liked: s.likes[pid] || null,

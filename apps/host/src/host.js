@@ -68,17 +68,22 @@ import { startKart } from './kart3d.ts';
   function triviaSound(v) {
     const k = `trivia|${v.qn}|${v.phase}`;
     if (v.phase === 'vote') return say(k, [['owl_trivia_001']]);
-    if (v.phase === 'wager') return say(k, [['owl_trivia_003']]);
+    if (v.phase === 'confidence') return say(k, [['owl_trivia_003']]);
     if (v.phase !== 'question') return;
-    const cards = v.cards, c = cards[0];
-    const read = c.kind === 'kyf' ? [['owl_trivia_004']] : cards.length === 1 && c.voice ? [[FJ.questionLine(c.voice), c.q]] : [['owl_trivia_002']];
+    // Read-aloud only when a Kids player is in the room: Hoot reads the Kids question (actor's voice,
+    // stand-in until the take exists). Teens/Adults questions stay on screen, no voice (owner decision).
+    const cards = v.cards, c = cards[0], kids = cards.find(x => x.tier === 'easy');
+    const read = c.kind === 'kyf' ? [['owl_trivia_004']] : kids && kids.voice ? [[FJ.questionLine(kids.voice), kids.q]] : cards.length > 1 ? [['owl_trivia_002']] : [];
     say(k, [...read, ...cards.map(x => x.snd).filter(Boolean).map(sndLine)]);
   }
-  function bluffVoice(v) {
-    const k = `bluff|${v.round}|${v.phase}|${v.phase === 'reveal' && v.options && v.options[v.step] && v.options[v.step].truth ? 'truth' : ''}`;
-    if (v.phase === 'write') say(k, [...(v.final ? [['owl_bluff_003']] : []), ...(v.voice ? [[FJ.questionLine(v.voice), v.prompt.replace(/_+/g, 'blank')]] : [])]);
-    else if (v.phase === 'vote') say(k, [['owl_bluff_001']]);
-    else if (v.phase === 'reveal' && k.endsWith('truth')) say(k, [['owl_bluff_002']]);
+  // Players' answers can't have a recorded file, so Hoot's dramatic reading of them is always the
+  // STAND-IN VOICE (text-to-speech). They are read as "answers", never anything else.
+  const LIVE = 'owl_live';
+  function decoyVoice(v) {
+    if (v.phase === 'write') return say(`decoy|${v.round}|write`, [...(v.final ? [['owl_decoy_003']] : []), ...(v.voice ? [[FJ.questionLine(v.voice), v.prompt.replace(/_+/g, 'blank')]] : [])]);
+    if (v.phase === 'vote') return say(`decoy|${v.round}|vote`, [['owl_decoy_001']]);
+    const o = v.phase === 'reveal' && v.options && v.options[v.step];
+    if (o) say(`decoy|${v.round}|reveal|${v.step}`, o.truth ? [['owl_decoy_002'], [LIVE, o.text]] : [[LIVE, o.text]]);
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-snd]'); if (b) FJ.hoot(FJ.slotKey(b.dataset.snd), '', { interrupt: true }); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-hide]'); if (b) { FJ.unlockAudio(); socket.emit('hostact', { t: 'hide', id: b.dataset.hide }); } });
@@ -159,11 +164,11 @@ import { startKart } from './kart3d.ts';
 
     // Family Trivia and Bible Trivia (packages/engine/src/games/trivia.ts).
     trivia(v) {
-      const tag = v.bonus ? '⭐ Bonus question' : v.final ? '💰 Final question' : v.phase === 'vote' ? `Round ${v.round} of 3` : v.qn ? `Round ${v.round} · Question ${v.qn} of ${v.questions}` : '';
+      const tag = v.bonus ? '⭐ Bonus question' : v.final ? '🎯 Confidence Round' : v.phase === 'vote' ? `Round ${v.round} of 3` : v.qn ? `Round ${v.round} · Question ${v.qn} of ${v.questions}` : '';
       const extra = (tag ? `<span class="pill" style="font-size:20px">${tag}</span>` : '') + (v.phase === 'question' ? `<span class="pill" style="font-size:20px">✋ ${v.answered}/${v.total} answered</span>` : '');
-      $header.innerHTML = `<span style="font-size:34px">${esc(v.emoji)}</span><span class="title">${esc(v.title)}</span><span class="grow"></span>${extra}${['question', 'vote', 'wager'].includes(v.phase) ? timerHtml(v) : ''}`;
+      $header.innerHTML = `<span style="font-size:34px">${esc(v.emoji)}</span><span class="title">${esc(v.title)}</span><span class="grow"></span>${extra}${['question', 'vote', 'confidence'].includes(v.phase) ? timerHtml(v) : ''}`;
       if (v.phase === 'intro') {
-        const how = v.bible ? '👶 Kids · 🧑 Teens · 🧓 Adults · 3 rounds · power-ups · a wager to finish' : '👶 Kids · 🧑 Teens · 🧓 Adults each get their own questions · power-ups · a wager to finish';
+        const how = v.bible ? '👶 Kids · 🧑 Teens · 🧓 Adults · 3 rounds · power-ups · a Confidence Round to finish' : '👶 Kids · 🧑 Teens · 🧓 Adults each get their own questions · power-ups · a Confidence Round to finish';
         $main.innerHTML = introHtml(v, how) + (v.memory ? `<div class="tmem"><div class="muted">Memory verse · ${esc(v.memory.translation)}</div><div class="mtext">“${esc(v.memory.text)}”</div><b>${esc(v.memory.ref)}</b></div>` : '');
         return;
       }
@@ -173,16 +178,16 @@ import { startKart } from './kart3d.ts';
           <div class="muted" style="font-size:22px">${v.voted}/${v.total} voted</div></div>`;
         return;
       }
-      if (v.phase === 'wager') {
-        $main.innerHTML = `<div class="center grow" style="gap:26px"><div class="ge" style="font-size:110px">💰</div><div class="huge">Final question: place your bets!</div>
+      if (v.phase === 'confidence') {
+        $main.innerHTML = `<div class="center grow" style="gap:26px"><div class="ge" style="font-size:110px">🎯</div><div class="huge">Confidence Round!</div>
           <div class="pill" style="font-size:28px;padding:12px 24px">${esc(v.cat.emoji)} ${esc(v.cat.label)}</div>
-          <div class="big muted">Bet on your phone: right wins your bet, wrong loses it.</div>
-          <div class="donechips">${v.betting.map(p => avatar(p, p.done ? '' : 'no')).join('')}</div></div>`;
+          <div class="big muted">How sure are you? Choose your points on your phone: right adds them, wrong takes them away.</div>
+          <div class="donechips">${v.staking.map(p => avatar(p, p.done ? '' : 'no')).join('')}</div></div>`;
         return;
       }
       const reveal = v.phase === 'reveal';
       const multi = v.cards.length > 1;
-      const POW = { fifty: '✂️', double: '2×', steal: '🦝' };
+      const POW = { fifty: '✂️', double: '2×', swap: '🔄' };
       const cards = v.cards.map(c => `<div class="qcard${multi ? ' multi' : ''}">
           <div class="row" style="gap:8px">${c.label ? `<span class="pill tier">${c.label === 'Kids' ? '👶' : c.label === 'Teens' ? '🧑' : '🧓'} ${esc(c.label)}</span>` : ''}${c.snd ? `<button class="btn ghost" data-snd="${esc(c.snd)}">🔊 Replay</button>` : ''}</div>
           ${c.img ? `<div class="tmedia">${FJ.artHtml(c.img, 'Picture')}</div>` : ''}
@@ -198,24 +203,24 @@ import { startKart } from './kart3d.ts';
       const body = `<div class="col grow" style="gap:14px;min-height:0"><div class="row" style="gap:10px;flex-wrap:wrap">${top}</div><div class="qwrap" style="grid-template-columns:repeat(${v.cards.length},1fr)">${cards}</div></div>`;
       if (reveal) {
         const gains = Object.fromEntries(v.results.filter(r => r.gained > 0).map(r => [r.id, r.gained]));
-        const notes = v.results.filter(r => r.stolen || (r.gained < 0)).map(r => `<div class="tnote">${avatar(r)} ${esc(r.name)} ${r.stolen > 0 ? `stole ${r.stolen} 🦝` : r.stolen < 0 ? `lost ${-r.stolen} to a steal` : `${r.gained}`}</div>`).join('');
+        const notes = v.results.filter(r => (r.power === 'swap' && r.swapWith) || r.gained < 0).map(r => `<div class="tnote">${avatar(r)} ${esc(r.name)} ${r.power === 'swap' && r.swapWith ? `🔄 swapped scores with ${avatar(r.swapWith)} ${esc(r.swapWith.name)}` : `${r.gained}`}</div>`).join('');
         $main.innerHTML = `<div class="split">${body}<div class="col" style="gap:12px;min-height:0">${boardHtml(v.board, v.final ? 'Final standings' : 'Leaderboard', gains)}${notes}</div></div>`;
       } else $main.innerHTML = body;
       triviaSound(v);
     },
 
-    bluff(v) {
+    decoy(v) {
       header(v, v.final ? '<span class="pill" style="background:var(--gold);color:var(--bg1)">Final round ×3</span>' : '');
-      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '✍️ Write a convincing fake · 🗳️ Find the truth · 🤍 Like the funniest fake · Final round ×3'); return; }
-      bluffVoice(v);
+      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '✍️ Write a decoy that sounds real · 🗳️ Spot the real answer · 🤍 Like the funniest decoy · Final round ×3'); return; }
+      decoyVoice(v);
       const prompt = `<div class="prompt">${esc(v.prompt).replace('____', '<span style="color:var(--gold)">_____</span>')}</div>`;
-      const box = (open, cls = '') => `<div class="bbox ${cls}">${FJ.artHtml(open ? 'bluff.box.open' : 'bluff.box.closed', open ? 'The truth!' : 'Mystery box')}</div>`;
+      const box = (open, cls = '') => `<div class="bbox ${cls}">${FJ.artHtml(open ? 'mystery.box.open' : 'mystery.box.closed', open ? 'The real one!' : 'Mystery box')}</div>`;
       const fam = v.family ? `<div class="pill bfam">${avatar(v.family)} Family round: <b>${esc(v.family.name)}</b> sits this one out</div>` : '';
       const knew = v.truthers && v.truthers.length ? `<div class="pill bknew">😮 ${v.truthers.map(p => avatar(p)).join('')} ${v.truthers.length === 1 ? 'knows' : 'know'} the real answer!</div>` : '';
       const chips = () => { const done = new Set(v.done || []); return `<div class="donechips">${state.players.filter(p => p.connected && (!v.family || p.id !== v.family.id)).map(p => avatar(p, done.has(p.id) ? '' : 'no')).join('')}</div>`; };
-      if (v.phase === 'write') { $main.innerHTML = `<div class="center grow" style="gap:22px">${box(false, 'shake')}${prompt}${fam}<div class="big muted">Write a fake answer on your device!</div>${knew}${chips()}</div>`; return; }
+      if (v.phase === 'write') { $main.innerHTML = `<div class="center grow" style="gap:22px">${box(false, 'shake')}${prompt}${fam}<div class="big muted">Write a decoy on your device!</div>${knew}${chips()}</div>`; return; }
       if (v.phase === 'vote') {
-        // The TV can hide an unkind fake before the vote (kid-safety guard). Every option gets the
+        // The TV can hide an unkind decoy before the vote (kid-safety guard). Every option gets the
         // same small button, so it doesn't point at the truth.
         $main.innerHTML = `<div class="center grow" style="gap:20px">${prompt}${fam}<div class="blist" style="width:100%">${v.options.filter(o => !o.hidden).map((o, i) => `<div class="bopt" style="animation-delay:${i * 60}ms">${esc(o.text)}<button class="bhide" data-hide="${o.id}" title="Hide this answer">✕</button></div>`).join('')}</div>
           <div class="big muted" style="font-size:24px">Which one is real? Vote on your device.</div>${chips()}</div>`;
@@ -223,8 +228,8 @@ import { startKart } from './kart3d.ts';
       }
       const shown = v.options, n = shown.length, step = v.step;
       const card = (o, big) => `<div class="bopt ${o.truth ? 'truth' : ''} ${big ? 'bstage' : 'small'}">${o.truth ? '✅ ' : ''}${esc(o.text)}${o.likes ? `<span class="blikes">❤️ ${o.likes}</span>` : ''}
-          <div class="who">${o.truth ? '<b>THE TRUTH</b>' : o.authors.length ? `Written by ${o.authors.map(a => avatar(a) + ' ' + esc(a.name)).join(', ')}` : ''}</div>
-          <div class="who">${o.voters.length ? `${o.truth ? 'Found it:' : 'Fooled:'} ${o.voters.map(a => avatar(a)).join('')}` : o.truth ? 'Nobody found it!' : 'Nobody fell for it'}</div></div>`;
+          <div class="who">${o.truth ? '<b>THE REAL ONE</b>' : `<b>DECOY</b>${o.authors.length ? ` by ${o.authors.map(a => avatar(a) + ' ' + esc(a.name)).join(', ')}` : ''}`}</div>
+          <div class="who">${o.voters.length ? (o.truth ? `Found it: ${o.voters.map(a => avatar(a)).join('')}` : `${o.voters.length} picked ${o.authors.length > 1 ? 'their' : 'your'} decoy: ${o.voters.map(a => avatar(a)).join('')}`) : o.truth ? 'Nobody found it!' : 'Nobody picked it'}</div></div>`;
       const explain = () => {
         if (v.verse || v.ref || v.recap) return `<div class="bwhy">${v.verse ? `<div class="tquote">“${esc(v.verse)}”</div>` : ''}${v.ref ? `<div class="muted">${esc(v.ref)}</div>` : ''}${v.recap ? `<div>${esc(v.recap)}</div>` : ''}</div>`;
         return v.why ? `<div class="bwhy">${esc(v.why)}</div>` : '';
@@ -235,7 +240,7 @@ import { startKart } from './kart3d.ts';
       }
       const cur = shown[step], isTruth = cur.truth;
       $main.innerHTML = `<div class="center grow" style="gap:18px">${box(isTruth, isTruth ? 'burst' : 'shake')}${prompt}
-        <div class="breveal" data-step="${step}">${card(cur, true)}</div>${isTruth ? explain() : `<div class="muted">Answer ${step + 1} of ${n - 1} fakes…</div>`}
+        <div class="breveal" data-step="${step}">${card(cur, true)}</div>${isTruth ? explain() : `<div class="muted">Answer ${step + 1} of ${n}…</div>`}
         ${step ? `<div class="bdone">${shown.slice(0, step).map(o => `<span class="pill">${esc(o.text)}</span>`).join('')}</div>` : ''}</div>`;
     },
 

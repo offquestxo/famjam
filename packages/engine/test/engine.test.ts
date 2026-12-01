@@ -39,7 +39,7 @@ describe('all 13 games', () => {
   it('the host saw every phase type', () => {
     const sim = party();
     for (const g of GAMES) playGame(sim, g.key);
-    for (const k of ['quiz:question', 'quiz:reveal', 'bluff:write', 'bluff:vote', 'bluff:reveal', 'doodle:draw', 'doodle:vote',
+    for (const k of ['quiz:question', 'quiz:reveal', 'decoy:write', 'decoy:vote', 'decoy:reveal', 'doodle:draw', 'doodle:vote',
       'sketch:draw', 'sketch:reveal', 'timeline:order', 'mostlikely:vote', 'guesstimate:guess', 'kart:', 'final:',
       'kartIn', 'sketch', 'sketchSync', 'doodles']) expect(sim.seen, k).toContain(k);
   });
@@ -117,7 +117,7 @@ describe('room rules', () => {
     expect(r.state.state).toBe('lobby');
   });
 
-  it('typing the truth in a bluff round counts as knowing it, then asks for a fake', () => {
+  it('typing the real answer in a decoy round counts as knowing it, then asks for a decoy', () => {
     const sim = party();
     sim.start('mystery-box');
     sim.now = sim.state.timers[0].at; sim.send({ t: 'tick', now: sim.now });
@@ -154,10 +154,10 @@ describe('room rules', () => {
 });
 
 describe('no tells in multiple choice', () => {
-  it('Mystery Box shows the real answer and the fakes the same way', () => {
+  it('Mystery Box shows the real answer and the decoys the same way', () => {
     const sim = party(7);
     sim.start('mystery-box');
-    // Bots type lowercase fakes; content answers are stored lowercase too.
+    // Bots type lowercase decoys; content answers are stored lowercase too.
     for (let i = 0; i < 200 && sim.hostView().phase !== 'vote'; i++) {
       let acted = false; for (const b of sim.bots) acted = sim.act(b) || acted;
       if (!acted) { sim.now = Math.max(sim.now, nextAlarm(sim.state)); sim.send({ t: 'tick', now: sim.now }); }

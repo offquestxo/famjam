@@ -2,7 +2,7 @@
 // socket the React shell and the legacy game screens share, and plugs in avatar art.
 import '@famjam/ui/common.js';
 import { hostSocket, qrDataUrl } from '@famjam/ui';
-import { artUrl, artHtml, avatarKey, slotKey, hoot, hootStop, hootLog, questionLine } from '@famjam/ui/react';
+import { artUrl, artHtml, avatarKey, slotKey, hoot, hootStop, hootLog, announce, questionLine } from '@famjam/ui/react';
 
 const FJ = (window as any).FJ;
 FJ.socket = hostSocket();
@@ -15,6 +15,7 @@ FJ.slotUrl = (k: string) => artUrl(slotKey(k));
 FJ.hoot = hoot;
 FJ.hootStop = hootStop;
 FJ.hootLog = hootLog;
+FJ.announce = announce;
 FJ.questionLine = questionLine;
 FJ.slotKey = slotKey;
 export const socket = FJ.socket as { on(evt: string, fn: (d: any) => void): unknown; emit(evt: string, data?: unknown, ack?: (d: any) => void): void };

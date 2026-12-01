@@ -72,19 +72,19 @@ export class Sim {
       case 'quiz': if (v.phase === 'question' && v.chosen == null) return act({ t: 'answer', choice: Math.floor(this.rand() * v.options.length) }); break;
       case 'trivia':
         if (v.phase === 'vote' && !v.myVote) return act({ t: 'vote', cat: rnd<any>(v.choices).id });
-        if (v.phase === 'wager' && v.bet == null) return act({ t: 'wager', n: Math.floor(this.rand() * v.max) });
+        if (v.phase === 'confidence' && v.stake == null) return act({ t: 'confidence', n: Math.floor(this.rand() * v.max) });
         if (v.phase === 'question' && v.chosen == null && !v.sitOut && !v.waiting) {
           // Sometimes use a power-up first (same phase, so this bot acts again for the answer).
           if (!v.armed && v.powers.length && this.rand() < 0.3) {
             const k = rnd<string>(v.powers);
-            if (!(k === 'steal' && !v.canSteal) && !(k === 'fifty' && v.options.length <= 2)) { this.send({ t: 'act', now: this.now, pid: bot.pid, msg: { t: 'power', kind: k } }); return true; }
+            if (!(k === 'swap' && !v.canSwap) && !(k === 'fifty' && v.options.length <= 2)) { this.send({ t: 'act', now: this.now, pid: bot.pid, msg: { t: 'power', kind: k } }); return true; }
           }
           const ok = v.options.map((_: unknown, i: number) => i).filter((i: number) => !v.hidden.includes(i));
           return act({ t: 'answer', choice: rnd<number>(ok) });
         }
         break;
-      case 'bluff':
-        if (v.phase === 'write' && !v.submitted && !v.sitOut) return act({ t: 'write', text: 'zzfake ' + bot.name + v.round });
+      case 'decoy':
+        if (v.phase === 'write' && !v.submitted && !v.sitOut) return act({ t: 'write', text: 'zzdecoy ' + bot.name + v.round });
         if (v.phase === 'vote' && !v.voted && v.options.length) return act({ t: 'vote', id: rnd<any>(v.options).id });
         break;
       case 'doodle':

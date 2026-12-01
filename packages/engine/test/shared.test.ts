@@ -35,11 +35,11 @@ describe('host settings', () => {
 
   it('every view carries the settings; the TV is told to save them', () => {
     const sim = party();
-    const r = sim.send({ t: 'control', now: sim.now, by: HOST, msg: { t: 'settings', patch: { divineName: 'Jehovah' } } });
+    const r = sim.send({ t: 'control', now: sim.now, by: HOST, msg: { t: 'settings', patch: { divineName: 'Yahweh' } } });
     expect(r.effects.find(e => e.t === 'toHost' && e.evt === 'memory')).toBeTruthy();
     const v = views(sim.state, sim.now);
-    expect(v.host.settings.divineName).toBe('Jehovah');
-    expect(v.players[0].msg.settings.divineName).toBe('Jehovah');
+    expect(v.host.settings.divineName).toBe('Yahweh');
+    expect(v.players[0].msg.settings.divineName).toBe('Yahweh');
   });
 
   it('Doodle Duel draw time: 60 s, or no countdown until everyone submits', () => {

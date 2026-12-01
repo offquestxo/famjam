@@ -11,8 +11,9 @@ writeFileSync(join(root, 'MANIFEST.csv'), manifestCsv());
 
 // Hoot's script for the voice actor: every fixed line, then every question or prompt the owl reads.
 const read = [
-  ...LIBRARY.familyTrivia, ...LIBRARY.bibleTrivia,
-  ...LIBRARY.mysteryBox, ...LIBRARY.bibleBluff,
+  // Trivia: Kids questions only (Teens/Adults questions are never read aloud).
+  ...[...LIBRARY.familyTrivia, ...LIBRARY.bibleTrivia].filter(x => x.ageTier === 'easy'),
+  ...LIBRARY.mysteryBox, ...LIBRARY.spotReal,
 ].map(x => ({ id: x.id, text: (x.payload as { q: string }).q.replace(/_+/g, 'blank'), game: x.game }));
 writeFileSync(join(root, 'VOICE_LINES.csv'), voiceScriptCsv(read));
 console.log(`Wrote art/VOICE_LINES.csv (${read.length} question lines + the fixed lines).`);

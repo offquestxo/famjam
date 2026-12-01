@@ -1,4 +1,4 @@
-// Family/Bible Trivia rules (HANDOFF.md, owner's Phase 4 decisions), on a fake room so
+// Family/Bible Trivia rules (HANDOFF.md, owner's Phase 4 decisions), on a test room so
 // every number can be checked exactly.
 import { describe, it, expect } from 'vitest';
 import type { MemoryVerse, QuizItem, Served } from '@famjam/content';
@@ -26,7 +26,7 @@ function room(n: number, opts: Partial<TriviaCfg> = {}, ages: Player['age'][] = 
     leaderboard: () => [...players].sort((a, b) => b.score - a.score).map(p => ({ id: p.id, name: p.name, avatar: p.avatar, emoji: p.emoji, color: p.color, age: p.age, score: p.score, connected: p.connected, team: p.team })),
     timer: (ms, key) => { timers.push({ at: now + ms, key }); }, clearTimers: () => { timers.length = 0; },
     toHost() {}, toPlayer() {}, end: () => { ended = true; }, blob: () => undefined, setBlob() {},
-    settings: { teams: 'off', units: 'metric', translation: 'WEB', divineName: 'GOD', doodleTime: 0, packsOff: {} },
+    settings: { teams: 'off', units: 'metric', translation: 'WEB', divineName: 'Jehovah', doodleTime: 0, packsOff: {} },
     draw: (items, k) => items.slice(0, k).map(x => x.payload),
     stat: (pid, key, v, mode = 'add') => { const st = stats[pid] || (stats[pid] = {}); st[key] = mode === 'add' ? (st[key] || 0) + v : st[key] === undefined ? v : Math[mode](st[key], v); },
   };
@@ -54,17 +54,17 @@ function room(n: number, opts: Partial<TriviaCfg> = {}, ages: Player['age'][] = 
 }
 
 describe('trivia shape', () => {
-  it('3 rounds of 3 with a category vote before each, then the wager finale, 10 questions', () => {
+  it('3 rounds of 3 with a category vote before each, then the Confidence Round, 10 questions', () => {
     const r = room(2);
     const seen: string[] = [];
     let last = '';
     for (let i = 0; i < 400 && !r.ended; i++) {
       const v = r.host();
-      const k = `${v.phase}${v.phase === 'vote' || v.phase === 'wager' ? '' : v.qn}`;
+      const k = `${v.phase}${v.phase === 'vote' || v.phase === 'confidence' ? '' : v.qn}`;
       if (k !== last && v.phase !== 'reveal') { seen.push(k); last = k; }
       r.tick();
     }
-    expect(seen).toEqual(['intro0', 'vote', 'question1', 'question2', 'question3', 'vote', 'question4', 'question5', 'question6', 'vote', 'question7', 'question8', 'question9', 'wager', 'question10']);
+    expect(seen).toEqual(['intro0', 'vote', 'question1', 'question2', 'question3', 'vote', 'question4', 'question5', 'question6', 'vote', 'question7', 'question8', 'question9', 'confidence', 'question10']);
     expect(r.ended).toBe(true);
   });
 
@@ -127,14 +127,14 @@ describe('power-ups', () => {
   it('each player has one of each, at most one per question, none in the finale', () => {
     const r = room(2);
     r.to('question', 1);
-    expect(r.view(0).powers).toEqual(['fifty', 'double', 'steal']);
+    expect(r.view(0).powers).toEqual(['fifty', 'double', 'swap']);
     expect(r.act(0, { t: 'power', kind: 'double' })).toBe(true);
     expect(r.act(0, { t: 'power', kind: 'fifty' })).toBe(false);
     r.act(0, { t: 'answer', choice: r.right(0) }); r.act(1, { t: 'answer', choice: r.right(1) });
     r.to('question', 2);
-    expect(r.view(0).powers).toEqual(['fifty', 'steal']);
+    expect(r.view(0).powers).toEqual(['fifty', 'swap']);
     expect(r.act(0, { t: 'power', kind: 'double' })).toBe(false);
-    r.to('wager'); r.act(0, { t: 'wager', n: 0 }); r.act(1, { t: 'wager', n: 0 });
+    r.to('confidence'); r.act(0, { t: 'confidence', n: 0 }); r.act(1, { t: 'confidence', n: 0 });
     expect(r.view(0).powers).toEqual([]);
     expect(r.act(0, { t: 'power', kind: 'fifty' })).toBe(false);
   });
@@ -158,32 +158,49 @@ describe('power-ups', () => {
     expect(r.act(0, { t: 'answer', choice: v.hidden[0] })).toBe(false);
   });
 
-  it('Steal: a right answer takes half of what the leader scores; the leader cannot steal', () => {
+  it('Swap: your score on the question and the leader\'s trade places; nobody takes points', () => {
     const r = room(3);
     r.to('question', 1);
     r.players[1].score = 5000; // leader
-    r.wait(1); // leader chosen at question start: re-enter the next question
+    r.act(0, { t: 'answer', choice: r.wrong(0) }); r.act(1, { t: 'answer', choice: r.wrong(1) }); r.act(2, { t: 'answer', choice: r.wrong(2) });
+    r.to('question', 2); // leader is chosen at question start
+    expect(r.view(1).canSwap).toBe(false);
+    expect(r.act(1, { t: 'power', kind: 'swap' })).toBe(false); // the leader can't swap
+    expect(r.view(0).canSwap).toBe(true);
+    expect(r.act(0, { t: 'power', kind: 'swap' })).toBe(true);
+    r.act(0, { t: 'answer', choice: r.wrong(0) }); r.act(1, { t: 'answer', choice: r.right(1) }); r.act(2, { t: 'answer', choice: r.right(2) });
+    expect(r.view(0).gained).toBe(1000); // got the leader's 1000
+    expect(r.view(1).gained).toBe(0);    // the leader got the swapper's 0
+    expect(r.view(0).swap).toEqual({ name: 'P1', before: 0 });
+    expect(r.view(1).swap).toEqual({ name: 'P0', before: 1000 });
+    expect(r.view(2).gained).toBe(1000);
+    expect(r.host().results.find((x: any) => x.id === 'p0').swapWith.name).toBe('P1');
+  });
+
+  it('Swap is off when you are tied for the lead, and can backfire when you beat the leader', () => {
+    const r = room(3);
+    r.to('question', 1);
+    r.players[0].score = 3000; r.players[1].score = 3000; r.players[2].score = 100;
     r.act(0, { t: 'answer', choice: r.wrong(0) }); r.act(1, { t: 'answer', choice: r.wrong(1) }); r.act(2, { t: 'answer', choice: r.wrong(2) });
     r.to('question', 2);
-    expect(r.view(1).canSteal).toBe(false);
-    expect(r.act(1, { t: 'power', kind: 'steal' })).toBe(false);
-    expect(r.act(0, { t: 'power', kind: 'steal' })).toBe(true);
-    r.act(0, { t: 'answer', choice: r.right(0) }); r.act(1, { t: 'answer', choice: r.right(1) }); r.act(2, { t: 'answer', choice: r.right(2) });
-    expect(r.view(1).gained).toBe(500);
-    expect(r.view(0).gained).toBe(1500);
-    expect(r.view(0).stolen).toBe(500);
-    expect(r.view(2).gained).toBe(1000);
+    expect(r.view(0).canSwap).toBe(false);
+    expect(r.view(1).canSwap).toBe(false);
+    r.act(2, { t: 'power', kind: 'swap' });
+    const leader = r.s.leader!, li = Number(leader.slice(1));
+    r.act(2, { t: 'answer', choice: r.right(2) }); r.act(li, { t: 'answer', choice: r.wrong(li) }); r.act(1 - li, { t: 'answer', choice: r.wrong(1 - li) });
+    expect(r.view(2).gained).toBe(0);
+    expect(r.view(li).gained).toBe(1000);
   });
 });
 
-describe('wager finale', () => {
-  it('bet up to your score (500 if lower); right wins the bet, wrong loses it', () => {
+describe('Confidence Round', () => {
+  it('put up to your score (500 if lower) on it; right adds it, wrong takes it away', () => {
     const r = room(3);
-    r.to('wager');
+    r.to('confidence');
     r.players[0].score = 2000; r.players[1].score = 100; r.players[2].score = 3000;
     expect(r.view(0).max).toBe(2000);
     expect(r.view(1).max).toBe(500);
-    r.act(0, { t: 'wager', n: 99999 }); r.act(1, { t: 'wager', n: 400 }); r.act(2, { t: 'wager', n: 1000 });
+    r.act(0, { t: 'confidence', n: 99999 }); r.act(1, { t: 'confidence', n: 400 }); r.act(2, { t: 'confidence', n: 1000 });
     const v = r.host();
     expect(v.phase).toBe('question');
     expect(v.final).toBe(true);

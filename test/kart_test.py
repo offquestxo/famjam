@@ -165,6 +165,9 @@ async def main():
                 await host.screenshot(path=f'{OUT}/kart_tv_results.png')
             await asyncio.sleep(1)
         check('race finishes with a podium', await host.locator('.tv-podium').count() > 0, f'{time.time() - t0:.0f}s')
+        said = [x['id'] for x in await host.evaluate('FJ.hootLog')]
+        want = ['announcer_kart_001', 'announcer_kart_003', 'announcer_kart_004']
+        check('announcer calls the race (countdown, winner, results)', all(w in said for w in want), str([w for w in want if w not in said]))
         check('gamepad gone after the race', await a.locator('.kp').count() == 0)
         check('zoom guard released after the race', not await a.evaluate("document.documentElement.classList.contains('fj-nozoom')"))
         await host.screenshot(path=f'{OUT}/kart_tv_final.png')

@@ -1,17 +1,17 @@
 // Family Trivia and Bible Trivia (HANDOFF.md sections 6 and 7, owner's Phase 4 rules).
 //
-//   intro → [vote → Q → reveal ×3] ×3 rounds → wager → Q10 → reveal (→ Bible bonus Q → reveal) → end
+//   intro → [vote → Q → reveal ×3] ×3 rounds → confidence → Q10 → reveal (→ Bible bonus Q → reveal) → end
 //
 // Each player gets a question for their age group (Kids / Teens / Adults), same points.
 // Before each round of 3 the players vote a category; Family Trivia also offers
 // "Know Your Family" ("Who said this?" from the lobby answers). Scoring: 500 for correct
 // + up to 500 for speed + streak bonus (+100 per answer in a row after the first, max
 // +300); -100 for a wrong answer in round 3. Power-ups (one of each per player, one per
-// question): 50/50, Double points, Steal (half of what the leader scores this question).
-// Q10 is the wager finale: bet up to your score (or 500), win or lose the bet.
+// question): 50/50, Double points, Swap (your score on this question trades places with the leader's).
+// Q10 is the Confidence Round: put up to your score (or 500) on it; right adds it, wrong takes it away.
 import type { MemoryVerse, QuizItem, Served, Tiered } from '@famjam/content';
 import type { Api, GameEngine, Player } from '../types.ts';
-import { shuffle, TIER_OF_AGE, TIER_LABEL, sub, size } from '../util.ts';
+import { shuffle, TIER_OF_AGE, TIER_LABEL, sub, size, fillDivine } from '../util.ts';
 import type { GameMeta } from './meta.ts';
 
 export interface TriviaCat { id: string; label: string; emoji: string }
@@ -28,12 +28,12 @@ export const QUESTIONS = 10;
 export const PER_ROUND = 3;
 export const Q_TIME = 30000;
 export const VOTE_TIME = 15000;
-export const WAGER_TIME = 20000;
+export const CONFIDENCE_TIME = 20000;
 export const REVEAL_TIME = 7000;
 export const STREAK_STEP = 100, STREAK_MAX = 300;
 export const PENALTY = 100;
-export const WAGER_FLOOR = 500;
-export const POWERS = ['fifty', 'double', 'steal'] as const;
+export const STAKE_FLOOR = 500;
+export const POWERS = ['fifty', 'double', 'swap'] as const;
 export type Power = typeof POWERS[number];
 export const KYF: TriviaCat = { id: 'kyf', label: 'Know Your Family', emoji: '👪' };
 const MIXED: TriviaCat = { id: 'mixed', label: 'Mixed bag', emoji: '🎲' };
@@ -49,7 +49,7 @@ interface Card {
 }
 interface Answer { choice: number; left: number }
 interface S {
-  phase: 'intro' | 'vote' | 'question' | 'reveal' | 'wager';
+  phase: 'intro' | 'vote' | 'question' | 'reveal' | 'confidence';
   q: number; endsAt: number; duration: number;
   tiers: string[]; activeTiers: string[];
   cat: string;
@@ -59,13 +59,13 @@ interface S {
   /** Know Your Family: the player who wrote the answer (sits the question out). */
   author: string | null;
   answers: Record<string, Answer>;
-  results: Record<string, { gained: number; correct: boolean; power: Power | null; stolen: number }>;
+  results: Record<string, { gained: number; correct: boolean; power: Power | null; swap: { with: string; before: number } | null }>;
   streak: Record<string, number>;
   powers: Record<string, Power[]>;
   armed: Record<string, Power>;
   fifty: Record<string, number[]>;
   leader: string | null;
-  wagers: Record<string, number>;
+  stakes: Record<string, number>;
   catRight: Record<string, Record<string, number>>;
   memory: MemoryVerse | null;
 }
@@ -79,7 +79,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
       return {
         phase: 'intro', q: 0, endsAt: 0, duration: 0, tiers: ['easy', 'medium', 'hard'], activeTiers: [],
         cat: 'mixed', choices: [], votes: {}, used: [], cards: {}, author: null,
-        answers: {}, results: {}, streak: {}, powers: {}, armed: {}, fifty: {}, leader: null, wagers: {}, catRight: {}, memory,
+        answers: {}, results: {}, streak: {}, powers: {}, armed: {}, fifty: {}, leader: null, stakes: {}, catRight: {}, memory,
       };
     },
     bind(s, api: Api) {
@@ -88,11 +88,13 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
       const setPhase = (p: S['phase'], ms: number) => { s.phase = p; s.duration = ms; s.endsAt = api.now + ms; };
       /** 1-3 (the round being voted on during a vote), 0 for the finale and bonus. */
       const round = () => (s.phase === 'vote' ? s.q / PER_ROUND + 1 : s.q <= QUESTIONS - 1 ? Math.ceil(s.q / PER_ROUND) : 0);
-      const isWager = () => s.q === QUESTIONS;
+      const isConfidence = () => s.q === QUESTIONS;
       const isBonus = () => s.q > QUESTIONS;
       const penaltyOn = () => s.q > PER_ROUND * 2 && s.q < QUESTIONS;
       const powersOf = (pid: string) => s.powers[pid] || (s.powers[pid] = [...POWERS]);
-      const wagerMax = (p: Player) => Math.max(p.score, WAGER_FLOOR);
+      /** Swap needs a leader ahead of you: not when you lead or are tied for the lead. */
+      const canSwap = (pid: string) => { const L = s.leader && api.player(s.leader), me = api.player(pid); return !!L && !!me && L.id !== pid && me.score < L.score; };
+      const stakeMax = (p: Player) => Math.max(p.score, STAKE_FLOOR);
       const players = () => api.connectedPlayers();
       const answering = () => players().filter(p => p.id !== s.author && cardFor(p));
 
@@ -115,7 +117,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
         return t.length ? t : [s.tiers[s.tiers.length - 1]];
       }
       function makeCard(it: Served<QuizItem>): Card {
-        const p = it.payload;
+        const p = fillDivine(it.payload, api.settings.divineName);
         const kind: Kind = p.kind === 'tf' || p.kind === 'pic' || p.kind === 'snd' ? p.kind : 'mc';
         let options: string[], pics: number[] | null = null;
         if (kind === 'tf') options = ['True', 'False'];
@@ -154,7 +156,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
         api.clearTimers();
         if (s.q === QUESTIONS) return s.memory && !isBonus() ? startQuestion() : api.end();
         if (s.q > QUESTIONS) return api.end();
-        if (s.q === QUESTIONS - 1) return startWager();
+        if (s.q === QUESTIONS - 1) return startConfidence();
         if (s.q % PER_ROUND === 0) return startVote();
         startQuestion();
       }
@@ -174,12 +176,12 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
         s.cat = best[Math.floor(api.rng() * best.length)];
         startQuestion();
       }
-      function startWager() {
+      function startConfidence() {
         const av = available().filter(c => c !== KYF.id);
         s.cat = av.length ? av[Math.floor(api.rng() * av.length)] : 'mixed';
-        s.wagers = {};
-        setPhase('wager', api.T(WAGER_TIME));
-        api.timer(s.duration, 'wager');
+        s.stakes = {};
+        setPhase('confidence', api.T(CONFIDENCE_TIME));
+        api.timer(s.duration, 'confidence');
       }
       function startQuestion() {
         api.clearTimers();
@@ -190,7 +192,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
         s.leader = top && top.score > 0 ? top.id : null;
         if (isBonus() && s.memory) {
           s.cards = { all: makeCard({ id: 'memory', pack: '', ageTier: 'all', payload: s.memory.bonus }) };
-        } else if (!(s.cat === KYF.id && !isWager() && kyfCard())) {
+        } else if (!(s.cat === KYF.id && !isConfidence() && kyfCard())) {
           for (const t of s.activeTiers) {
             const it = pickItem(t, s.cat === KYF.id ? 'mixed' : s.cat);
             if (!it) continue;
@@ -211,34 +213,36 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
           const power = s.armed[p.id] || null;
           const correct = !!a && a.choice === c.answer;
           let g = 0;
-          if (isWager()) { const bet = s.wagers[p.id] || 0; g = a ? (correct ? bet : -bet) : 0; }
+          if (isConfidence()) { const stake = s.stakes[p.id] || 0; g = a ? (correct ? stake : -stake) : 0; }
           else if (correct) {
             const n = (s.streak[p.id] || 0) + 1;
             g = 500 + Math.round(500 * a.left) + Math.min(STREAK_MAX, STREAK_STEP * (n - 1));
             if (power === 'double') g *= 2;
           } else if (a && penaltyOn()) g = -PENALTY;
           s.streak[p.id] = correct ? (s.streak[p.id] || 0) + 1 : 0;
-          res[p.id] = { gained: g, correct, power, stolen: 0 };
+          res[p.id] = { gained: g, correct, power, swap: null };
           delta[p.id] = g;
           if (a) api.stat(p.id, 'answered', 1);
           if (correct) {
             api.stat(p.id, 'correct', 1);
             api.stat(p.id, 'fastMs', Math.round((1 - a.left) * s.duration / (api.speed || 1)), 'min');
             api.stat(p.id, 'bestStreak', s.streak[p.id], 'max');
-            if (s.cat !== 'mixed' && !isWager() && !isBonus()) {
+            if (s.cat !== 'mixed' && !isConfidence() && !isBonus()) {
               const cr = s.catRight[p.id] || (s.catRight[p.id] = {});
               cr[s.cat] = (cr[s.cat] || 0) + 1;
               api.stat(p.id, 'catBest', cr[s.cat], 'max');
             }
           }
         }
-        // Steal: correct stealers share half of what the leader scored this question.
-        const thieves = Object.keys(res).filter(id => res[id].power === 'steal' && res[id].correct && id !== s.leader);
-        const L = s.leader && res[s.leader];
-        if (thieves.length && L && L.gained > 0) {
-          const take = Math.floor(L.gained / 2), each = Math.floor(take / thieves.length);
-          L.gained -= each * thieves.length; L.stolen = -each * thieves.length; delta[s.leader!] = L.gained;
-          for (const id of thieves) { res[id].gained += each; res[id].stolen = each; delta[id] += each; }
+        // Swap: your score on this question and the leader's trade places (after Double, streak and
+        // penalty). Nobody takes points. Two swaps with the same leader apply in the order they were played.
+        const L = s.leader;
+        if (L && res[L]) for (const id of Object.keys(s.armed)) {
+          if (s.armed[id] !== 'swap' || id === L || !res[id]) continue;
+          const mine = delta[id], theirs = delta[L];
+          res[id].swap = { with: L, before: mine }; res[L].swap = { with: id, before: theirs };
+          delta[id] = theirs; delta[L] = mine;
+          api.stat(id, 'swaps', 1);
         }
         for (const [id, g] of Object.entries(delta)) {
           const p = api.player(id); if (!p) continue;
@@ -251,11 +255,11 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
       }
       const allAnswered = () => { const c = answering(); return c.length > 0 && c.every(p => s.answers[p.id]); };
       const allVoted = () => players().every(p => s.votes[p.id]);
-      const allBet = () => players().every(p => s.wagers[p.id] != null);
+      const allStaked = () => players().every(p => s.stakes[p.id] != null);
       function settle() {
         if (s.phase === 'question' && allAnswered()) reveal();
         else if (s.phase === 'vote' && allVoted()) endVote();
-        else if (s.phase === 'wager' && allBet()) startQuestion();
+        else if (s.phase === 'confidence' && allStaked()) startQuestion();
       }
 
       // ---------- views ----------
@@ -270,7 +274,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
       });
       const common = () => ({
         type: 'trivia', title: cfg.name, emoji: cfg.emoji, bible: !!cfg.memory, phase: s.phase, qn: s.q, questions: QUESTIONS,
-        round: round(), final: isWager() || s.phase === 'wager', bonus: isBonus(), penalty: penaltyOn(), endsAt: s.endsAt, duration: s.duration, cat: catView(s.cat),
+        round: round(), final: isConfidence() || s.phase === 'confidence', bonus: isBonus(), penalty: penaltyOn(), endsAt: s.endsAt, duration: s.duration, cat: catView(s.cat),
       });
       const memoryView = () => (s.memory ? { ref: s.memory.ref, text: s.memory.text[tr()], translation: tr() } : null);
 
@@ -279,13 +283,13 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
         onTimer(key) {
           if (key === 'reveal') reveal();
           else if (key === 'vote') endVote();
-          else if (key === 'wager') startQuestion();
+          else if (key === 'confidence') startQuestion();
           else advance();
         },
         skip() {
           if (s.phase === 'question') reveal();
           else if (s.phase === 'vote') endVote();
-          else if (s.phase === 'wager') startQuestion();
+          else if (s.phase === 'confidence') startQuestion();
           else advance();
         },
         onPlayerLeave() { settle(); },
@@ -296,11 +300,11 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
             if (s.phase !== 'vote' || !s.choices.includes(msg.cat) || s.votes[pid]) return false;
             s.votes[pid] = msg.cat; settle(); return true;
           }
-          if (msg.t === 'wager') {
-            if (s.phase !== 'wager' || s.wagers[pid] != null) return false;
+          if (msg.t === 'confidence') {
+            if (s.phase !== 'confidence' || s.stakes[pid] != null) return false;
             const n = Math.floor(Number(msg.n));
             if (!(n >= 0)) return false;
-            s.wagers[pid] = Math.min(n, wagerMax(p)); settle(); return true;
+            s.stakes[pid] = Math.min(n, stakeMax(p)); settle(); return true;
           }
           if (s.phase !== 'question' || pid === s.author) return false;
           const card = cardFor(p);
@@ -308,9 +312,9 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
           if (msg.t === 'power') {
             const k = msg.kind as Power;
             const left = powersOf(pid);
-            if (isWager() || isBonus() || s.answers[pid] || s.armed[pid] || !left.includes(k)) return false;
+            if (isConfidence() || isBonus() || s.answers[pid] || s.armed[pid] || !left.includes(k)) return false;
             if (k === 'fifty' && card.options.length <= 2) return false;
-            if (k === 'steal' && (!s.leader || s.leader === pid)) return false;
+            if (k === 'swap' && !canSwap(pid)) return false;
             left.splice(left.indexOf(k), 1);
             s.armed[pid] = k;
             if (k === 'fifty') {
@@ -322,7 +326,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
           if (msg.t === 'answer') {
             const choice = Number(msg.choice);
             if (s.answers[pid] || !Number.isInteger(choice) || choice < 0 || choice >= card.options.length || s.fifty[pid]?.includes(choice)) return false;
-            if (isWager() && s.wagers[pid] == null) s.wagers[pid] = 0;
+            if (isConfidence() && s.stakes[pid] == null) s.stakes[pid] = 0;
             s.answers[pid] = { choice, left: Math.max(0, s.endsAt - api.now) / s.duration };
             settle();
             return true;
@@ -335,7 +339,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
           if (s.phase === 'vote') {
             return { ...v, choices: s.choices.map(id => ({ ...catView(id), voters: players().filter(p => s.votes[p.id] === id).map(sub) })), voted: size(s.votes), total: players().length };
           }
-          if (s.phase === 'wager') return { ...v, betting: players().map(p => ({ ...sub(p), done: s.wagers[p.id] != null })) };
+          if (s.phase === 'confidence') return { ...v, staking: players().map(p => ({ ...sub(p), done: s.stakes[p.id] != null })) };
           const shared = !!s.cards.all;
           v.cards = (shared ? ['all'] : s.activeTiers.filter(t => s.cards[t])).map(t => {
             const c = s.cards[t];
@@ -353,7 +357,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
           v.total = answering().length;
           v.powered = Object.entries(s.armed).map(([id, k]) => { const p = api.player(id); return p ? { ...sub(p), power: k } : null; }).filter(Boolean);
           if (s.phase === 'reveal') {
-            v.results = api.players().filter(p => s.results[p.id]).map(p => ({ ...sub(p), ...s.results[p.id], answered: !!s.answers[p.id], choice: s.answers[p.id]?.choice ?? null, bet: isWager() ? s.wagers[p.id] || 0 : null }));
+            v.results = api.players().filter(p => s.results[p.id]).map(p => ({ ...sub(p), ...s.results[p.id], answered: !!s.answers[p.id], choice: s.answers[p.id]?.choice ?? null, swapWith: s.results[p.id].swap ? sub(api.player(s.results[p.id].swap!.with)!) : null, stake: isConfidence() ? s.stakes[p.id] || 0 : null }));
             v.board = api.leaderboard().slice(0, 8);
           }
           return v;
@@ -363,18 +367,18 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
           const v: any = common();
           if (s.phase === 'intro') return { ...v, memory: memoryView() };
           if (s.phase === 'vote') return { ...v, choices: s.choices.map(catView), myVote: s.votes[pid] || null };
-          if (s.phase === 'wager') return { ...v, max: wagerMax(p), score: p.score, bet: s.wagers[pid] ?? null };
+          if (s.phase === 'confidence') return { ...v, max: stakeMax(p), score: p.score, stake: s.stakes[pid] ?? null };
           const c = cardFor(p);
           if (!c) return { ...v, waiting: true };
           const a = s.answers[pid];
           Object.assign(v, cardView(c, s.cards.all ? null : tierOf(p)), {
             sitOut: pid === s.author, chosen: a ? a.choice : null, armed: s.armed[pid] || null, hidden: s.fifty[pid] || [],
-            powers: isWager() || isBonus() ? [] : powersOf(pid),
-            canSteal: !!s.leader && s.leader !== pid, bet: isWager() ? s.wagers[pid] || 0 : null, streak: s.streak[pid] || 0,
+            powers: isConfidence() || isBonus() ? [] : powersOf(pid),
+            canSwap: canSwap(pid), stake: isConfidence() ? s.stakes[pid] || 0 : null, streak: s.streak[pid] || 0,
           });
           if (s.phase === 'reveal') {
             const r = s.results[pid];
-            Object.assign(v, { answer: c.answer, ref: c.ref, quote: c.quote ? c.quote[tr()] : null, gained: r ? r.gained : 0, correct: !!r?.correct, stolen: r?.stolen || 0, rank: api.leaderboard().findIndex(x => x.id === pid) + 1 });
+            Object.assign(v, { answer: c.answer, ref: c.ref, quote: c.quote ? c.quote[tr()] : null, gained: r ? r.gained : 0, correct: !!r?.correct, swap: r?.swap ? { name: api.player(r.swap.with)?.name || '?', before: r.swap.before } : null, rank: api.leaderboard().findIndex(x => x.id === pid) + 1 });
           }
           return v;
         },

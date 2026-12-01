@@ -1,9 +1,9 @@
 """Mystery Box end to end: a TV and three phones play a whole game through the real UI:
-Lie for me, typing the truth, likes, a family round from lobby answers (with its author
-sitting out), the TV hiding a fake, the one-by-one reveal and the final ×3 round.
-Screenshots land in test/shots/bluff_*.png.
+Decoy for me, typing the real answer, likes, a family round from lobby answers (with its author
+sitting out), the TV hiding a decoy, the one-by-one reveal and the final ×3 round.
+Screenshots land in test/shots/decoy_*.png.
 
-Start the server first (npm run dev), then: npm run test:bluff"""
+Start the server first (npm run dev), then: npm run test:decoy"""
 import asyncio, os, re, sys, time
 from playwright.async_api import async_playwright
 
@@ -18,11 +18,11 @@ def check(name, ok, extra=''):
 
 async def shot(page, name):
     if name in seen: return
-    seen.add(name); await page.screenshot(path=f'{OUT}/bluff_{name}.png')
+    seen.add(name); await page.screenshot(path=f'{OUT}/decoy_{name}.png')
 
 async def phone(page, i, stop, log, secrets):
-    """Plays like a person. Ava asks Lie for me, Ben types the truth when he knows it (family round),
-    everyone likes one fake and votes. In round 2 votes wait a moment so the TV can hide a fake."""
+    """Plays like a person. Ava asks Decoy for me, Ben types the truth when he knows it (family round),
+    everyone likes one decoy and votes. In round 2 votes wait a moment so the TV can hide a decoy."""
     done = set()
     while not stop.is_set():
         try:
@@ -39,11 +39,11 @@ async def phone(page, i, stop, log, secrets):
                     done.add(('truth', rnd))
                     await page.fill('#bt', secrets[fam.group(1)][fam.group(2)]); await page.click('#bs'); log.append(('typed-truth', i, rnd))
                     await asyncio.sleep(0.6); continue
-                if i == 0 and ('lie', rnd) not in done and await page.locator('#lie').count():
-                    done.add(('lie', rnd)); await page.click('#lie'); await asyncio.sleep(0.6)
-                    val = await page.input_value('#bt'); log.append(('lie', i, rnd, val)); await shot(page, f'phone{i}_lie')
+                if i == 0 and ('suggest', rnd) not in done and await page.locator('#suggest').count():
+                    done.add(('suggest', rnd)); await page.click('#suggest'); await asyncio.sleep(0.6)
+                    val = await page.input_value('#bt'); log.append(('suggest', i, rnd, val)); await shot(page, f'phone{i}_suggest')
                     if val: await page.click('#bs'); continue
-                await page.fill('#bt', f'{NAMES[i]} fake r{rnd}'); await page.click('#bs')
+                await page.fill('#bt', f'{NAMES[i]} decoy r{rnd}'); await page.click('#bs')
             elif await page.locator('[data-v]').count():
                 await shot(page, f'phone{i}_vote')
                 if not await page.locator('.heart.on').count():
@@ -94,20 +94,20 @@ async def main():
             m = re.search(r'Round (\d) / 6', head)
             if m: rounds.add(int(m.group(1)))
             if 'Final round' in head: final_pill = True
-            if await host.locator('.bbox [data-art^="bluff.box"]').count(): box = True; await shot(host, 'tv_write' if await host.locator('.bbox.shake').count() and not await host.locator('.breveal').count() else 'tv_box')
+            if await host.locator('.bbox [data-art^="mystery.box"]').count(): box = True; await shot(host, 'tv_write' if await host.locator('.bbox.shake').count() and not await host.locator('.breveal').count() else 'tv_box')
             if await host.locator('.bfam').count(): fam_tv = True; await shot(host, 'tv_family')
             if await host.locator('.blikes').count(): likes_tv = True
             if await host.locator('.breveal .truth').count(): await shot(host, 'tv_truth')
-            elif await host.locator('.breveal').count(): await shot(host, 'tv_reveal_fake')
+            elif await host.locator('.breveal').count(): await shot(host, 'tv_reveal_decoy')
             if await host.locator('.board').count() and await host.locator('.bopt.small').count(): await shot(host, 'tv_board')
-            # Round 2: hide Cal's fake during the vote.
+            # Round 2: hide Cal's decoy during the vote.
             if m and m.group(1) == '2' and hid is None and await host.locator('[data-hide]').count():
-                opt = host.locator('.bopt', has_text='Cal fake r2')
+                opt = host.locator('.bopt', has_text='Cal decoy r2')
                 if await opt.count():
                     await shot(host, 'tv_vote')
                     await opt.locator('[data-hide]').click(); await asyncio.sleep(0.8)
-                    on_tv = await host.locator('.bopt', has_text='Cal fake r2').count()
-                    on_phone = await phones[0].locator('.bcard', has_text='Cal fake r2').count()
+                    on_tv = await host.locator('.bopt', has_text='Cal decoy r2').count()
+                    on_phone = await phones[0].locator('.bcard', has_text='Cal decoy r2').count()
                     hid = (on_tv, on_phone)
             await asyncio.sleep(0.25)
         stop.set(); await asyncio.gather(*bots)
@@ -119,15 +119,15 @@ async def main():
         check('6 rounds on the TV', rounds == {1, 2, 3, 4, 5, 6}, str(sorted(rounds)))
         check('final round marked ×3', final_pill)
         check('mystery box art slot shown', box)
-        lies = [x for x in log if x[0] == 'lie']
-        check('Lie for me fills the answer box', any(x[3] for x in lies), str([x[3] for x in lies][:3]))
+        sugg = [x for x in log if x[0] == 'suggest']
+        check('Decoy for me fills the answer box', any(x[3] for x in sugg), str([x[3] for x in sugg][:3]))
         check('family round on the TV, its author sits out', fam_tv and any(x[0] == 'sitout' for x in log), str([x for x in log if x[0] == 'sitout'][:2]))
         check('typing the truth: phone says you knew it', any(x[0] == 'knew' for x in log), str([x for x in log if x[0] in ('typed-truth', 'knew')][:4]))
         check('likes sent and shown on the TV', any(x[0] == 'like' for x in log) and likes_tv)
-        check('TV hides a fake: gone from TV and phones', hid == (0, 0), str(hid))
+        check('TV hides a decoy: gone from TV and phones', hid == (0, 0), str(hid))
         by_round = {}
         for r in reveal: by_round.setdefault(r['round'], []).append(r['truth'])
-        want = ['owl_intro_mystery-box_001', 'owl_bluff_001', 'owl_bluff_002', 'owl_bluff_003', 'owl_final_001']
+        want = ['owl_intro_mystery-box_001', 'owl_decoy_001', 'owl_decoy_002', 'owl_decoy_003', 'owl_final_001']
         check("Hoot's lines play (stand-in voice)", all(w in said for w in want) and any(s.startswith('owl_q_mystery-box_') for s in said), str([w for w in want if w not in said]))
         votes = {(x[1], x[2]) for x in log if x[0] == 'vote'}
         missing = [(i, r) for r in range(1, 7) for i in range(3) if (i, r) not in votes and ('sitout', i, r) not in log and not any(x[0] == 'knew' and x[1] == i and x[2] == r for x in log)]

@@ -33,7 +33,7 @@ export const avatarKey = (i: number) => `avatar.${String(i + 1).padStart(2, '0')
 
 export const GAME_KEYS = [
   'party-kart', 'family-trivia', 'mystery-box', 'doodle-duel', 'sketch-guess', 'most-likely', 'guesstimate',
-  'bible-trivia', 'finish-verse', 'who-said-it', 'bible-bluff', 'bible-sketch', 'bible-timeline',
+  'bible-trivia', 'finish-verse', 'who-said-it', 'spot-the-real-one', 'bible-sketch', 'bible-timeline',
 ];
 
 export const MANIFEST: ArtSlot[] = [
@@ -59,22 +59,23 @@ export const MANIFEST: ArtSlot[] = [
 
   // Later phases (listed now so the art can be made in parallel)
   s('kart.body.{name}', 'partykart', 'model, ~5k tris', 'glb', 0, 'PartyKart karts', 3, 'Kart body, stylized 3D, nose toward +Z, ~4.5 m long; meshes named *paint* take the racer colour. Phase 3 uses kart.body.default'),
-  s('kart.item.{track}.{item}', 'partykart', '256x256', 'png', 10, 'PartyKart phone item slot', 3, 'Item icon, transparent background. Tracks: meadow, beach. Items: boost, banana (Meadow banana peel / Beach coconut), shot (acorn / crab), shield, ink (ink / squid ink)'),
+  s('kart.item.{track}.{item}', 'partykart', '256x256', 'png', 10, 'PartyKart phone item slot', 3, 'Item icon, transparent background. Tracks: meadow, beach. Items: boost, banana (Meadow banana peel / Beach coconut), bonk (Meadow acorn bonk / Beach crab pinch: a silly bonk, never a weapon), shield, ink (ink / squid ink)'),
   s('kart.track.{name}', 'partykart', '1280x720 thumb + glb', 'glb', 6, 'PartyKart tracks (Phase 3: meadow, beach; later Snow, Candy, Desert, Space)', 3, 'Scenery model around the road (the road itself is drawn from the race centre line), plus a menu thumbnail'),
   s('pic.question.{content-id}', 'family pictures', '1600x900', 'webp', 0, 'Family Trivia picture questions', 4, 'One per picture question'),
   s('pic.answer.{content-id}.{1-4}', 'kids picture answers', '512x512', 'png', 0, 'Kids picture answers (trivia, Finish the Verse)', 4, 'One per answer option'),
   s('snd.question.{content-id}', 'sounds', 'clip, under 10 s', 'mp3', 0, 'Trivia sound questions (replay button on TV and phones)', 4, 'One per sound question'),
-  s('owl_{line}', 'owl voice', 'clip', 'wav', 0, "Hoot's fixed lines on the TV (lobby, game intros, trivia, bluff, final)", 5, "One file per line, named exactly as in art/VOICE_LINES.csv (e.g. owl_lobby_001.wav). A stand-in text-to-speech voice reads any line without a file"),
-  s('owl_q_{content-id}', 'owl voice', 'clip', 'wav', 0, 'Hoot reads a question or prompt aloud (trivia, Mystery Box, Bible Bluff)', 5, 'Content id with / as _, e.g. owl_q_family-trivia_sample_easy_3.wav; the full list with text is in art/VOICE_LINES.csv'),
-  s('bluff.box.closed', 'mystery box', '1024x1024', 'png', 1, 'Mystery Box and Bible Bluff TV: shakes while players write and during the reveal', 5, 'A closed mystery box with a question mark, stylized 3D, transparent background'),
-  s('bluff.box.open', 'mystery box', '1024x1024', 'png', 1, 'Mystery Box and Bible Bluff TV: bursts open when the truth is shown', 5, 'The same mystery box bursting open with sparkles, stylized 3D, transparent background'),
+  s('owl_{line}', 'owl voice', 'clip', 'wav', 0, "Hoot's fixed lines on the TV (lobby, game intros, trivia, Mystery Box, final)", 5, "One file per line, named exactly as in art/VOICE_LINES.csv (e.g. owl_lobby_001.wav). A stand-in text-to-speech voice reads any line without a file"),
+  s('announcer_kart_{n}', 'announcer voice', 'clip', 'wav', 0, 'PartyKart race announcer (countdown, final lap, winner, results)', 5, "Same actor as Hoot, separate files: announcer_kart_001.wav etc., named as in art/VOICE_LINES.csv. A stand-in text-to-speech voice reads any line without a file"),
+  s('owl_q_{content-id}', 'owl voice', 'clip', 'wav', 0, 'Hoot reads a question or prompt aloud (Kids trivia questions only, plus Mystery Box and Spot the Real One prompts)', 5, 'Content id with / as _, e.g. owl_q_family-trivia_sample_easy_3.wav; the full list with text is in art/VOICE_LINES.csv'),
+  s('mystery.box.closed', 'mystery box', '1024x1024', 'png', 1, 'Mystery Box and Spot the Real One TV: shakes while players write and during the reveal', 5, 'A closed mystery box with a question mark, stylized 3D, transparent background'),
+  s('mystery.box.open', 'mystery box', '1024x1024', 'png', 1, 'Mystery Box and Spot the Real One TV: bursts open when the real answer is shown', 5, 'The same mystery box bursting open with sparkles, stylized 3D, transparent background'),
   s('sticker.family.{name}', 'stickers', '256x256', 'png', 0, 'Drawing kit (family games)', 6, 'Kid sticker, transparent background'),
   s('sticker.bible.{name}', 'stickers', '256x256', 'png', 0, 'Drawing kit (Bible games): animals, nature, people shapes, objects', 6, 'Bible sticker, transparent background'),
   s('frame.gold', 'frames', '1200x1200', 'png', 1, 'Doodle Duel art-museum frame', 6, 'Gold picture frame, transparent centre'),
   s('frame.parchment', 'frames', '1600x1000', 'webp', 1, 'Bible Sketch canvas', 6, 'Parchment drawing surface'),
   s('frame.scroll', 'frames', '1600x600', 'png', 1, 'Finish the Verse scroll unroll', 7, 'Scroll ends and paper, in pieces for the unroll animation'),
   s('bible.portrait.{speaker}', 'portraits', '768x1024', 'png', 60, 'Who Said It? portrait cards', 7, 'Speaker portrait, one art style; God and Jesus symbolic only (light, crown, lamb), never a face'),
-  s('bible.scene.{content-id}', 'scenes', '1600x900', 'webp', 0, 'Who Said It? / Bible Bluff reveals', 7, 'Scene illustration, painterly storybook'),
+  s('bible.scene.{content-id}', 'scenes', '1600x900', 'webp', 0, 'Who Said It? / Spot the Real One reveals', 7, 'Scene illustration, painterly storybook'),
   s('bible.timeline.{content-id}.{n}', 'timeline cards', '600x400', 'webp', 0, 'Bible Timeline event cards', 7, 'Illustrated event card'),
 ];
 

@@ -41,13 +41,13 @@ export interface QuizItem {
 }
 /** Bible Trivia memory verse: shown at the start; its question is the bonus at the end. */
 export interface MemoryVerse { ref: string; text: { KJV: string; WEB: string }; bonus: QuizItem }
-export interface BluffItem {
+export interface DecoyItem {
   q: string; a: string; alt?: string[];
-  /** Owner-written believable fakes for the Lie for me button (Phase 5). */
-  lies?: string[];
+  /** Owner-written believable decoys for the Decoy for me button (Phase 5). */
+  decoys?: string[];
   /** One-line explanation shown after the truth (Mystery Box). */
   why?: string;
-  /** Bible Bluff reveal: reference, the verse in each translation, and a 2-line story recap. */
+  /** Spot the Real One reveal: reference, the verse in each translation, and a 2-line story recap. */
   ref?: string; verse?: { KJV: string; WEB: string }; recap?: string;
 }
 export interface SketchWord { w: string; alt?: string[]; c?: string }
@@ -77,15 +77,16 @@ const tiered = <P>(game: string, pack: string, t: Tiered<P>) =>
 /** Every item in the library, any status. */
 export const LIBRARY = {
   familyTrivia: tiered<QuizItem>('family-trivia', 'sample', famSample.trivia),
-  mysteryBox: wrap<BluffItem>('mystery-box', 'sample', 'all', famSample.bluff),
+  mysteryBox: wrap<DecoyItem>('mystery-box', 'sample', 'all', famSample.decoy),
   doodle: wrap<Prompt>('doodle-duel', 'sample', 'all', famSample.doodle),
   sketch: wrap<SketchWord>('sketch-guess', 'sample', 'all', famSample.sketch),
-  mostLikely: wrap<Prompt>('most-likely', 'sample', 'all', famSample.mostLikely),
+  // Most Likely To packs: Classic (these samples) and Friends (owner writes it). The Spicy pack is gone.
+  mostLikely: wrap<Prompt>('most-likely', 'classic', 'all', famSample.mostLikely),
   guesstimate: wrap<GuessItem>('guesstimate', 'sample', 'all', famSample.guesstimate),
   bibleTrivia: tiered<QuizItem>('bible-trivia', 'sample', bibleSample.trivia),
   verses: wrap<QuizItem>('finish-verse', 'sample', 'all', bibleSample.verses),
   whoSaid: wrap<QuizItem>('who-said-it', 'sample', 'all', bibleSample.whoSaid),
-  bibleBluff: wrap<BluffItem>('bible-bluff', 'sample', 'all', bibleSample.bluff),
+  spotReal: wrap<DecoyItem>('spot-the-real-one', 'sample', 'all', bibleSample.spotReal),
   bibleSketch: wrap<SketchWord>('bible-sketch', 'sample', 'all', bibleSample.sketch),
   bibleTimeline: wrap<TimelineSet>('bible-timeline', 'sample', 'all', bibleSample.timeline),
   /** Memory verses for Bible Trivia: none yet (the owner writes and approves them). */
@@ -118,7 +119,7 @@ export function loadContent(o: LoadOptions) {
   return {
     family: {
       trivia: pickTiered(L.familyTrivia, o),
-      bluff: pick(L.mysteryBox, o),
+      decoy: pick(L.mysteryBox, o),
       doodle: pick(L.doodle, o),
       sketch: pick(L.sketch, o),
       mostLikely: pick(L.mostLikely, o),
@@ -128,7 +129,7 @@ export function loadContent(o: LoadOptions) {
       trivia: pickTiered(L.bibleTrivia, o),
       verses: pick(L.verses, o),
       whoSaid: pick(L.whoSaid, o),
-      bluff: pick(L.bibleBluff, o),
+      decoy: pick(L.spotReal, o),
       sketch: pick(L.bibleSketch, o),
       timeline: pick(L.bibleTimeline, o),
       memory: pick(L.memoryVerses, o),

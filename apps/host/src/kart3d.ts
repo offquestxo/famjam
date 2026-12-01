@@ -268,18 +268,18 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
   };
   if (bodyArt) loader.load(bodyArt, gl => { if (stopped) return; bodyModel = gl.scene; useBody(bodyModel); });
 
-  // Traps and shots: simple placeholder shapes per theme.
-  const trapMeshes = new Map<number, T.Object3D>(), shotMeshes = new Map<number, T.Object3D>();
+  // Traps and bonks: simple placeholder shapes per theme.
+  const trapMeshes = new Map<number, T.Object3D>(), bonkMeshes = new Map<number, T.Object3D>();
   const trapMat = new T.MeshStandardMaterial({ color: o.track === 'beach' ? 0x7a4a24 : 0xffd84a, roughness: 0.6 });
-  const shotMat = new T.MeshStandardMaterial({ color: o.track === 'beach' ? 0xff4b3a : 0x9a5a2a, roughness: 0.5, emissive: 0x220000 });
+  const bonkMat = new T.MeshStandardMaterial({ color: o.track === 'beach' ? 0xff4b3a : 0x9a5a2a, roughness: 0.5, emissive: 0x220000 });
   function trapMesh() {
     const g = new T.Group();
     if (o.track === 'beach') { const c = new T.Mesh(new T.SphereGeometry(0.75, 16, 12), trapMat); c.position.y = 0.7; g.add(c); }
     else { const b = new T.Mesh(new T.TorusGeometry(0.75, 0.24, 8, 16, Math.PI * 1.2), trapMat); b.rotation.set(Math.PI / 2, 0, 0); b.position.y = 0.35; g.add(b); }
     g.traverse(x => { x.castShadow = true; }); scene.add(g); return g;
   }
-  function shotMesh() {
-    const g = new T.Group(); const m = new T.Mesh(new T.SphereGeometry(0.8, 16, 12), shotMat); m.position.y = 1; g.add(m);
+  function bonkMesh() {
+    const g = new T.Group(); const m = new T.Mesh(new T.SphereGeometry(0.8, 16, 12), bonkMat); m.position.y = 1; g.add(m);
     const cap = new T.Mesh(new T.SphereGeometry(0.82, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2.4), new T.MeshStandardMaterial({ color: o.track === 'beach' ? 0xd33022 : 0x5a3a1a }));
     cap.position.y = 1.05; g.add(cap); g.traverse(x => { x.castShadow = true; }); scene.add(g); return g;
   }
@@ -314,7 +314,7 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
       const c = new T.Vector3(); let wsum = 0;
       pack.forEach((k, i) => { const w = i === 0 ? 2.5 : 1; c.add(views.find(v => v.k === k)!.mesh.position.clone().setY(0).multiplyScalar(w)); wsum += w; });
       c.multiplyScalar(1 / wsum);
-      // Ignore karts far behind (they get edge arrows) when sizing the shot.
+      // Ignore karts far behind (they get edge arrows) when sizing the camera framing.
       const dists = pack.map(k => views.find(v => v.k === k)!.mesh.position.distanceTo(c)).sort((a, b) => a - b);
       const spread = Math.min(55, dists[Math.min(dists.length - 1, Math.max(1, Math.ceil(dists.length * 0.75) - 1))] || 0);
       const dir = at(pack[0].s - 8).t;
@@ -378,13 +378,17 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
     cb.tick({ t: 'tick', phase: st.phase, go: st.t, me, map });
   }
 
+  // The announcer (file-named slots announcer_kart_*, stand-in voice until the actor's takes exist).
+  let countSaid = false;
+  const say = (id: string) => (window as any).FJ?.announce?.(id);
+
   function onEvent(e: RaceEvent) {
     switch (e.t) {
       case 'go': sfx('go'); countEl.textContent = 'GO!'; countEl.className = 'k3-count show go'; break;
       case 'lead': banner(`${nameOf(e.id)} takes the lead!`); break;
       case 'lap': if (e.id === standings(st)[0].id && e.lap < o.laps) banner(`Lap ${e.lap}`, 1.5); note(e.id, 'lap'); break;
-      case 'finalLap': if (e.id === standings(st)[0].id) { banner('Final lap!'); sfx('ding'); } note(e.id, 'final'); break;
-      case 'finish': if (e.place === 1) { banner(`${nameOf(e.id)} wins!`, 3); sfx('win'); } note(e.id, 'finish'); break;
+      case 'finalLap': if (e.id === standings(st)[0].id) { banner('Final lap!'); sfx('ding'); say('announcer_kart_002'); } note(e.id, 'final'); break;
+      case 'finish': if (e.place === 1) { banner(`${nameOf(e.id)} wins!`, 3); sfx('win'); say('announcer_kart_003'); } note(e.id, 'finish'); break;
       case 'hit': note(e.id, 'hit'); if (human.has(e.id)) sfx('buzz'); break;
       case 'incoming': note(e.id, 'incoming'); break;
       case 'inked': note(e.id, 'ink'); break;
@@ -400,6 +404,7 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
   let finished = false, doneTimer = 0;
   function finish() {
     if (finished) return; finished = true;
+    say('announcer_kart_004');
     const order = standings(st);
     resultsEl.innerHTML = `<div class="k3-card"><h2>🏁 Results</h2>${order.map((k, i) => `<div class="row${i === 0 ? ' lead' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><i style="background:${k.color}"></i>${esc(k.name)}${k.cpu ? '<small>CPU</small>' : ''}<em>${k.done !== null ? k.done.toFixed(1) + 's' : 'DNF'}</em></div>`).join('')}</div>`;
     resultsEl.classList.add('show');
@@ -426,6 +431,7 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
     // Countdown.
     if (st.phase === 'countdown') {
       const n = Math.ceil(-st.t);
+      if (!countSaid) { countSaid = true; say('announcer_kart_001'); }
       if (countEl.dataset.n !== String(n)) { countEl.dataset.n = String(n); countEl.textContent = String(n); countEl.className = 'k3-count show'; sfx('tick'); }
     } else if (st.t > 1 && countEl.classList.contains('show')) countEl.className = 'k3-count';
 
@@ -447,7 +453,7 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
     });
     for (const p of pads) (p.material as T.MeshStandardMaterial).emissiveIntensity = 0.5 + Math.sin(clock * 6) * 0.3;
     syncPool(st.traps, trapMeshes, trapMesh, 0);
-    syncPool(st.shots, shotMeshes, shotMesh, dt * 8);
+    syncPool(st.bonks, bonkMeshes, bonkMesh, dt * 8);
 
     updateCamera(dt);
     renderer.render(scene, camera);
