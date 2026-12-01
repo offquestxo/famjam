@@ -60,7 +60,8 @@ import { startGamepad as startKartPad } from './gamepad.ts';
     const hadFocus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.keep;
     (V[v.type] || V.wait)(v);
     dropPads();
-    $app.querySelectorAll('input[data-keep]').forEach(i => { if (saved[i.dataset.keep] != null) i.value = saved[i.dataset.keep]; if (hadFocus === i.dataset.keep) i.focus(); });
+    // A screen can fill an input on purpose (Lie for me): data-filled keeps its value.
+    $app.querySelectorAll('input[data-keep]').forEach(i => { if (saved[i.dataset.keep] != null && !i.dataset.filled) i.value = saved[i.dataset.keep]; delete i.dataset.filled; if (hadFocus === i.dataset.keep) i.focus(); });
   }
   function screen(inner, timer) {
     $app.innerHTML = `${top()}${leaderBar()}<div class="body">${timer ? `<div class="row" style="justify-content:space-between">${timer}</div>` : ''}${inner}</div>`;
@@ -148,25 +149,39 @@ import { startGamepad as startKartPad } from './gamepad.ts';
     },
 
     bluff(v) {
-      if (v.phase === 'intro') return screen(msg('🦊', 'Time to bluff!', 'Write fakes that sound real.'));
+      const head = `<span class="pill">Round ${v.round}/${v.rounds}${v.final ? ' · Final ×3' : ''}</span>${timerHtml(v)}`;
+      if (v.phase === 'intro') return screen(msg('📦', 'Time to bluff!', 'Write fakes that sound real. Find the truth.'));
+      if (v.sitOut) return screen(msg('🤫', 'That one is yours!', 'Sit back and watch your family bluff.'), head);
+      // Big answer cards with a heart: one like per round, worth +100 to whoever wrote it.
+      const hearts = (list, intro) => `<div class="lbl">${intro}</div><div class="bcards">${list.map(o => `<div class="bcard${v.voted === o.id ? ' picked' : ''}">
+          <span class="bt">${esc(o.text)}</span><button class="heart${v.liked === o.id ? ' on' : ''}" data-like="${o.id}" ${v.liked ? 'disabled' : ''} aria-label="Like">${v.liked === o.id ? '❤️' : '🤍'}</button></div>`).join('')}</div>`;
+      const bindHearts = () => $app.querySelectorAll('[data-like]:not([disabled])').forEach(b => b.onclick = e => { e.stopPropagation(); vib(20); act({ t: 'like', id: b.dataset.like }); });
       if (v.phase === 'write') {
-        if (v.submitted) return screen(msg('✍️', 'Fake submitted!', `"${esc(v.submitted)}"`), timerRow(v));
-        screen(`<h2>${esc(v.prompt)}</h2><div class="lbl">Write a FAKE answer that sounds real:</div>
+        if (v.submitted) return screen(msg('✍️', 'Fake submitted!', `"${esc(v.submitted)}"${v.knew ? '<br>You knew the truth: +500 at the reveal!' : ''}`), head);
+        screen(`<h2>${esc(v.prompt)}</h2>
+          ${v.knew ? `<div class="pill knew">😮 You know the real answer! +500 at the reveal. Now write a FAKE to fool the others.</div>` : `<div class="lbl">Write a FAKE answer that sounds real:</div>`}
           <input class="field" id="bt" data-keep="bluff${v.round}" maxlength="40" autocomplete="off" placeholder="Your fake answer">
-          ${v.rejected ? `<div class="pill" style="background:var(--good);color:#052e14">😮 That's actually the real answer! Write a fake one.</div>` : ''}
-          <button class="btn primary" id="bs">Submit</button>`, timerRow(v));
-        const send = () => { const t = $app.querySelector('#bt').value.trim(); if (t) act({ t: 'write', text: t }); };
+          <div class="row" style="gap:10px">${v.canLie ? '<button class="btn" id="lie">🎲 Lie for me</button>' : ''}<button class="btn primary grow" id="bs">Submit</button></div>`, head);
+        const input = $app.querySelector('#bt');
+        // A new suggestion fills the box once; the player can still edit it.
+        if (v.suggest && V._sug !== v.suggest) { V._sug = v.suggest; input.value = v.suggest; input.dataset.filled = '1'; }
+        const send = () => { const t = input.value.trim(); if (t) act({ t: 'write', text: t }); };
         $app.querySelector('#bs').onclick = send;
-        $app.querySelector('#bt').onkeydown = e => { if (e.key === 'Enter') send(); };
+        const lie = $app.querySelector('#lie'); if (lie) lie.onclick = () => { vib(15); act({ t: 'lie' }); };
+        input.onkeydown = e => { if (e.key === 'Enter') send(); };
         return;
       }
       if (v.phase === 'vote') {
-        if (v.voted) return screen(msg('🗳️', 'Vote in!', 'Look at the big screen…'), timerRow(v));
-        screen(`<h2>${esc(v.prompt)}</h2><div class="lbl">Which one is the TRUTH?</div><div class="vlist">${v.options.map(o => `<button data-v="${o.id}">${esc(o.text)}</button>`).join('')}</div>`, timerRow(v));
+        if (v.knew) { screen(msg('😎', 'You knew it!', 'You skip the vote. Like your favorite fake:') + hearts(v.likeable, ''), head); return bindHearts(); }
+        if (v.voted) { screen(msg('🗳️', 'Vote in!', 'Look at the big screen…') + hearts(v.likeable, 'Like your favorite fake (+100 to its writer):'), head); return bindHearts(); }
+        screen(`<h2>${esc(v.prompt)}</h2><div class="lbl">Tap the TRUTH. Tap 🤍 to like a funny fake.</div><div class="bcards">${v.options.map(o => `<div class="bcard" data-v="${o.id}" role="button">
+            <span class="bt">${esc(o.text)}</span><button class="heart${v.liked === o.id ? ' on' : ''}" data-like="${o.id}" ${v.liked ? 'disabled' : ''} aria-label="Like">${v.liked === o.id ? '❤️' : '🤍'}</button></div>`).join('')}</div>`, head);
         $app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { vib(30); act({ t: 'vote', id: b.dataset.v }); });
-        return;
+        return bindHearts();
       }
-      screen(resultMsg(v.gained, `The truth: <b>${esc(v.truth)}</b>`));
+      if (!v.done) { screen(msg('📦', 'Watch the TV!', 'The box is opening…') + hearts(v.likeable, v.liked ? 'Thanks for the like!' : 'Still time to like a fake:')); return bindHearts(); }
+      const how = v.knew ? 'You knew it!' : v.found ? 'You found it!' : v.voted ? 'You got fooled!' : '';
+      screen(resultMsg(v.gained, `${how ? how + '<br>' : ''}The truth: <b>${esc(v.truth)}</b>`));
     },
 
     doodle(v) {
