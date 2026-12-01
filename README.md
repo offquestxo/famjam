@@ -9,15 +9,15 @@ The TV (or laptop) shows the game. Everyone plays from their phone or iPad, with
 | 🏎️ | **PartyKart** | 3D kart race on the TV; each phone is a landscape gamepad (steer, gas, brake, item). Meadow and Beach tracks, 3 laps, themed items (the homing item is a silly acorn bonk or crab pinch), CPU karts fill the grid to 4, and a race announcer. | 1–8 per race |
 | 🧠 | **Family Trivia** | Age-matched questions (Kids, Teens and Adults each get their own in the same round). 3 rounds of 3 with a category vote before each, streak bonus, -100 for wrong answers in round 3, one 50/50, Double and Swap each (Swap trades your score on that question with the leader's), a **Confidence Round** on question 10, and **Know Your Family** ("Who said this?" from lobby answers). Picture and sound questions. | 1+ |
 | 📦 | **Mystery Box** | Weird-but-true facts with a blank. Everyone writes a believable decoy (or taps **Decoy for me**), then votes for the real answer. 6 rounds, final ×3, likes (+100), family rounds 3 and 6 from lobby answers, one-by-one reveal. | 2+ |
-| 🎨 | **Doodle Duel** | Everyone draws the same silly prompt on their phone, then votes for the best drawing. | 2+ |
-| ✏️ | **Sketch & Guess** | One player draws, streamed live to the TV. Everyone else races to type the word. | 2+ |
+| 🎨 | **Doodle Duel** | Everyone draws the same silly prompt on their phone, adds a caption, then votes Funniest, Best Art and Most Creative. Round 2 has a twist, round 3 a player writes the prompt. | 2+ |
+| ✏️ | **Sketch & Guess** | The drawer picks 1 of 3 words (easy, medium, hard pay more) and draws it live on the TV and the guessers' phones. Everyone else races to type it; small typos count. Team mode: only the drawer's team guesses. | 2+ |
 | 👉 | **Most Likely To** | Vote for the player who fits the prompt. Match the majority to score. | 2+ |
 | 🔢 | **Guesstimate** | Guess a number. Closest wins, and an exact guess earns a bonus. | 1+ |
 | 📖 | **Bible Trivia** | Same rules as Family Trivia, with Bible questions, plus a memory verse bonus when verses are approved. | 1+ |
 | 📜 | **Finish the Verse** | Pick the right ending to a KJV verse. | 1+ |
 | 🗣️ | **Who Said It?** | Famous Bible quotes: pick the speaker. | 1+ |
 | 🔍 | **Spot the Real One** | Real (and odd) Bible details with a blank. Same rules as Mystery Box; decoys are labeled as decoys on reveal, and every round ends on the real verse, its reference and a 2-line recap. | 2+ |
-| 🕊️ | **Bible Sketch** | Sketch & Guess with Bible words. | 2+ |
+| 🕊️ | **Bible Sketch** | Sketch & Guess with Bible words on parchment: the book is the hint, the verse shows on the reveal, Kids pick from 4 options. | 2+ |
 | ⏳ | **Bible Timeline** | Tap four Bible events into the order they happened. | 1+ |
 
 Scripture is quoted from the King James Version, which is public domain.
@@ -50,10 +50,13 @@ npm run dev          # builds the TV + phone apps, then wrangler dev on port 878
 npm test                 # typecheck, engine unit tests, build, then bots / edge cases / sleep test on wrangler dev
 npm run test:browser       # Playwright: TV + 3 phones through every game; needs a fast-timer server, see the top of test/browser_test.py; screenshots in test/shots
 npm run test:kart-browser  # Playwright: PartyKart with touch phones: two-thumb gamepad, input reaches the TV race (landscape and rotation-locked portrait), pinch/double-tap zoom guard (one phone imitates iOS zoom), Fix zoom, relay, full race
-npm run test:draw          # Playwright: drawing pads start blank in every new game
+npm run test:draw          # Playwright: drawing kit (undo, eraser, shapes, stickers, color picker); pads start blank in every new game
+npm run test:sketch        # Playwright: Sketch & Guess and Bible Sketch (pick a word, live drawing on TV and phones, So close!, typos, TV hide, parchment, Kids options)
+npm run test:doodle        # Playwright: a whole Doodle Duel (captions, three-category voting, twist, player-written prompt, flag and TV hide, awards)
 npm run test:trivia        # Playwright: TV + 3 phones play a whole Family Trivia game (votes, power-ups, Know Your Family, Confidence Round, Kids-only read-aloud)
 npm run test:decoy         # Playwright: TV + 3 phones play a whole Mystery Box game (Decoy for me, typed truth, likes, family round, host hide, reveal, Hoot)
-npm run content:filter     # writes content/FILTER_REPORT.md: sample content flagged for review, with suggested rewrites (changes nothing)
+npm run content:filter     # writes content/FILTER_REPORT.md: sample content, stickers, frames and Doodle twists flagged for review, with suggested rewrites (changes nothing)
+npm run content:tags       # writes content/BIBLE_SKETCH_TAGS.md: the DRAFT difficulty and book tags on Bible Sketch words, for owner review
 ```
 
 ## Art
