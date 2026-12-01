@@ -5,13 +5,15 @@ import type { Prompt, Served } from '@famjam/content';
 import type { GameEngine } from '../types.ts';
 import { shuffle, sub } from '../util.ts';
 import type { GameMeta } from './meta.ts';
+import { cleanDrawing, type Stroke } from './draw.ts';
 
 export interface DoodleCfg extends GameMeta { rounds?: number; content: Served<Prompt>[] }
 interface S {
   phase: 'intro' | 'draw' | 'vote' | 'reveal'; round: number; endsAt: number; duration: number;
   prompts: Prompt[]; drew: string[]; order: string[]; votes: Record<string, string>; gained: Record<string, number>;
 }
-const MAX_IMG = 600000;
+/** Caps on one drawing: keeps a saved drawing and its message to the TV well under the size limits. */
+const MAX_STROKES = 2000, MAX_POINTS = 30000;
 
 export function makeDoodle(cfg: DoodleCfg): GameEngine<S> {
   const rounds = cfg.rounds || 3;
@@ -23,7 +25,7 @@ export function makeDoodle(cfg: DoodleCfg): GameEngine<S> {
       function setPhase(p: S['phase'], ms: number) { s.phase = p; s.duration = ms; s.endsAt = api.now + ms; }
       const sendImages = () => {
         if (!s.order.length) api.toHost('doodles', { round: s.round, imgs: [] });
-        for (const pid of s.order) api.toHost('doodles', { round: s.round, imgs: [{ pid, img: api.blob<string>('doodle:' + pid) }] });
+        for (const pid of s.order) api.toHost('doodles', { round: s.round, imgs: [{ pid, strokes: api.blob<Stroke[]>('doodle:' + pid) || [] }] });
       };
       const clearImages = () => { for (const pid of s.drew) api.setBlob('doodle:' + pid, undefined); };
 
@@ -64,9 +66,9 @@ export function makeDoodle(cfg: DoodleCfg): GameEngine<S> {
         onPlayerLeave() { if (s.phase === 'draw' && allDrew()) startVote(); else if (s.phase === 'vote' && allVoted()) reveal(); },
         onAction(pid, msg) {
           if (s.phase === 'draw' && msg.t === 'submit') {
-            const img = String(msg.img || '');
-            if (!img.startsWith('data:image/') || img.length > MAX_IMG) return false;
-            api.setBlob('doodle:' + pid, img);
+            const drawing = cleanDrawing(msg.strokes, MAX_STROKES, MAX_POINTS);
+            if (!drawing || !drawing.length) return false;
+            api.setBlob('doodle:' + pid, drawing);
             if (!s.drew.includes(pid)) { if (!s.drew.length) api.stat(pid, 'firstDone', 1); s.drew.push(pid); }
             if (allDrew()) startVote();
           } else if (s.phase === 'vote' && msg.t === 'vote') {

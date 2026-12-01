@@ -33,10 +33,11 @@ import { startKart } from './kart3d.ts';
     render();
   });
   // Drawings arrive one per message; merge those for the same round.
-  socket.on('doodles', d => { if (d.round !== doodles.round) doodles = { round: d.round, imgs: {} }; for (const x of d.imgs) doodles.imgs[x.pid] = x.img; render(); });
+  socket.on('doodles', d => { if (d.round !== doodles.round) doodles = { round: d.round, imgs: {} }; for (const x of d.imgs) doodles.imgs[x.pid] = x.strokes; render(); });
   socket.on('sketchSync', d => { sketch.round = d.round; sketch.strokes = d.strokes.slice(); redrawSketch(); });
   socket.on('sketch', m => {
     if (m.t === 'clear') { sketch.strokes = []; redrawSketch(); return; }
+    if (m.t === 'undo') { sketch.strokes = sketch.strokes.filter(s => s.id !== m.id); redrawSketch(); return; }
     sketch.strokes.push(m.s);
     if (sketch.canvas) FJ.drawStroke(sketch.canvas.getContext('2d'), m.s, sketch.canvas.width);
   });
@@ -251,10 +252,11 @@ import { startKart } from './kart3d.ts';
       if (v.phase === 'draw') { $main.innerHTML = `<div class="center grow" style="gap:30px"><div class="big muted">Everyone draw:</div>${prompt}${doneChips(v)}</div>`; return; }
       const max = Math.max(0, ...(v.order || []).map(o => o.votes || 0));
       const figs = (v.order || []).map((o, i) => `<figure class="${v.phase === 'reveal' && max && o.votes === max ? 'win' : ''}" style="animation-delay:${i * 80}ms"><span class="num">${o.num}</span>
-          ${doodles.imgs[o.pid] ? `<img src="${doodles.imgs[o.pid]}" alt="">` : '<div style="aspect-ratio:1"></div>'}
+          ${doodles.imgs[o.pid] ? `<canvas class="doodle" data-pid="${esc(o.pid)}" width="600" height="600"></canvas>` : '<div style="aspect-ratio:1"></div>'}
           ${v.phase === 'reveal' && o.by ? `<figcaption>${avatar(o.by)} ${esc(o.by.name)} <span style="margin-left:auto">❤️ ${o.votes}</span></figcaption>` : ''}</figure>`).join('');
       if (v.phase === 'vote') $main.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px;flex:1;min-height:0">${prompt}<div class="gallery">${figs}</div><div class="center">${doneChips(v)}</div></div>`;
       else $main.innerHTML = `<div class="split"><div style="display:flex;flex-direction:column;gap:14px;min-height:0">${prompt}<div class="gallery">${figs || '<div class="big muted">Not enough drawings this round.</div>'}</div></div>${boardHtml(v.board)}</div>`;
+      paintDoodles();
     },
 
     sketch(v) {
@@ -319,10 +321,14 @@ import { startKart } from './kart3d.ts';
     },
   };
 
+  /** Draw each Doodle Duel drawing into its frame on the TV. */
+  function paintDoodles() { $main.querySelectorAll('canvas.doodle').forEach(c => FJ.drawAll(c, doodles.imgs[c.dataset.pid])); }
+  window.addEventListener('fj-art', () => paintDoodles());
+
   function redrawSketch() {
     const c = sketch.canvas; if (!c) return;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-    sketch.strokes.forEach(s => FJ.drawStroke(ctx, s, c.width));
+    FJ.drawAll(c, sketch.strokes);
   }
+  // Sticker art that finishes loading after a stroke arrived: draw it again.
+  window.addEventListener('fj-art', () => redrawSketch());
 })();

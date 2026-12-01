@@ -100,7 +100,7 @@ input { font-family: inherit; }
 .bopt .who { font-size: 16px; font-weight: 500; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; overflow: auto; }
 .gallery figure { margin: 0; background: #fff; border-radius: 16px; padding: 8px; color: var(--bg1); position: relative; animation: pop .3s backwards; }
-.gallery img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; border-radius: 10px; }
+.gallery img, .gallery canvas { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; border-radius: 10px; background: #fff; }
 .gallery figcaption { font-weight: 700; padding: 6px 4px 0; display: flex; align-items: center; gap: 8px; font-size: 18px; }
 .gallery .num { position: absolute; top: -10px; left: -10px; width: 44px; height: 44px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; }
 .gallery figure.win { outline: 6px solid var(--gold); }
@@ -169,6 +169,18 @@ input { font-family: inherit; }
 .sz.on { background: #fff; }
 .sz i { background: var(--bg1); border-radius: 50%; display: block; }
 .sz:not(.on) i { background: #fff; }
+.pad.parchment, .canvasbox.parchment { background-color: #f3e5c0; background-size: cover; background-position: center; }
+.tools[hidden] { display: none; }
+.tools.kit { flex-wrap: nowrap; gap: 6px; }
+.tools.kit > button { flex: 1 1 0; min-width: 0; }
+.tool { background: var(--card2); border-radius: 10px; min-width: 40px; height: 38px; font-size: 20px; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+.tool.on { background: #fff; color: #111; }
+.sw.picker { position: relative; overflow: hidden; background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+.sw.picker input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: 0; padding: 0; }
+.stickers { gap: 6px; }
+.stk { width: 46px; height: 46px; border-radius: 12px; background: var(--card2); font-size: 28px; display: flex; align-items: center; justify-content: center; }
+.stk.on { background: #fff; outline: 3px solid var(--gold); }
+.stk img { width: 100%; height: 100%; object-fit: contain; }
 .tlbtn { background: var(--card2); padding: 16px; border-radius: 14px; font-size: 19px; font-weight: 600; text-align: left; display: flex; gap: 12px; align-items: center; }
 .tlbtn b { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.15); display: flex; align-items: center; justify-content: center; flex: none; }
 .tlbtn.on b { background: var(--gold); color: var(--bg1); }

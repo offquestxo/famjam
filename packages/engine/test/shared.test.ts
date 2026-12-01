@@ -59,7 +59,7 @@ describe('host settings', () => {
     expect(sim.state.timers).toEqual([]);
     sim.now += 10 * 60e3; sim.send({ t: 'tick', now: sim.now });
     expect(sim.hostView().phase).toBe('draw'); // still waiting
-    for (const b of sim.bots) sim.send({ t: 'act', now: sim.now, pid: b.pid, msg: { t: 'submit', img: 'data:image/jpeg;base64,AA' } });
+    for (const b of sim.bots) sim.send({ t: 'act', now: sim.now, pid: b.pid, msg: { t: 'submit', strokes: [{ id: 'a', c: '#111', w: 4, p: [[0.1, 0.1], [0.5, 0.5]] }] } });
     expect(sim.hostView().phase).toBe('vote');
   });
 });

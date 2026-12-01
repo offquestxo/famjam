@@ -6,9 +6,10 @@ import type { SketchWord, Served } from '@famjam/content';
 import type { GameEngine } from '../types.ts';
 import { shuffle, norm, sub } from '../util.ts';
 import type { GameMeta } from './meta.ts';
+import { cleanStroke, type Stroke } from './draw.ts';
+export type { Stroke } from './draw.ts';
 
 export interface SketchCfg extends GameMeta { maxRounds?: number; content: Served<SketchWord>[] }
-export interface Stroke { id: string; c: string; w: number; p: [number, number][] }
 interface S {
   phase: 'intro' | 'draw' | 'reveal'; round: number; endsAt: number; duration: number;
   drawers: string[]; rounds: number; words: SketchWord[];
@@ -77,8 +78,9 @@ export function makeSketch(cfg: SketchCfg): GameEngine<S> {
         },
         onFast(pid, msg) {
           if (s.phase !== 'draw' || pid !== drawer()) return false;
-          if (msg.t === 'stroke' && msg.s && Array.isArray(msg.s.p) && msg.s.p.length <= 200) {
-            const st: Stroke = { id: String(msg.s.id).slice(0, 20), c: String(msg.s.c || '#000').slice(0, 9), w: Math.min(40, Math.max(1, Number(msg.s.w) || 4)), p: msg.s.p.map((pt: any) => [+pt[0] || 0, +pt[1] || 0]) };
+          if (msg.t === 'stroke') {
+            const st = cleanStroke(msg.s);
+            if (!st) return false;
             api.toHost('sketch', { t: 'stroke', s: st });
             const cur = strokes();
             if (cur.length < MAX_STROKES && s.points + st.p.length <= MAX_POINTS) {
@@ -86,6 +88,13 @@ export function makeSketch(cfg: SketchCfg): GameEngine<S> {
               s.points += st.p.length;
               return true;
             }
+          } else if (msg.t === 'undo') {
+            // Undo removes every live segment of that stroke.
+            const id = String(msg.id || '').slice(0, 20), cur = strokes(), keep = cur.filter(x => x.id !== id);
+            if (keep.length === cur.length) return false;
+            api.setBlob('strokes', keep); s.points = keep.reduce((n, x) => n + x.p.length, 0);
+            api.toHost('sketch', { t: 'undo', id });
+            return true;
           } else if (msg.t === 'clear') {
             api.setBlob('strokes', []); s.points = 0;
             api.toHost('sketch', { t: 'clear' });

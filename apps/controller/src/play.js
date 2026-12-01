@@ -189,13 +189,13 @@ import { startGamepad as startKartPad } from './gamepad.ts';
       if (v.phase === 'draw') {
         if (v.submitted) return screen(msg('🖼️', 'Masterpiece sent!', 'Waiting for the other artists…'), timerRow(v));
         const key = 'doodle' + v.round;
-        const pad = pads[key] || (pads[key] = FJ.createPad({}));
+        const pad = pads[key] || (pads[key] = FJ.createPad({ stickers: v.stickers || 'family' }));
         screen(`<h2>Draw: ${esc(v.prompt)}</h2><div id="padbox"></div><button class="btn primary" id="ds">I'm done!</button>`, timerRow(v));
         $app.querySelector('#padbox').appendChild(pad.el);
-        $app.querySelector('#ds').onclick = () => { if (pad.isEmpty()) return alertMsg('Draw something first!'); act({ t: 'submit', img: pad.toImage() }); };
+        $app.querySelector('#ds').onclick = () => { if (pad.isEmpty()) return alertMsg('Draw something first!'); act({ t: 'submit', strokes: pad.toStrokes() }); };
         // Auto-submit right before time runs out.
         clearTimeout(V._auto);
-        V._auto = setTimeout(() => { if (!pad.isEmpty() && state.view.type === 'doodle' && state.view.phase === 'draw' && !state.view.submitted) act({ t: 'submit', img: pad.toImage() }); }, Math.max(0, v.endsAt - (Date.now() + FJ.offset) - 1200));
+        V._auto = setTimeout(() => { if (!pad.isEmpty() && state.view.type === 'doodle' && state.view.phase === 'draw' && !state.view.submitted) act({ t: 'submit', strokes: pad.toStrokes() }); }, Math.max(0, v.endsAt - (Date.now() + FJ.offset) - 1200));
         return;
       }
       if (v.phase === 'vote') {
@@ -212,7 +212,10 @@ import { startGamepad as startKartPad } from './gamepad.ts';
       if (v.phase === 'reveal') return screen(msg('💡', `It was: ${esc(v.word)}`, v.role === 'guesser' ? (v.correct ? `You got it! +${v.gained}` : 'Better luck next round') : `${v.correctCount} player(s) guessed it`));
       if (v.role === 'drawer') {
         const key = 'sketch' + v.round;
-        const pad = pads[key] || (pads[key] = FJ.createPad({ onStroke: s => socket.emit('fast', { t: 'stroke', s }), onClear: () => socket.emit('fast', { t: 'clear' }) }));
+        const pad = pads[key] || (pads[key] = FJ.createPad({
+          stickers: v.stickers || 'family', paper: v.paper || 'white',
+          onStroke: s => socket.emit('fast', { t: 'stroke', s }), onUndo: id => socket.emit('fast', { t: 'undo', id }), onClear: () => socket.emit('fast', { t: 'clear' }),
+        }));
         // Patch in place while drawing so a re-render never interrupts a stroke.
         const cc = $app.querySelector('#cc');
         if (pad.el.isConnected && cc) { cc.textContent = `✅ ${v.correctCount} guessed so far`; return; }

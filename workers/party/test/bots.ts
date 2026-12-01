@@ -45,7 +45,7 @@ export async function botsSuite(s: Server): Promise<string[]> {
         if (v.phase === 'vote' && !v.voted && v.options.length) go(() => c.send('act', { t: 'vote', id: rnd<any>(v.options).id }));
         break;
       case 'doodle':
-        if (v.phase === 'draw' && !v.submitted) go(() => c.send('act', { t: 'submit', img: 'data:image/jpeg;base64,AAAA' + bot.name }));
+        if (v.phase === 'draw' && !v.submitted) go(() => c.send('act', { t: 'submit', strokes: [{ id: bot.name, c: '#111', w: 4, p: [[0.1, 0.2], [0.6, 0.7]] }] }));
         if (v.phase === 'vote' && !v.voted) { const ch = v.choices.filter((x: any) => !x.mine); if (ch.length) go(() => c.send('act', { t: 'vote', pid: rnd<any>(ch).pid })); }
         break;
       case 'sketch':
