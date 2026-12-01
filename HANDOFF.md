@@ -154,6 +154,13 @@ Rejected: bold flat 2D (family), classical oil and stained glass (Bible).
 - Scoring: find 1000, fool 500 each; final round ×3; no cost for being fooled.
 - Reveal one by one, truth last; owl reads prompt + every answer; animated box shakes while writing, bursts open at the truth; one-line explanation. Phones: big tappable answer cards with heart.
 - 300 facts. Awards: Master Liar, Truth Detector, Crowd Favorite.
+- Rules decided by the owner (Phase 5, also Bible Bluff):
+  - Lie for me: suggests one of the owner-written fakes stored on each prompt (`lies`). Until a prompt has them, it borrows a real answer from another prompt of the same game.
+  - Likes: each phone can heart one answer per round (not its own); +100 to its author per like. Crowd Favorite = most likes (both games).
+  - Family rounds: rounds 3 and 6 are built from lobby answers ("Ben's worst food is ___") when there are enough; the author sits that round out. Otherwise a normal prompt.
+  - Typing the truth (both games): +500, then write a fake, skip the vote.
+  - Host can hide a fake before voting in both games (kid-safety guard).
+  - Owl reads the prompt (voice slot); it stays silent for players' fakes (no text-to-speech).
 
 ### Doodle Duel
 - Same prompt for all, 3 rounds. Draw time host setting: 60 s, 80 s, or until all submit.
