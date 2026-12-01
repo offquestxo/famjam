@@ -98,6 +98,7 @@ function makeApi(cx: Cx): Api {
     },
     settings: room.settings,
     draw: <P>(items: readonly Served<P>[], n: number) => draw(cx, items, n),
+    custom: kind => room.custom.filter(c => c.kind === kind),
     stat(pid, key, n, mode = 'add') {
       const st = room.stats[pid] || (room.stats[pid] = {});
       const cur = st[key];

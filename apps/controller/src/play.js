@@ -13,6 +13,32 @@ import { startGamepad as startKartPad } from './gamepad.ts';
   const pads = {};
   const dropPads = () => { for (const k in pads) if (!pads[k].el.isConnected) delete pads[k]; };
   let tlPick = []; let tlKey = '';
+  // Sketch & Guess: the live drawing on a guesser's phone (strokes arrive from the server).
+  const watch = { key: '', strokes: [], canvas: null, hidden: false };
+  function watchCanvas() {
+    if (!watch.canvas) { watch.canvas = document.createElement('canvas'); watch.canvas.className = 'pad watch'; watch.canvas.width = watch.canvas.height = 600; }
+    return watch.canvas;
+  }
+  const redrawWatch = () => { if (watch.canvas) FJ.drawAll(watch.canvas, watch.hidden ? [] : watch.strokes); };
+  socket.on('sketchSync', d => { watch.key = d.round + '.' + d.step; watch.strokes = d.strokes.slice(); watch.hidden = false; redrawWatch(); });
+  socket.on('sketch', m => {
+    if (m.t === 'clear') watch.strokes = [];
+    else if (m.t === 'undo') watch.strokes = watch.strokes.filter(s => s.id !== m.id);
+    else if (m.t === 'hidden') { watch.hidden = true; watch.strokes = []; }
+    else if (m.t === 'stroke') { watch.strokes.push(m.s); if (watch.canvas && !watch.hidden) { FJ.drawStroke(watch.canvas.getContext('2d'), m.s, watch.canvas.width); return; } }
+    redrawWatch();
+  });
+  window.addEventListener('fj-art', redrawWatch);
+  const watchHtml = v => (v.hidden ? '<div class="pad watch center" style="display:flex;align-items:center;justify-content:center;color:#555">🚩 This drawing was hidden</div>' : '<div id="watchbox"></div>');
+  function bindWatch() {
+    const box = $app.querySelector('#watchbox'); if (!box) return;
+    const c = watchCanvas();
+    const v = state.view;
+    c.classList.toggle('parchment', v.paper === 'parchment');
+    const paperUrl = v.paper === 'parchment' && FJ.slotUrl('frame.parchment');
+    c.style.backgroundImage = paperUrl ? `url("${paperUrl}")` : '';
+    box.appendChild(c); redrawWatch();
+  }
   let gp = null; // gamepad state
 
   socket.on('view', v => {
@@ -63,8 +89,9 @@ import { startGamepad as startKartPad } from './gamepad.ts';
     // A screen can fill an input on purpose (Decoy for me): data-filled keeps its value.
     $app.querySelectorAll('input[data-keep]').forEach(i => { if (saved[i.dataset.keep] != null && !i.dataset.filled) i.value = saved[i.dataset.keep]; delete i.dataset.filled; if (hadFocus === i.dataset.keep) i.focus(); });
   }
-  function screen(inner, timer) {
+  function screen(inner, timer, after) {
     $app.innerHTML = `${top()}${leaderBar()}<div class="body">${timer ? `<div class="row" style="justify-content:space-between">${timer}</div>` : ''}${inner}</div>`;
+    if (after) after();
   }
   const msg = (e, t, s, cls = '') => `<div class="bigmsg ${cls}"><div class="e">${e}</div><div class="t">${t}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
   const resultMsg = (gained, extra = '') => gained > 0 ? msg('🎉', `+${gained} points!`, extra, 'result good') : msg('😅', 'No points this time', extra, 'result bad');
@@ -208,29 +235,62 @@ import { startGamepad as startKartPad } from './gamepad.ts';
     },
 
     sketch(v) {
-      if (v.phase === 'intro') return screen(msg('✏️', 'Sketch & Guess', 'Watch the TV and guess fast!'));
-      if (v.phase === 'reveal') return screen(msg('💡', `It was: ${esc(v.word)}`, v.role === 'guesser' ? (v.correct ? `You got it! +${v.gained}` : 'Better luck next round') : `${v.correctCount} player(s) guessed it`));
+      const bible = v.bible;
+      if (v.phase === 'intro') return screen(msg(bible ? '🕊️' : '✏️', bible ? 'Bible Sketch' : 'Sketch & Guess', 'Watch the TV and guess fast!'));
+      if (v.phase === 'wall') return screen(msg('🖼️', 'The story wall', 'Look at the TV: every drawing from this game.'));
+      if (v.phase === 'reveal') return screen(msg('💡', `It was: ${esc(v.word)}`, v.role === 'guesser' ? (v.correct ? `You got it! +${v.gained}` : 'Better luck next round') : v.role === 'drawer' ? (v.hidden ? 'Your drawing was hidden, so no points for it.' : `${v.correctCount} player(s) guessed it`) : ''));
+      if (v.phase === 'pick') {
+        if (!v.offers) return screen(msg('🤔', `${esc(v.drawerName)} is choosing a word…`, ''), timerRow(v));
+        const label = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+        screen(`<h2>Pick a word to draw</h2><div class="muted">Harder words pay more points</div>
+          <div class="vlist">${v.offers.map((o, i) => `<button class="btn ${o.tier === 'hard' ? 'primary' : ''}" data-pick="${i}" style="display:flex;justify-content:space-between"><span>${esc(o.w)}</span><span class="pill">${label[o.tier]} ×${o.mult}</span></button>`).join('')}</div>`, timerRow(v));
+        $app.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { vib(30); act({ t: 'pick', i: +b.dataset.pick }); });
+        return;
+      }
       if (v.role === 'drawer') {
-        const key = 'sketch' + v.round;
+        const key = 'sketch' + v.round + '.' + (v.chain ? v.chain.step : 0);
         const pad = pads[key] || (pads[key] = FJ.createPad({
           stickers: v.stickers || 'family', paper: v.paper || 'white',
           onStroke: s => socket.emit('fast', { t: 'stroke', s }), onUndo: id => socket.emit('fast', { t: 'undo', id }), onClear: () => socket.emit('fast', { t: 'clear' }),
         }));
         // Patch in place while drawing so a re-render never interrupts a stroke.
         const cc = $app.querySelector('#cc');
-        if (pad.el.isConnected && cc) { cc.textContent = `✅ ${v.correctCount} guessed so far`; return; }
-        screen(`<div class="lbl">Draw this — no letters or numbers!</div><h2 style="color:var(--gold)">${esc(v.word)}</h2><div id="padbox"></div><div class="muted" id="cc">✅ ${v.correctCount} guessed so far</div>`, timerRow(v));
+        if (pad.el.isConnected && cc && $app.dataset.word === v.word) {
+          cc.textContent = `✅ ${v.correctCount} guessed so far`;
+          const sk = $app.querySelector('#skipw'); if (sk && !v.canSkip) sk.remove();
+          return;
+        }
+        if (pad.el.isConnected && $app.dataset.word !== v.word) pad.clear(); // free skip: a clean page for the new word
+        $app.dataset.word = v.word;
+        const what = v.chain ? `Scene ${v.chain.step} of ${v.chain.of}` : 'Draw this — no letters or numbers!';
+        screen(`<div class="lbl">${what}</div><h2 style="color:var(--gold)">${esc(v.word)}</h2><div id="padbox"></div>
+          <div class="row" style="justify-content:space-between"><span class="muted" id="cc">✅ ${v.correctCount} guessed so far</span>${v.canSkip ? '<button class="btn ghost" id="skipw" style="padding:8px 14px">⏭️ New word (free, once)</button>' : ''}</div>`, timerRow(v));
         $app.querySelector('#padbox').appendChild(pad.el);
+        const sk = $app.querySelector('#skipw'); if (sk) sk.onclick = () => act({ t: 'skipWord' });
         return;
       }
+      $app.dataset.word = '';
+      if (v.role === 'waiting') return screen(msg('📜', `You draw scene ${v.chain.mine}`, `Scene ${v.chain.step} of ${v.chain.of} is being drawn. Get ready!`), timerRow(v));
+      if (v.role === 'watching') return screen(`${watchHtml(v)}<div class="muted center">The other team is guessing this one. Watch and cheer!</div>`, timerRow(v), bindWatch);
       if (v.correct) return screen(msg('🎯', 'You got it!', `+${v.gained} points`, 'result good'), timerRow(v));
-      screen(`<div class="center"><div class="muted">${esc(v.drawerName)} is drawing…</div><div class="hint" style="font-size:30px;letter-spacing:6px">${esc(v.hint)}</div></div>
-        <input class="field" id="gt" data-keep="guess" maxlength="30" autocomplete="off" autocorrect="off" placeholder="Type your guess">
-        <button class="btn primary" id="gs">Guess</button>
-        <div class="vlist">${v.mine.slice().reverse().map(g => `<div class="pill" style="background:rgba(239,68,68,.35)">❌ ${esc(g)}</div>`).join('')}</div>`, timerRow(v));
-      const send = () => { const i = $app.querySelector('#gt'); const t = i.value.trim(); if (t) { act({ t: 'guess', text: t }); i.value = ''; i.focus(); } };
-      $app.querySelector('#gs').onclick = send;
-      $app.querySelector('#gt').onkeydown = e => { if (e.key === 'Enter') send(); };
+      if (v.missed) return screen(`${watchHtml(v)}<div class="center muted">Not that one. Watch the others guess!</div>`, timerRow(v), bindWatch);
+      const hintRow = `<div class="center"><div class="muted">${esc(v.drawerName)} is drawing${v.chain ? ` · scene ${v.chain.step} of ${v.chain.of}` : ''}…</div>
+        ${v.book ? `<div class="pill">📖 ${esc(v.book)}</div>` : ''}<div class="hint" style="font-size:26px;letter-spacing:6px">${esc(v.hint)}</div></div>`;
+      const flag = v.hidden ? '' : `<button class="btn ghost" id="flag" style="padding:6px 12px;font-size:14px" ${v.flagged ? 'disabled' : ''}>${v.flagged ? '🚩 Flagged' : '🚩 Flag drawing'}</button>`;
+      if (v.options) {
+        screen(`${watchHtml(v)}${hintRow}<div class="numgrid" style="grid-template-columns:1fr 1fr">${v.options.map((o, i) => `<button data-opt="${i}" style="font-size:18px">${esc(o)}</button>`).join('')}</div>${flag}`, timerRow(v), bindWatch);
+        $app.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { vib(30); act({ t: 'guess', choice: +b.dataset.opt }); });
+      } else {
+        screen(`${watchHtml(v)}${hintRow}
+          ${v.close ? `<div class="pill" style="background:rgba(250,204,21,.35)">🔥 So close! "${esc(v.close)}"</div>` : ''}
+          <input class="field" id="gt" data-keep="guess" maxlength="40" autocomplete="off" autocorrect="off" placeholder="Type your guess">
+          <div class="row"><button class="btn primary grow" id="gs">Guess</button>${flag}</div>
+          <div class="vlist">${v.mine.slice().reverse().map(g => `<div class="pill" style="background:rgba(239,68,68,.35)">❌ ${esc(g)}</div>`).join('')}</div>`, timerRow(v), bindWatch);
+        const send = () => { const i = $app.querySelector('#gt'); const t = i.value.trim(); if (t) { act({ t: 'guess', text: t }); i.value = ''; i.focus(); } };
+        $app.querySelector('#gs').onclick = send;
+        $app.querySelector('#gt').onkeydown = e => { if (e.key === 'Enter') send(); };
+      }
+      const f = $app.querySelector('#flag'); if (f) f.onclick = () => { if (confirm('Flag this drawing as not OK? If most players flag it, it is hidden.')) act({ t: 'flag' }); };
     },
 
     timeline(v) {

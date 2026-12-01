@@ -169,7 +169,8 @@ input { font-family: inherit; }
 .sz.on { background: #fff; }
 .sz i { background: var(--bg1); border-radius: 50%; display: block; }
 .sz:not(.on) i { background: #fff; }
-.pad.parchment, .canvasbox.parchment { background-color: #f3e5c0; background-size: cover; background-position: center; }
+.pad.watch { width: min(100%, 40vh); margin: 0 auto; }
+.pad.parchment, .canvasbox.parchment, canvas.parchment { background-color: #f3e5c0; background-size: cover; background-position: center; }
 .tools[hidden] { display: none; }
 .tools.kit { flex-wrap: nowrap; gap: 6px; }
 .tools.kit > button { flex: 1 1 0; min-width: 0; }

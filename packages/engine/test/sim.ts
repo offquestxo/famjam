@@ -92,6 +92,7 @@ export class Sim {
         if (v.phase === 'vote' && !v.voted) { const c = v.choices.filter((x: any) => !x.mine); if (c.length) return act({ t: 'vote', pid: rnd<any>(c).pid }); }
         break;
       case 'sketch':
+        if (v.phase === 'pick' && v.offers) { bot.acted = key; return act({ t: 'pick', i: 1 }); }
         if (v.phase === 'draw' && v.role === 'drawer') { this.sketchWord = v.word; bot.acted = key; fast({ t: 'stroke', s: { id: 'a', c: '#000', w: 4, p: [[0.1, 0.1], [0.5, 0.5]] } }); return true; }
         if (v.phase === 'draw' && v.role === 'guesser' && !v.correct && this.sketchWord) {
           bot.acted = key;

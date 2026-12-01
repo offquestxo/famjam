@@ -50,7 +50,14 @@ export interface DecoyItem {
   /** Spot the Real One reveal: reference, the verse in each translation, and a 2-line story recap. */
   ref?: string; verse?: { KJV: string; WEB: string }; recap?: string;
 }
-export interface SketchWord { w: string; alt?: string[]; c?: string }
+export type Tier = 'easy' | 'medium' | 'hard';
+/**
+ * A drawing word. tier: difficulty (harder pays more; untagged words count as medium).
+ * Bible Sketch: book (the halfway hint), ref and verse (shown on the reveal).
+ */
+export interface SketchWord { w: string; alt?: string[]; c?: string; tier?: Tier; book?: string; ref?: string; verse?: { KJV: string; WEB: string } }
+/** Bible Sketch story chain: three drawers each draw one scene, in order; guessers name the story. */
+export interface StoryChain { title: string; alt?: string[]; scenes: [string, string, string]; book?: string; ref?: string; verse?: { KJV: string; WEB: string } }
 export interface GuessItem { q: string; a: number; u?: string; note?: string }
 export interface TimelineSet { title: string; items: string[] }
 export type Prompt = string;
@@ -88,6 +95,8 @@ export const LIBRARY = {
   whoSaid: wrap<QuizItem>('who-said-it', 'sample', 'all', bibleSample.whoSaid),
   spotReal: wrap<DecoyItem>('spot-the-real-one', 'sample', 'all', bibleSample.spotReal),
   bibleSketch: wrap<SketchWord>('bible-sketch', 'sample', 'all', bibleSample.sketch),
+  /** Story chains for Bible Sketch: none yet (the owner writes and approves them). */
+  bibleChains: [] as ContentItem<StoryChain>[],
   bibleTimeline: wrap<TimelineSet>('bible-timeline', 'sample', 'all', bibleSample.timeline),
   /** Memory verses for Bible Trivia: none yet (the owner writes and approves them). */
   memoryVerses: [] as ContentItem<MemoryVerse>[],
@@ -131,6 +140,7 @@ export function loadContent(o: LoadOptions) {
       whoSaid: pick(L.whoSaid, o),
       decoy: pick(L.spotReal, o),
       sketch: pick(L.bibleSketch, o),
+      chains: pick(L.bibleChains, o),
       timeline: pick(L.bibleTimeline, o),
       memory: pick(L.memoryVerses, o),
     },

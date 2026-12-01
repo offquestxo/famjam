@@ -157,6 +157,8 @@ export interface Api {
    * When a pack runs out, its seen list starts over.
    */
   draw<P>(items: readonly Served<P>[], n: number): P[];
+  /** The family's own content of one kind (host/player added), e.g. custom drawing words. */
+  custom(kind: CustomKind): CustomItem[];
   /** Record an award stat: add (default), or keep the min/max value seen. */
   stat(pid: string, key: string, n: number, mode?: 'add' | 'min' | 'max'): void;
 }

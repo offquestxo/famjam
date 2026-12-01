@@ -13,6 +13,7 @@ import { startKart } from './kart3d.ts';
   let lastKey = '', lastPlayers = 0;
   let sketch = { canvas: null, round: -1, strokes: [] };
   let doodles = { round: -1, imgs: {} };
+  let wall = {};
   let race = null;
 
   socket.on('view', v => {
@@ -34,9 +35,12 @@ import { startKart } from './kart3d.ts';
   });
   // Drawings arrive one per message; merge those for the same round.
   socket.on('doodles', d => { if (d.round !== doodles.round) doodles = { round: d.round, imgs: {} }; for (const x of d.imgs) doodles.imgs[x.pid] = x.strokes; render(); });
-  socket.on('sketchSync', d => { sketch.round = d.round; sketch.strokes = d.strokes.slice(); redrawSketch(); });
+  socket.on('sketchSync', d => { sketch.round = d.round; sketch.strokes = d.strokes.slice(); if (sketch.stopLapse) sketch.stopLapse(); redrawSketch(); });
+  // Bible Sketch story wall: drawings arrive one per message.
+  socket.on('sketchWall', d => { if (d.reset) { wall = {}; return; } wall[d.i] = d.strokes; paintWall(); });
   socket.on('sketch', m => {
     if (m.t === 'clear') { sketch.strokes = []; redrawSketch(); return; }
+    if (m.t === 'hidden') { sketch.strokes = []; redrawSketch(); return; }
     if (m.t === 'undo') { sketch.strokes = sketch.strokes.filter(s => s.id !== m.id); redrawSketch(); return; }
     sketch.strokes.push(m.s);
     if (sketch.canvas) FJ.drawStroke(sketch.canvas.getContext('2d'), m.s, sketch.canvas.width);
@@ -261,17 +265,36 @@ import { startKart } from './kart3d.ts';
 
     sketch(v) {
       header(v, v.phase === 'draw' ? `<span class="pill" style="font-size:20px">✅ ${v.correctCount}/${v.guessers} guessed</span>` : '');
-      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '✏️ One player draws · ⌨️ Everyone else types guesses · ⚡ Faster = more points'); return; }
+      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, v.bible ? '🕊️ One player draws a Bible word · 📖 the book is the halfway hint · Kids pick from 4' : '✏️ One player draws · ⌨️ Everyone else types guesses · ⚡ Faster = more points'); return; }
+      if (v.phase === 'wall') {
+        $main.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px;flex:1;min-height:0"><div class="prompt">🖼️ Our story wall</div><div class="gallery">${v.wall.map((w, i) => `<figure style="animation-delay:${i * 120}ms">
+          ${w.kept ? `<canvas class="wall${v.bible ? ' parchment' : ''}" data-i="${i}" width="500" height="500"></canvas>` : '<div class="center muted" style="aspect-ratio:1">🚩 hidden</div>'}
+          <figcaption>${w.by ? avatar(w.by) : ''} ${esc(w.word)}</figcaption></figure>`).join('')}</div></div>`;
+        paintWall(); return;
+      }
+      const who = `${avatar(v.drawer)}<div style="font-size:22px"><b>${esc(v.drawer && v.drawer.name)}</b> ${v.phase === 'pick' ? 'is choosing a word' : 'is drawing'}</div>`;
+      const teamPill = v.team != null ? `<span class="pill">Team ${v.team + 1} guesses</span>` : '';
+      const chainPill = v.chain ? `<span class="pill">📜 Story chain · scene ${v.chain.step} of ${v.chain.of}</span>` : '';
+      if (v.phase === 'pick') { $main.innerHTML = `<div class="center grow" style="gap:20px">${who}${teamPill}<div class="muted" style="font-size:22px">Easy ×1 · Medium ×1.5 · Hard ×2</div></div>`; return; }
       if (!sketch.canvas) { sketch.canvas = document.createElement('canvas'); sketch.canvas.width = sketch.canvas.height = 900; }
+      const tierPill = `<span class="pill">${{ easy: 'Easy', medium: 'Medium', hard: 'Hard' }[v.tier]} ×${v.mult}</span>`;
       const side = v.phase === 'reveal'
-        ? `<div class="center" style="gap:10px"><div class="muted">The word was</div><div class="big" style="color:var(--gold)">${esc(v.word)}</div></div>${boardHtml(v.board)}`
-        : `<div class="center" style="gap:8px">${avatar(v.drawer)}<div style="font-size:22px"><b>${esc(v.drawer && v.drawer.name)}</b> is drawing</div>${v.category ? `<span class="pill">${esc(v.category)}</span>` : ''}</div>
+        ? `<div class="center" style="gap:10px"><div class="muted">${v.chain ? 'The story was' : 'The word was'}</div><div class="big" style="color:var(--gold)">${esc(v.word)}</div>
+             ${v.ref ? `<div class="pill">📖 ${esc(v.ref)}</div>` : ''}${v.verse ? `<div class="verse" style="font-family:Lora,serif;font-style:italic;font-size:20px">${esc(v.verse)}</div>` : ''}</div>${boardHtml(v.board)}`
+        : `<div class="center" style="gap:8px">${who}<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center">${tierPill}${teamPill}${chainPill}${v.category ? `<span class="pill">${esc(v.category)}</span>` : ''}</div></div>
+           ${v.book ? `<div class="center"><span class="pill" style="font-size:22px">📖 ${esc(v.book)}</span></div>` : ''}
            <div class="hint">${esc(v.hint)}</div><div class="muted center">${v.letters} letters · guess on your device</div>
-           <div class="feed">${v.feed.slice().reverse().map(f => f.correct ? `<div class="ok">${esc(f.emoji)} ${esc(f.name)} got it!</div>` : `<div>${esc(f.emoji)} <b>${esc(f.name)}</b>: ${esc(f.text)}</div>`).join('')}</div>`;
-      $main.innerHTML = `<div class="sketchwrap"><div class="canvasbox" id="cbox"></div><div style="display:flex;flex-direction:column;gap:16px;min-height:0;overflow:hidden">${side}</div></div>`;
+           <div class="feed">${v.feed.slice().reverse().map(f => f.correct ? `<div class="ok">${esc(f.emoji)} ${esc(f.name)} got it!</div>` : `<div>${esc(f.emoji)} <b>${esc(f.name)}</b>: ${esc(f.text)}</div>`).join('')}</div>
+           ${v.hidden ? '' : `<button class="btn ghost" id="hidedraw" style="align-self:center">🙈 Hide drawing${v.flags ? ` (🚩 ${v.flags})` : ''}</button>`}`;
+      $main.innerHTML = `<div class="sketchwrap"><div class="canvasbox${v.bible ? ' parchment' : ''}" id="cbox">${v.hidden ? '<div class="big muted">🚩 Drawing hidden</div>' : ''}</div><div style="display:flex;flex-direction:column;gap:16px;min-height:0;overflow:hidden">${side}</div></div>`;
       const box = document.getElementById('cbox');
-      box.appendChild(sketch.canvas);
-      if (sketch.round !== v.round && v.phase === 'draw') { sketch.round = v.round; sketch.strokes = []; redrawSketch(); }
+      const paperUrl = v.bible && FJ.slotUrl('frame.parchment'); if (paperUrl) box.style.backgroundImage = `url("${paperUrl}")`;
+      if (!v.hidden) box.appendChild(sketch.canvas);
+      const hb = document.getElementById('hidedraw');
+      if (hb) hb.onclick = () => { if (confirm('Hide this drawing? Its artist gets no points for it.')) socket.emit('hostact', { t: 'hide' }); };
+      // Each round ends with a time-lapse of the drawing.
+      const lk = v.round + '.' + (v.chain ? v.chain.step : 0);
+      if (v.phase === 'reveal' && !v.hidden && sketch.lapsed !== lk) { sketch.lapsed = lk; if (sketch.stopLapse) sketch.stopLapse(); sketch.stopLapse = FJ.timelapse(sketch.canvas, sketch.strokes, 4000); }
     },
 
     timeline(v) {
@@ -321,9 +344,10 @@ import { startKart } from './kart3d.ts';
     },
   };
 
+  function paintWall() { $main.querySelectorAll('canvas.wall').forEach(c => FJ.drawAll(c, wall[c.dataset.i])); }
   /** Draw each Doodle Duel drawing into its frame on the TV. */
   function paintDoodles() { $main.querySelectorAll('canvas.doodle').forEach(c => FJ.drawAll(c, doodles.imgs[c.dataset.pid])); }
-  window.addEventListener('fj-art', () => paintDoodles());
+  window.addEventListener('fj-art', () => { paintDoodles(); paintWall(); });
 
   function redrawSketch() {
     const c = sketch.canvas; if (!c) return;

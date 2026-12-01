@@ -49,6 +49,7 @@ export async function botsSuite(s: Server): Promise<string[]> {
         if (v.phase === 'vote' && !v.voted) { const ch = v.choices.filter((x: any) => !x.mine); if (ch.length) go(() => c.send('act', { t: 'vote', pid: rnd<any>(ch).pid })); }
         break;
       case 'sketch':
+        if (v.phase === 'pick' && v.offers) go(() => c.send('act', { t: 'pick', i: 1 }));
         if (v.phase === 'draw' && v.role === 'drawer') { sketchWord = v.word; go(() => c.send('fast', { t: 'stroke', s: { id: 'a', c: '#000', w: 4, p: [[0.1, 0.1], [0.5, 0.5]] } })); }
         if (v.phase === 'draw' && v.role === 'guesser' && !v.correct) go(() => { c.send('act', { t: 'guess', text: 'wronggg' }); setTimeout(() => sketchWord && c.send('act', { t: 'guess', text: sketchWord }), 30); }, 40);
         break;
