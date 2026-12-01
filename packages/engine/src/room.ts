@@ -13,7 +13,7 @@ import type {
 } from './types.ts';
 import { AWARDS, engineFor, GAMES, lobbyQuestions } from './registry.ts';
 import { drawItems, nextRandom, shuffle, sub, fillDivine } from './util.ts';
-import { AVATAR_GLYPHS, CUSTOM_KINDS, MAX_CUSTOM, MAX_LOBBY_ANSWERS, REACT_GAP_MS, REACTIONS, teamNames } from './constants.ts';
+import { AVATAR_COLORS, AVATAR_GLYPHS, CUSTOM_KINDS, MAX_CUSTOM, MAX_LOBBY_ANSWERS, REACT_GAP_MS, REACTIONS, teamNames } from './constants.ts';
 import { packsOf } from '@famjam/content';
 
 export const MAX_PLAYERS = 16;
@@ -22,8 +22,6 @@ export const NO_HOST_IDLE_MS = 30 * 60e3;   // …or with no TV for 30 minutes
 const SEEN_CAP = 3000;
 export const DEFAULT_SETTINGS: Settings = { teams: 'off', units: 'imperial', translation: 'KJV', divineName: 'Jehovah', doodleTime: 80, packsOff: {} };
 const TEAM_COLORS = ['#ff4d6d', '#4d96ff'];
-const COLORS = ['#ff4d6d', '#4d96ff', '#ffc93c', '#2ec4b6', '#9b5de5', '#ff8c42', '#06d6a0', '#f15bb5',
-  '#00bbf9', '#e63946', '#8ac926', '#ffca3a', '#6a4c93', '#1982c4', '#ff595e', '#c77dff'];
 
 export function createRoom(o: { code: string; hostToken: string; seed: number; speed?: number; drafts?: boolean; now: number }): RoomState {
   return {
@@ -347,9 +345,8 @@ function join(cx: Cx, conn: string, data: JoinData): unknown {
   if (!p) {
     if (room.players.length >= MAX_PLAYERS) return { error: 'Room is full (16 players).' };
     if (room.players.some(x => x.name.toLowerCase() === name.toLowerCase() && x.connected)) return { error: 'Someone already has that name.' };
-    const used = new Set(room.players.map(x => x.color));
     p = {
-      id: newPlayerId(cx), name, avatar: 0, emoji: '', color: COLORS.find(c => !used.has(c)) || COLORS[room.players.length % COLORS.length],
+      id: newPlayerId(cx), name, avatar: 0, emoji: '', color: AVATAR_COLORS[0],
       age: 'adult', score: 0, connected: false, conn: null, team: null, lobbyQ: null, answers: [],
     };
     room.players.push(p);
@@ -359,6 +356,7 @@ function join(cx: Cx, conn: string, data: JoinData): unknown {
   const slot = Number.isInteger(data.avatar) ? Number(data.avatar) : AVATAR_GLYPHS.indexOf(String(data.emoji || ''));
   p.avatar = slot >= 0 && slot < AVATAR_GLYPHS.length ? slot : 0;
   p.emoji = AVATAR_GLYPHS[p.avatar];
+  p.color = AVATAR_COLORS[p.avatar];
   p.age = data.age === 'kid' || data.age === 'teen' || data.age === 'adult' ? data.age : 'adult';
   p.connected = true;
   p.conn = conn;

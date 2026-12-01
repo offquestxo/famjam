@@ -4,7 +4,7 @@
   FJ.offset = 0; // serverNow - Date.now()
   FJ.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   FJ.SHAPES = ['▲', '◆', '●', '■'];
-  FJ.AVATARS = ['😀', '😎', '🤠', '🥳', '🤓', '😺', '🐶', '🦊', '🐼', '🦁', '🐸', '🐵', '🦄', '🐙', '🦖', '👑', '🚀', '⚽'];
+  FJ.AVATARS = ['🐻', '🐧', '🦊', '🐰', '🐶', '🦒', '🐨', '🦝', '🦁', '🐘', '🐢', '🐱', '🐼', '🦦', '🦔', '🦩'];
   FJ.store = {
     get(k, d) { try { const v = localStorage.getItem('fj_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('fj_' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },

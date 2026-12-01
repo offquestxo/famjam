@@ -3,7 +3,7 @@
 // the legacy game screen (play.js) takes over, with a small reactions button on top.
 import { useEffect, useRef, useState } from 'react';
 import { Art, Avatar, Owl, useToast } from '@famjam/ui/react';
-import { AVATAR_GLYPHS, CUSTOM_KINDS, REACTIONS } from '@famjam/engine/constants';
+import { AVATAR_COLORS, AVATAR_GLYPHS, AVATAR_NAMES, CUSTOM_KINDS, REACTIONS } from '@famjam/engine/constants';
 import { socket } from './setup.ts';
 
 const FJ = (window as any).FJ;
@@ -107,7 +107,8 @@ function Join({ profile, code: code0, error, busy, onJoin }: { profile: Profile;
           <button key={k} className={age === k ? 'on' : ''} data-age={k} onClick={() => setAge(k)}>{l}</button>)}</div></div>
       <div><div className="fj-label">Pick your character</div>
         <div className="ph-avatars">{AVATAR_GLYPHS.map((_, i) =>
-          <button key={i} className={avatar === i ? 'on' : ''} data-avatar={i} onClick={() => setAvatar(i)} aria-label={`Character ${i + 1}`}><Avatar p={{ avatar: i, color: '#ece6ff' }} size={54} /></button>)}</div></div>
+          <button key={i} className={avatar === i ? 'on' : ''} data-avatar={i} onClick={() => setAvatar(i)} aria-label={AVATAR_NAMES[i]}
+            style={avatar === i ? { borderColor: AVATAR_COLORS[i] } : undefined}><Avatar p={{ avatar: i, color: AVATAR_COLORS[i] }} size={54} /><span className="ph-avname">{AVATAR_NAMES[i]}</span></button>)}</div></div>
       {error && <div className="ph-error" role="alert">{error}</div>}
       <button className="fj-btn primary ph-big" id="go" disabled={busy} onClick={go}>{busy ? 'Joining…' : 'Join game'}</button>
     </div>

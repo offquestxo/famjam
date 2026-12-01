@@ -21,7 +21,7 @@ owl.bible.cheer,owl,1024x1024,png,1,Bible games,2,"Owl in Bible-themed outfit, c
 owl.bible.gasp,owl,1024x1024,png,1,Bible games,2,"Owl in Bible-themed outfit, gasp pose, transparent background",
 owl.bible.sad,owl,1024x1024,png,1,Bible games,2,"Owl in Bible-themed outfit, sad pose, transparent background",
 owl.bible.point,owl,1024x1024,png,1,Bible games,2,"Owl in Bible-themed outfit, point pose, transparent background",
-avatar.{01-16},avatars,512x512,png,16,"Phone avatar picker, TV lobby, leaderboards, awards; PartyKart drivers",2,"Illustrated character, stylized 3D, head and shoulders, transparent background",
+avatar.{01-16},avatars,512x512,png,16,"Phone avatar picker, TV lobby, leaderboards, awards; PartyKart drivers",2,"Illustrated character, stylized 3D, head and shoulders, transparent background",see FamJam Avatars doc
 game.{game-key},menus,640x400,webp,13,"TV game picker, phone leader picker",2,"Game tile art. Keys: party-kart, family-trivia, mystery-box, doodle-duel, sketch-guess, most-likely, guesstimate, bible-trivia, finish-verse, who-said-it, spot-the-real-one, bible-sketch, bible-timeline",
 award.badge,awards,512x512,png,1,Final screen award cards,2,"Trophy/ribbon badge, transparent background",
 award.badge.bible,awards,512x512,png,1,Final screen award cards (Bible games),2,"Laurel/scroll badge in gold, transparent background",

@@ -66,7 +66,7 @@ export const MANIFEST: ArtSlot[] = [
   ...OWL_POSES.map(p => s(`owl.bible.${p}`, 'owl', '1024x1024', 'png', 1, 'Bible games', 2, `Owl in Bible-themed outfit, ${p} pose, transparent background`)),
 
   // Players
-  s('avatar.{01-16}', 'avatars', '512x512', 'png', AVATAR_SLOTS, 'Phone avatar picker, TV lobby, leaderboards, awards; PartyKart drivers', 2, 'Illustrated character, stylized 3D, head and shoulders, transparent background'),
+  { ...s('avatar.{01-16}', 'avatars', '512x512', 'png', AVATAR_SLOTS, 'Phone avatar picker, TV lobby, leaderboards, awards; PartyKart drivers', 2, 'Illustrated character, stylized 3D, head and shoulders, transparent background'), prompt: 'see FamJam Avatars doc' },
 
   // Menus and awards
   s('game.{game-key}', 'menus', '640x400', 'webp', GAME_KEYS.length, 'TV game picker, phone leader picker', 2, `Game tile art. Keys: ${GAME_KEYS.join(', ')}`),
