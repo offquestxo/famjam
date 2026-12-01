@@ -1,0 +1,290 @@
+// PartyKart phone gamepad (landscape).
+//
+//   ┌──────────────────────────── top strip ─────────────────────────────┐
+//   │ 2nd/6 · Lap 2/3          [ mini-map ]          Auto-gas · Tilt      │
+//   ├───────────────────────┬──────────────┬──────────────────────────────┤
+//   │   ◀ LEFT  │  RIGHT ▶  │  item slot   │            GAS               │
+//   │  (one zone: slide     │  (tap to use)│ ──────────────────────────── │
+//   │   between them)       │              │           brake              │
+//   └───────────────────────┴──────────────┴──────────────────────────────┘
+//
+// Every finger is tracked on its own (touch identifier). A finger keeps the side it
+// landed on: a steering thumb slides between left and right, a gas thumb slides
+// between gas and brake, and neither can trigger the other side by accident.
+// The zone a finger is in comes from cached rectangles, not from DOM hit-testing, so
+// overlays (ink, warnings) never get in the way. The zoom guard cancels the browser's
+// own touch handling while the gamepad is up (see zoomguard.ts).
+import { getTrack, outline, bounds, skin, itemArtKey, type ItemKind, type TrackId } from '@famjam/kart';
+import { artUrl } from '@famjam/ui/react';
+import { guardZoom, unstickZoom } from './zoomguard.ts';
+
+export interface KartView { raceId: string; track: TrackId; laps: number; color: string; emoji?: string; name?: string }
+export interface KartTick {
+  place: number; n: number; lap: number; laps: number; item: ItemKind | null; roll: boolean; shield: boolean; ink: boolean; done: boolean;
+  ev: string[]; phase: 'countdown' | 'race' | 'done'; go: number; map: [string, number, number, string][];
+}
+interface Socket { emit(evt: string, data?: unknown): void; on(evt: string, fn: (d: any) => void): unknown; off?(evt: string, fn: (d: any) => void): unknown }
+
+type Zone = 'L' | 'R' | 'G' | 'B' | 'I';
+const AUTO_KEY = 'fj_autogas', TILT_KEY = 'fj_tilt';
+const ord = (n: number) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const vib = (p: number | number[]) => { try { navigator.vibrate?.(p); } catch { /* iOS: no vibration */ } };
+const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
+
+export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meId: string) {
+  const tr = getTrack(v.track);
+  root.innerHTML = `<div class="kp" style="--me:${v.color}">
+    <div class="kp-top">
+      <div class="kp-place"><b>–</b><span>Lap <i>1</i>/${v.laps}</span></div>
+      <canvas class="kp-map" aria-label="Mini-map"></canvas>
+      <div class="kp-opts">
+        <button class="kp-opt" data-opt="auto" aria-pressed="false">Auto-gas</button>
+        <button class="kp-opt" data-opt="tilt" aria-pressed="false">Tilt</button>
+      </div>
+    </div>
+    <div class="kp-pad">
+      <div class="kp-steer" data-zone="steer"><div class="kp-btn" data-k="L">◀<small>LEFT</small></div><div class="kp-btn" data-k="R">▶<small>RIGHT</small></div></div>
+      <div class="kp-mid"><div class="kp-item" data-k="I"><div class="kp-slot"></div><small>ITEM</small></div></div>
+      <div class="kp-drive" data-zone="drive"><div class="kp-btn kp-gas" data-k="G">GAS</div><div class="kp-btn kp-brake" data-k="B">BRAKE</div></div>
+    </div>
+    <div class="kp-ink"></div><div class="kp-flash"></div><div class="kp-warn"></div><div class="kp-big"></div>
+    <button class="kp-fixzoom" hidden>🔍 Fix zoom<small>then pinch out with two fingers</small></button>
+    <div class="kp-turn"><div>📱↻</div><b>Turn your phone sideways</b><span>Hold it like a game controller</span></div>
+  </div>`;
+  const $ = <T extends HTMLElement>(c: string) => root.querySelector(c) as T;
+  const pad = $('.kp'), steerEl = $('.kp-steer'), driveEl = $('.kp-drive'), itemEl = $('.kp-item'), slot = $('.kp-slot');
+  const placeEl = $('.kp-place b'), lapEl = $('.kp-place i'), map = $<HTMLCanvasElement>('.kp-map');
+  const inkEl = $('.kp-ink'), flashEl = $('.kp-flash'), warnEl = $('.kp-warn'), bigEl = $('.kp-big'), fixBtn = $<HTMLButtonElement>('.kp-fixzoom');
+  const btn = (k: Zone) => root.querySelector(`[data-k="${k}"]`) as HTMLElement;
+
+  // ---------- input state ----------
+  const s = { steer: 0, gas: false, brake: false, use: 0 };
+  let auto = store.get(AUTO_KEY) === '1', tilt = false, tiltSteer = 0, tiltZero: number | null = null;
+  const fingers = new Map<number | string, { side: 'steer' | 'drive' | 'item'; zone: Zone | null }>();
+  let rects = { steer: new DOMRect(), drive: new DOMRect(), item: new DOMRect() };
+  const measure = () => { rects = { steer: steerEl.getBoundingClientRect(), drive: driveEl.getBoundingClientRect(), item: itemEl.getBoundingClientRect() }; };
+
+  const inside = (r: DOMRect, x: number, y: number, pad = 0) => x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+  function sideAt(x: number, y: number): 'steer' | 'drive' | 'item' | null {
+    if (inside(rects.item, x, y, 6)) return 'item';
+    if (inside(rects.steer, x, y, 24)) return 'steer';
+    if (inside(rects.drive, x, y, 24)) return 'drive';
+    // Anywhere else on the bottom area: whichever half of the screen it is in.
+    if (y > rects.steer.top - 10) return x < innerWidth / 2 ? 'steer' : 'drive';
+    return null;
+  }
+  function zoneFor(side: 'steer' | 'drive' | 'item', x: number, y: number): Zone | null {
+    if (side === 'item') return 'I';
+    if (side === 'steer') return x < rects.steer.left + rects.steer.width / 2 ? 'L' : 'R';
+    // Gas on top, brake below (the brake row is the smaller one).
+    const bt = (btn('B').getBoundingClientRect()).top;
+    return y < bt ? 'G' : 'B';
+  }
+
+  let lastSent = '', sendTimer = 0;
+  function send(force = false) {
+    const msg = { steer: Math.round(s.steer * 20) / 20, gas: s.gas, brake: s.brake, use: s.use };
+    const sig = JSON.stringify(msg);
+    if (!force && sig === lastSent) return;
+    lastSent = sig;
+    socket.emit('fast', { t: 'in', s: msg });
+  }
+  function apply() {
+    const zones = new Set([...fingers.values()].map(f => f.zone));
+    const l = zones.has('L'), r = zones.has('R');
+    s.steer = l && !r ? -1 : r && !l ? 1 : tilt ? tiltSteer : 0;
+    s.brake = zones.has('B');
+    s.gas = !s.brake && (zones.has('G') || auto);
+    for (const k of ['L', 'R', 'G', 'B'] as Zone[]) btn(k).classList.toggle('on', zones.has(k) || (k === 'G' && s.gas));
+    send();
+  }
+  function down(id: number | string, x: number, y: number) {
+    const side = sideAt(x, y);
+    if (!side) return;
+    const zone = zoneFor(side, x, y);
+    fingers.set(id, { side, zone });
+    if (zone === 'I') { s.use++; itemEl.classList.add('on'); vib(30); }
+    else vib(8);
+    apply();
+  }
+  function move(id: number | string, x: number, y: number) {
+    const f = fingers.get(id);
+    if (!f || f.side === 'item') return;
+    const z = zoneFor(f.side, x, y);
+    if (z !== f.zone) { f.zone = z; vib(6); apply(); }
+  }
+  function up(id: number | string) {
+    const f = fingers.get(id);
+    if (!f) return;
+    fingers.delete(id);
+    if (f.side === 'item') itemEl.classList.remove('on');
+    apply();
+  }
+
+  // Options and Fix zoom are handled here too (the zoom guard cancels clicks).
+  function optionAt(x: number, y: number): HTMLElement | null {
+    for (const b of root.querySelectorAll<HTMLElement>('.kp-opt, .kp-fixzoom:not([hidden])')) if (inside(b.getBoundingClientRect(), x, y, 4)) return b;
+    return null;
+  }
+  function tapOption(b: HTMLElement) {
+    if (b.classList.contains('kp-fixzoom')) { unstickZoom(); fixBtn.hidden = true; return; }
+    if (b.dataset.opt === 'auto') { auto = !auto; store.set(AUTO_KEY, auto ? '1' : '0'); drawOpts(); apply(); }
+    if (b.dataset.opt === 'tilt') void toggleTilt();
+  }
+  function drawOpts() {
+    const a = root.querySelector('[data-opt="auto"]')!, t = root.querySelector('[data-opt="tilt"]')!;
+    a.setAttribute('aria-pressed', String(auto)); a.classList.toggle('on', auto);
+    t.setAttribute('aria-pressed', String(tilt)); t.classList.toggle('on', tilt);
+    if (!window.isSecureContext) { t.classList.add('off'); t.textContent = 'Tilt (https)'; }
+  }
+
+  const onTouchStart = (e: TouchEvent) => {
+    measure();
+    for (const t of Array.from(e.changedTouches)) {
+      const o = optionAt(t.clientX, t.clientY);
+      if (o) { fingers.set(t.identifier, { side: 'item', zone: null }); o.dataset.tap = String(t.identifier); continue; }
+      down(t.identifier, t.clientX, t.clientY);
+    }
+  };
+  const onTouchMove = (e: TouchEvent) => { for (const t of Array.from(e.changedTouches)) move(t.identifier, t.clientX, t.clientY); };
+  const onTouchEnd = (e: TouchEvent) => {
+    for (const t of Array.from(e.changedTouches)) {
+      const o = root.querySelector<HTMLElement>(`[data-tap="${t.identifier}"]`);
+      if (o) { delete o.dataset.tap; fingers.delete(t.identifier); if (inside(o.getBoundingClientRect(), t.clientX, t.clientY, 12)) tapOption(o); continue; }
+      up(t.identifier);
+    }
+  };
+  // Mouse (testing on a laptop). Touch devices use the touch handlers above.
+  const onMouseDown = (e: MouseEvent) => { measure(); const o = optionAt(e.clientX, e.clientY); if (o) { tapOption(o); return; } down('mouse', e.clientX, e.clientY); };
+  const onMouseMove = (e: MouseEvent) => { if (e.buttons) move('mouse', e.clientX, e.clientY); };
+  const onMouseUp = () => up('mouse');
+  const KEYS: Record<string, Zone> = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'G', ArrowDown: 'B', ' ': 'I', a: 'L', d: 'R', w: 'G', s: 'B' };
+  const onKeyDown = (e: KeyboardEvent) => {
+    const z = KEYS[e.key]; if (!z || e.repeat) return; e.preventDefault();
+    fingers.set('key' + z, { side: z === 'I' ? 'item' : z === 'L' || z === 'R' ? 'steer' : 'drive', zone: z });
+    if (z === 'I') s.use++;
+    apply();
+  };
+  const onKeyUp = (e: KeyboardEvent) => { const z = KEYS[e.key]; if (z) { fingers.delete('key' + z); apply(); } };
+  const onBlur = () => { fingers.clear(); apply(); }; // app switched away: release everything
+
+  pad.addEventListener('touchstart', onTouchStart, { passive: false });
+  pad.addEventListener('touchmove', onTouchMove, { passive: false });
+  pad.addEventListener('touchend', onTouchEnd, { passive: false });
+  pad.addEventListener('touchcancel', onTouchEnd, { passive: false });
+  const touchy = 'ontouchstart' in window;
+  if (!touchy) { pad.addEventListener('mousedown', onMouseDown); addEventListener('mousemove', onMouseMove); addEventListener('mouseup', onMouseUp); }
+  addEventListener('keydown', onKeyDown); addEventListener('keyup', onKeyUp); addEventListener('blur', onBlur);
+  pad.addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('resize', measure);
+
+  // ---------- tilt steering (needs https; iOS asks permission) ----------
+  const orientAngle = () => (screen.orientation?.angle ?? (window as any).orientation ?? 90) as number;
+  const onOrient = (e: DeviceOrientationEvent) => {
+    if (e.beta == null) return;
+    // Held sideways, turning the phone like a wheel changes beta; which way is "right"
+    // depends on which side the top of the phone is on.
+    const raw = e.beta * (orientAngle() === 90 ? 1 : -1);
+    if (tiltZero === null) tiltZero = raw;
+    tiltSteer = Math.max(-1, Math.min(1, (raw - tiltZero) / 22));
+    if (Math.abs(tiltSteer) < 0.12) tiltSteer = 0;
+    apply();
+  };
+  async function toggleTilt() {
+    if (!window.isSecureContext) return;
+    if (!tilt) {
+      const D = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+      try { if (D.requestPermission && (await D.requestPermission()) !== 'granted') return; } catch { return; }
+      tilt = true; tiltZero = null; addEventListener('deviceorientation', onOrient);
+    } else { tilt = false; tiltSteer = 0; removeEventListener('deviceorientation', onOrient); }
+    store.set(TILT_KEY, tilt ? '1' : '0'); drawOpts(); apply();
+  }
+  drawOpts();
+
+  // ---------- zoom guard ----------
+  // While zoomed, only a small window of the page is on screen, so the button follows
+  // that window (visual viewport) and scales itself back to its normal size.
+  const placeFix = () => {
+    const vv = window.visualViewport; if (!vv || fixBtn.hidden) return;
+    fixBtn.style.left = `${vv.offsetLeft + vv.width / 2}px`; fixBtn.style.top = `${vv.offsetTop + vv.height / 2}px`;
+    fixBtn.style.transform = `translate(-50%, -50%) scale(${1 / vv.scale})`;
+  };
+  window.visualViewport?.addEventListener('resize', placeFix); window.visualViewport?.addEventListener('scroll', placeFix);
+  const unguard = guardZoom(stuck => { fixBtn.hidden = !stuck; placeFix(); });
+
+  // ---------- state from the TV ----------
+  const pts = outline(tr, 120), bb = bounds(tr);
+  function drawMap(m: KartTick['map'] | null) {
+    const dpr = Math.min(2, devicePixelRatio || 1), w = map.clientWidth, h = map.clientHeight;
+    if (!w || !h) return;
+    if (map.width !== Math.round(w * dpr)) { map.width = Math.round(w * dpr); map.height = Math.round(h * dpr); }
+    const c = map.getContext('2d')!; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    const sx = bb.maxX - bb.minX, sz = bb.maxZ - bb.minZ, k = Math.min((w - 16) / sx, (h - 12) / sz);
+    const ox = (w - sx * k) / 2 - bb.minX * k, oz = (h - sz * k) / 2 - bb.minZ * k;
+    c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, z], i) => (i ? c.lineTo(x * k + ox, z * k + oz) : c.moveTo(x * k + ox, z * k + oz))); c.closePath();
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 7; c.stroke(); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.stroke();
+    const sx0 = pts[0][0] * k + ox, sz0 = pts[0][1] * k + oz; c.fillStyle = '#fff'; c.fillRect(sx0 - 1, sz0 - 5, 3, 10);
+    if (!m) return;
+    for (const [id, x, z, col] of [...m].sort(a => (a[0] === meId ? 1 : -1))) {
+      const me = id === meId;
+      c.beginPath(); c.arc(x * k + ox, z * k + oz, me ? 6 : 4, 0, Math.PI * 2); c.fillStyle = col; c.fill();
+      c.lineWidth = me ? 2.5 : 1; c.strokeStyle = me ? '#fff' : 'rgba(0,0,0,.5)'; c.stroke();
+    }
+  }
+  drawMap(null);
+
+  let warnT = 0, bigT = 0, inkT = 0;
+  const warn = (text: string, cls = '') => { warnEl.textContent = text; warnEl.className = 'kp-warn show ' + cls; clearTimeout(warnT); warnT = window.setTimeout(() => (warnEl.className = 'kp-warn'), 1600); };
+  const big = (text: string, ms = 1400) => { bigEl.textContent = text; bigEl.className = 'kp-big show'; clearTimeout(bigT); if (ms) bigT = window.setTimeout(() => (bigEl.className = 'kp-big'), ms); };
+  const flash = () => { flashEl.classList.remove('show'); void flashEl.offsetWidth; flashEl.classList.add('show'); };
+  let lastItem: string | null = '-', lastCount = '';
+  function onTick(t: KartTick) {
+    placeEl.textContent = t.place ? `${ord(t.place)}/${t.n}` : '–';
+    lapEl.textContent = String(t.lap);
+    // Item slot: only this phone knows what it holds.
+    const key = t.roll ? 'roll' : t.item;
+    if (key !== lastItem) {
+      lastItem = key;
+      if (t.roll) slot.innerHTML = '<span class="kp-roll">🎁</span>';
+      else if (t.item) { const sk = skin(v.track, t.item), url = artUrl(itemArtKey(v.track, t.item)); slot.innerHTML = url ? `<img src="${url}" alt="${sk.name}">` : `<span>${sk.emoji}</span><em>${sk.name}</em>`; }
+      else slot.innerHTML = '';
+      itemEl.classList.toggle('full', !!t.item);
+    }
+    pad.classList.toggle('shield', t.shield);
+    // Countdown and finish.
+    if (t.phase === 'countdown') { const n = String(Math.ceil(-t.go)); if (n !== lastCount && +n > 0) { lastCount = n; big(n, 0); } }
+    else if (lastCount !== 'go' && t.phase === 'race') { lastCount = 'go'; big('GO!', 900); vib(60); }
+    for (const e of t.ev) {
+      if (e === 'hit') { flash(); vib([90, 40, 90]); warn('Ouch!', 'hit'); }
+      else if (e === 'incoming') { warn('⚠️ Incoming!', 'incoming'); vib([30, 30, 30, 30, 30]); }
+      else if (e === 'ink') { pad.classList.add('inked'); clearTimeout(inkT); inkT = window.setTimeout(() => pad.classList.remove('inked'), 4000); vib(50); }
+      else if (e === 'blocked') warn('🛡️ Blocked!', 'good');
+      else if (e === 'item') vib(25);
+      else if (e === 'bump') vib(15);
+      else if (e === 'final') big('Final lap!');
+      else if (e === 'finish') { big(`🏁 ${ord(t.place)}!`, 0); vib([60, 40, 120]); }
+    }
+    drawMap(t.map);
+  }
+  const onKart = (d: KartTick) => { if (d && typeof d === 'object') onTick(d); };
+  socket.on('kart', onKart);
+
+  // Heartbeat so the TV keeps our input even if a message is lost.
+  const hb = window.setInterval(() => send(true), 300);
+  requestAnimationFrame(() => { measure(); drawMap(null); });
+  send(true);
+
+  return {
+    raceId: v.raceId,
+    stop() {
+      clearInterval(hb); clearTimeout(warnT); clearTimeout(bigT); clearTimeout(inkT);
+      unguard();
+      socket.off?.('kart', onKart);
+      if (!touchy) { removeEventListener('mousemove', onMouseMove); removeEventListener('mouseup', onMouseUp); }
+      removeEventListener('keydown', onKeyDown); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur);
+      removeEventListener('resize', measure); removeEventListener('deviceorientation', onOrient);
+      window.visualViewport?.removeEventListener('resize', placeFix); window.visualViewport?.removeEventListener('scroll', placeFix);
+      root.innerHTML = '';
+    },
+  };
+}

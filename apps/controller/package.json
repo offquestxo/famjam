@@ -8,7 +8,8 @@
     "dev": "vite build --watch"
   },
   "dependencies": {
-    "@famjam/ui": "*"
+    "@famjam/ui": "*",
+    "@famjam/kart": "*"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.0",

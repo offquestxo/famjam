@@ -1,6 +1,8 @@
 // Phone / iPad game screens (legacy, embedded until each game's own phase rebuilds it).
 // The React shell (src/App.tsx) owns joining, the lobby and the final screen, and shows
 // this one only while a game is running.
+import { startGamepad as startKartPad } from './gamepad.ts';
+
 (function () {
   const { esc, avatar, timerHtml } = FJ;
   const socket = FJ.socket; // shared with the React shell (see setup.ts)
@@ -195,45 +197,15 @@
     kart(v) { startGamepad(v); },
   };
 
-  // ---------- PartyKart gamepad ----------
+  // ---------- PartyKart gamepad (src/gamepad.ts) ----------
   function startGamepad(v) {
     if (gp && gp.raceId === v.raceId) return;
     stopGamepad();
-    gp = { raceId: v.raceId, s: { l: 0, r: 0, g: 0, b: 0, i: 0 }, timer: null };
-    $app.innerHTML = `<div class="gamepad">
-      <div class="badge">${avatar({ color: v.color, emoji: v.emoji })} <span>Your kart</span><span class="tip"> · turn sideways for best grip</span></div>
-      <div class="side left"><button class="gpb steer" data-k="l">◀<small>LEFT</small></button><button class="gpb steer" data-k="r">▶<small>RIGHT</small></button></div>
-      <div class="side right"><button class="gpb gas" data-k="g">⏩<small>GAS</small></button><button class="gpb item" data-k="i">🎁<small>ITEM</small></button><button class="gpb brake" data-k="b">⏪<small>BRAKE</small></button></div>
-    </div>`;
-    const pad = $app.querySelector('.gamepad');
-    const held = new Map(); // pointerId -> key
-    const send = () => socket.emit('fast', { t: 'in', s: gp.s });
-    const sync = () => {
-      const keys = new Set(held.values());
-      let changed = false;
-      for (const k of ['l', 'r', 'g', 'b', 'i']) { const on = keys.has(k) ? 1 : 0; if (gp.s[k] !== on) { gp.s[k] = on; changed = true; if (on) vib(k === 'i' ? 40 : 12); } }
-      pad.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', keys.has(b.dataset.k)));
-      if (changed) send();
-    };
-    // Track each finger separately so you can steer and hold gas at the same time.
-    // Sliding a finger between buttons switches which one is held.
-    const keyAt = (x, y) => { const el = document.elementFromPoint(x, y); const b = el && el.closest('[data-k]'); return b ? b.dataset.k : null; };
-    pad.addEventListener('pointerdown', e => { e.preventDefault(); const k = keyAt(e.clientX, e.clientY); if (k) { held.set(e.pointerId, k); sync(); } });
-    pad.addEventListener('pointermove', e => { if (!held.has(e.pointerId)) return; const k = keyAt(e.clientX, e.clientY); if (k && k !== held.get(e.pointerId)) { held.set(e.pointerId, k); sync(); } });
-    const up = e => { if (held.delete(e.pointerId)) sync(); };
-    pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up); pad.addEventListener('lostpointercapture', up);
-    pad.addEventListener('contextmenu', e => e.preventDefault());
-    // Keyboard fallback for testing on a laptop.
-    gp.kd = e => { const k = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'g', ArrowDown: 'b', ' ': 'i' }[e.key]; if (k) { held.set('key' + k, k); sync(); e.preventDefault(); } };
-    gp.ku = e => { const k = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'g', ArrowDown: 'b', ' ': 'i' }[e.key]; if (k) { held.delete('key' + k); sync(); } };
-    window.addEventListener('keydown', gp.kd); window.addEventListener('keyup', gp.ku);
-    gp.timer = setInterval(send, 250); // heartbeat so the host knows we're still here
-    send();
+    gp = startKartPad($app, v, socket, state.me.id);
   }
   function stopGamepad() {
     if (!gp) return;
-    clearInterval(gp.timer);
-    window.removeEventListener('keydown', gp.kd); window.removeEventListener('keyup', gp.ku);
+    gp.stop();
     gp = null;
   }
 
