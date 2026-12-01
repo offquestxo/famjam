@@ -7,4 +7,4 @@ export * from './constants.ts';
 export type { Views } from './room.ts';
 export { GAMES, AWARDS, engineFor, gameList, lobbyQuestions } from './registry.ts';
 export type { GameInfo, AwardDef } from './registry.ts';
-export { norm, shuffle, sample, nextRandom, drawItems } from './util.ts';
+export { norm, shuffle, sample, nextRandom, drawItems, fillDivine, DIVINE_TOKEN } from './util.ts';

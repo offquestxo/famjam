@@ -50,7 +50,7 @@ export interface Kart {
 }
 
 export interface Trap { id: number; kind: 'banana'; s: number; d: number; owner: string; age: number }
-export interface Shot { id: number; s: number; d: number; owner: string; target: string | null; age: number }
+export interface Bonk { id: number; s: number; d: number; owner: string; target: string | null; age: number }
 
 export type RaceEvent =
   | { t: 'go' }
@@ -61,7 +61,7 @@ export type RaceEvent =
   | { t: 'box'; id: string }
   | { t: 'item'; id: string; item: ItemKind }
   | { t: 'use'; id: string; item: ItemKind }
-  | { t: 'hit'; id: string; by: string | null; item: 'banana' | 'shot' }
+  | { t: 'hit'; id: string; by: string | null; item: 'banana' | 'bonk' }
   | { t: 'blocked'; id: string }
   | { t: 'incoming'; id: string }
   | { t: 'inked'; id: string; by: string }
@@ -77,7 +77,7 @@ export interface RaceState {
   phase: 'countdown' | 'race' | 'done';
   karts: Kart[];
   traps: Trap[];
-  shots: Shot[];
+  bonks: Bonk[];
   /** Per item box: seconds until it is back (0 = there). Row-major over track.boxes x BOX_LANES. */
   boxes: number[];
   seed: number; nextId: number;
@@ -103,7 +103,7 @@ const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi 
 export function createRace(o: RaceOpts): RaceState {
   const st: RaceState = {
     track: o.track, laps: o.laps ?? 3, autopilot: !!o.autopilot, t: -COUNTDOWN, phase: 'countdown',
-    karts: [], traps: [], shots: [], boxes: [], seed: o.seed | 0, nextId: 1, firstDone: null, leader: null, events: [],
+    karts: [], traps: [], bonks: [], boxes: [], seed: o.seed | 0, nextId: 1, firstDone: null, leader: null, events: [],
   };
   const tr = getTrack(o.track);
   st.boxes = new Array(tr.boxes.length * BOX_LANES.length).fill(0);
@@ -166,7 +166,7 @@ export function step(st: RaceState, dt = DT) {
   for (const k of st.karts) driveKart(st, tr, k, dt);
   collideKarts(st, tr);
   updateTraps(st, tr, dt);
-  updateShots(st, tr, dt);
+  updateBonks(st, tr, dt);
   updateBoxes(st, tr, dt);
   updatePlaces(st);
   // Finish: everyone home, or a grace period after the winner, or a hard cap.
@@ -281,11 +281,11 @@ function useItem(st: RaceState, tr: Track, k: Kart) {
   else if (item === 'banana') {
     st.traps.push({ id: st.nextId++, kind: 'banana', s: k.s - 3.2, d: k.d, owner: k.id, age: 0 });
     if (st.traps.length > MAX_TRAPS) st.traps.shift();
-  } else if (item === 'shot') {
+  } else if (item === 'bonk') {
     const ahead = standings(st).filter(x => x.done === null);
     const i = ahead.indexOf(k);
     const target = i > 0 ? ahead[i - 1] : null;
-    st.shots.push({ id: st.nextId++, s: k.s + KART_LEN, d: k.d, owner: k.id, target: target?.id ?? null, age: 0 });
+    st.bonks.push({ id: st.nextId++, s: k.s + KART_LEN, d: k.d, owner: k.id, target: target?.id ?? null, age: 0 });
     if (target) st.events.push({ t: 'incoming', id: target.id });
   } else if (item === 'ink') {
     for (const o of st.karts) if (o !== k && o.done === null && o.s > k.s) {
@@ -296,8 +296,8 @@ function useItem(st: RaceState, tr: Track, k: Kart) {
   }
 }
 
-/** A kart runs into a trap or a shot. Shields and the short safety window after a hit block it. */
-function hitKart(st: RaceState, k: Kart, by: string | null, item: 'banana' | 'shot') {
+/** A kart runs into a trap or a bonk. Shields and the short safety window after a hit block it. */
+function hitKart(st: RaceState, k: Kart, by: string | null, item: 'banana' | 'bonk') {
   if (k.invuln > 0 || k.done !== null) return false;
   if (k.shield > 0) { k.shield = 0; k.invuln = 0.5; st.events.push({ t: 'blocked', id: k.id }); return true; }
   k.spin = SPIN_T; k.invuln = INVULN_T; k.taken++;
@@ -338,8 +338,8 @@ function updateTraps(st: RaceState, tr: Track, dt: number) {
   });
 }
 
-function updateShots(st: RaceState, tr: Track, dt: number) {
-  st.shots = st.shots.filter(sh => {
+function updateBonks(st: RaceState, tr: Track, dt: number) {
+  st.bonks = st.bonks.filter(sh => {
     sh.age += dt;
     if (sh.age > SHOT_LIFE) return false;
     const tg = sh.target ? st.karts.find(k => k.id === sh.target) : null;
@@ -355,9 +355,9 @@ function updateShots(st: RaceState, tr: Track, dt: number) {
     for (const k of st.karts) {
       if (k.id === sh.owner && sh.age < 0.6) continue;
       if (k.air > 0) continue;
-      if (Math.abs(gap(tr, k.s, sh.s)) < 1.9 && Math.abs(k.d - sh.d) < 1.9) { hitKart(st, k, sh.owner, 'shot'); return false; }
+      if (Math.abs(gap(tr, k.s, sh.s)) < 1.9 && Math.abs(k.d - sh.d) < 1.9) { hitKart(st, k, sh.owner, 'bonk'); return false; }
     }
-    // Shots knock out traps they run into.
+    // Bonks knock out traps they run into.
     const ti = st.traps.findIndex(tp => Math.abs(gap(tr, tp.s, sh.s)) < 1.4 && Math.abs(tp.d - sh.d) < 1.4);
     if (ti >= 0) { st.traps.splice(ti, 1); return false; }
     return true;
@@ -419,7 +419,7 @@ function cpuInput(st: RaceState, tr: Track, k: Kart): Input {
 }
 
 function cpuWantsUse(st: RaceState, tr: Track, k: Kart): boolean {
-  if (k.item === 'shot') return st.karts.some(o => o !== k && o.done === null && o.s > k.s && o.s - k.s < 80);
+  if (k.item === 'bonk') return st.karts.some(o => o !== k && o.done === null && o.s > k.s && o.s - k.s < 80);
   if (k.item === 'boost') return Math.abs(pose(tr, k.s + 20).k) < 0.012;
   return true;
 }

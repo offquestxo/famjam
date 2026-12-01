@@ -59,7 +59,7 @@ export const MANIFEST: ArtSlot[] = [
 
   // Later phases (listed now so the art can be made in parallel)
   s('kart.body.{name}', 'partykart', 'model, ~5k tris', 'glb', 0, 'PartyKart karts', 3, 'Kart body, stylized 3D, nose toward +Z, ~4.5 m long; meshes named *paint* take the racer colour. Phase 3 uses kart.body.default'),
-  s('kart.item.{track}.{item}', 'partykart', '256x256', 'png', 10, 'PartyKart phone item slot', 3, 'Item icon, transparent background. Tracks: meadow, beach. Items: boost, banana (Meadow banana peel / Beach coconut), shot (acorn / crab), shield, ink (ink / squid ink)'),
+  s('kart.item.{track}.{item}', 'partykart', '256x256', 'png', 10, 'PartyKart phone item slot', 3, 'Item icon, transparent background. Tracks: meadow, beach. Items: boost, banana (Meadow banana peel / Beach coconut), bonk (Meadow acorn bonk / Beach crab pinch: a silly bonk, never a weapon), shield, ink (ink / squid ink)'),
   s('kart.track.{name}', 'partykart', '1280x720 thumb + glb', 'glb', 6, 'PartyKart tracks (Phase 3: meadow, beach; later Snow, Candy, Desert, Space)', 3, 'Scenery model around the road (the road itself is drawn from the race centre line), plus a menu thumbnail'),
   s('pic.question.{content-id}', 'family pictures', '1600x900', 'webp', 0, 'Family Trivia picture questions', 4, 'One per picture question'),
   s('pic.answer.{content-id}.{1-4}', 'kids picture answers', '512x512', 'png', 0, 'Kids picture answers (trivia, Finish the Verse)', 4, 'One per answer option'),

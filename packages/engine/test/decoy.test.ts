@@ -25,7 +25,7 @@ function room(n: number, opts: Partial<DecoyCfg> = {}, answers: Player['answers'
     leaderboard: () => [...players].sort((a, b) => b.score - a.score).map(p => ({ id: p.id, name: p.name, avatar: p.avatar, emoji: p.emoji, color: p.color, age: p.age, score: p.score, connected: p.connected, team: p.team })),
     timer: (ms, key) => { timers.push({ at: now + ms, key }); }, clearTimers: () => { timers.length = 0; },
     toHost() {}, toPlayer() {}, end: () => { ended = true; }, blob: () => undefined, setBlob() {},
-    settings: { teams: 'off', units: 'metric', translation: 'WEB', divineName: 'GOD', doodleTime: 0, packsOff: {} },
+    settings: { teams: 'off', units: 'metric', translation: 'WEB', divineName: 'Jehovah', doodleTime: 0, packsOff: {} },
     draw: (items, k) => items.slice(0, k).map(x => x.payload),
     stat: (pid, key, v, mode = 'add') => { const st = stats[pid] || (stats[pid] = {}); st[key] = mode === 'add' ? (st[key] || 0) + v : st[key] === undefined ? v : Math[mode](st[key], v); },
   };

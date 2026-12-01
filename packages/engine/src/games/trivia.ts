@@ -11,7 +11,7 @@
 // Q10 is the Confidence Round: put up to your score (or 500) on it; right adds it, wrong takes it away.
 import type { MemoryVerse, QuizItem, Served, Tiered } from '@famjam/content';
 import type { Api, GameEngine, Player } from '../types.ts';
-import { shuffle, TIER_OF_AGE, TIER_LABEL, sub, size } from '../util.ts';
+import { shuffle, TIER_OF_AGE, TIER_LABEL, sub, size, fillDivine } from '../util.ts';
 import type { GameMeta } from './meta.ts';
 
 export interface TriviaCat { id: string; label: string; emoji: string }
@@ -117,7 +117,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
         return t.length ? t : [s.tiers[s.tiers.length - 1]];
       }
       function makeCard(it: Served<QuizItem>): Card {
-        const p = it.payload;
+        const p = fillDivine(it.payload, api.settings.divineName);
         const kind: Kind = p.kind === 'tf' || p.kind === 'pic' || p.kind === 'snd' ? p.kind : 'mc';
         let options: string[], pics: number[] | null = null;
         if (kind === 'tf') options = ['True', 'False'];

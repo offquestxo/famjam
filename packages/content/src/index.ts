@@ -80,7 +80,8 @@ export const LIBRARY = {
   mysteryBox: wrap<DecoyItem>('mystery-box', 'sample', 'all', famSample.decoy),
   doodle: wrap<Prompt>('doodle-duel', 'sample', 'all', famSample.doodle),
   sketch: wrap<SketchWord>('sketch-guess', 'sample', 'all', famSample.sketch),
-  mostLikely: wrap<Prompt>('most-likely', 'sample', 'all', famSample.mostLikely),
+  // Most Likely To packs: Classic (these samples) and Friends (owner writes it). The Spicy pack is gone.
+  mostLikely: wrap<Prompt>('most-likely', 'classic', 'all', famSample.mostLikely),
   guesstimate: wrap<GuessItem>('guesstimate', 'sample', 'all', famSample.guesstimate),
   bibleTrivia: tiered<QuizItem>('bible-trivia', 'sample', bibleSample.trivia),
   verses: wrap<QuizItem>('finish-verse', 'sample', 'all', bibleSample.verses),

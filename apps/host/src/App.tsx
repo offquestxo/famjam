@@ -241,7 +241,7 @@ function Settings({ state, games, run, close }: { state: View; games: GameInfo[]
             <div className="fj-label">Bible translation</div>
             <SEG value={s.translation} onChange={v => set({ translation: v })} options={[['KJV', 'KJV'], ['WEB', 'WEB']]} />
             <div className="fj-label">Divine name</div>
-            <SEG value={s.divineName} onChange={v => set({ divineName: v })} options={[['GOD', 'GOD'], ['Jehovah', 'Jehovah'], ['Yahweh', 'Yahweh']]} />
+            <SEG value={s.divineName} onChange={v => set({ divineName: v })} options={[['Jehovah', 'Jehovah'], ['Yahweh', 'Yahweh']]} />
             <p className="fj-muted tv-note">Units, translation and divine name are saved now and used by the games that need them as each one is rebuilt.</p>
           </div>
         )}

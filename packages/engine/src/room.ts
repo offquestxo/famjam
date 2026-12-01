@@ -12,7 +12,7 @@ import type {
   Settings, TeamScore,
 } from './types.ts';
 import { AWARDS, engineFor, GAMES, lobbyQuestions } from './registry.ts';
-import { drawItems, nextRandom, shuffle, sub } from './util.ts';
+import { drawItems, nextRandom, shuffle, sub, fillDivine } from './util.ts';
 import { AVATAR_GLYPHS, CUSTOM_KINDS, MAX_CUSTOM, MAX_LOBBY_ANSWERS, REACT_GAP_MS, REACTIONS, teamNames } from './constants.ts';
 import { packsOf } from '@famjam/content';
 
@@ -20,7 +20,7 @@ export const MAX_PLAYERS = 16;
 export const IDLE_MS = 2 * 3600e3;          // close a room idle for 2 hours…
 export const NO_HOST_IDLE_MS = 30 * 60e3;   // …or with no TV for 30 minutes
 const SEEN_CAP = 3000;
-export const DEFAULT_SETTINGS: Settings = { teams: 'off', units: 'imperial', translation: 'KJV', divineName: 'GOD', doodleTime: 80, packsOff: {} };
+export const DEFAULT_SETTINGS: Settings = { teams: 'off', units: 'imperial', translation: 'KJV', divineName: 'Jehovah', doodleTime: 80, packsOff: {} };
 const TEAM_COLORS = ['#ff4d6d', '#4d96ff'];
 const COLORS = ['#ff4d6d', '#4d96ff', '#ffc93c', '#2ec4b6', '#9b5de5', '#ff8c42', '#06d6a0', '#f15bb5',
   '#00bbf9', '#e63946', '#8ac926', '#ffca3a', '#6a4c93', '#1982c4', '#ff595e', '#c77dff'];
@@ -55,6 +55,8 @@ function cloneRoom(r: RoomState): RoomState {
   const { blobs, ...rest } = r;
   const c = JSON.parse(JSON.stringify(rest)) as RoomState; // also guarantees the state is plain JSON
   c.blobs = blobs;
+  // Rooms saved before the owner removed "GOD" as a divine name come back as Jehovah (the default).
+  if (c.settings && c.settings.divineName !== 'Jehovah' && c.settings.divineName !== 'Yahweh') c.settings.divineName = 'Jehovah';
   return c;
 }
 
@@ -110,7 +112,7 @@ function draw<P>(cx: Cx, items: readonly Served<P>[], n: number): P[] {
   const gk = room.gameKey || '';
   const r = drawItems(items, n, room.settings.packsOff[gk] || [], room.seen[gk] || [], () => rng(cx));
   room.seen[gk] = r.seen.slice(-SEEN_CAP);
-  return r.picked.map(x => x.payload);
+  return r.picked.map(x => fillDivine(x.payload, room.settings.divineName));
 }
 
 function handlers(cx: Cx): GameHandlers | null {
@@ -234,7 +236,7 @@ function applySettings(cur: Settings, patch: any): Settings {
   if (oneOf(patch.teams, ['off', 'age', 'random', 'choose'] as const)) n.teams = patch.teams;
   if (oneOf(patch.units, ['imperial', 'metric'] as const)) n.units = patch.units;
   if (oneOf(patch.translation, ['KJV', 'WEB'] as const)) n.translation = patch.translation;
-  if (oneOf(patch.divineName, ['Jehovah', 'Yahweh', 'GOD'] as const)) n.divineName = patch.divineName;
+  if (oneOf(patch.divineName, ['Jehovah', 'Yahweh'] as const)) n.divineName = patch.divineName;
   const dt = Number(patch.doodleTime);
   if (patch.doodleTime != null && oneOf(dt, [0, 60, 80] as const)) n.doodleTime = dt;
   if (patch.packsOff && typeof patch.packsOff === 'object') {

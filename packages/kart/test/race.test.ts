@@ -24,7 +24,7 @@ describe('items', () => {
   it('leaders get defensive items, the back gets catch-up ones', () => {
     const front = itemWeights(1, 8), back = itemWeights(8, 8);
     expect(front.ink).toBe(0);
-    expect(back.boost + back.shot + back.ink).toBeGreaterThan(front.boost + front.shot + front.ink);
+    expect(back.boost + back.bonk + back.ink).toBeGreaterThan(front.boost + front.bonk + front.ink);
     expect(rollItem(1, 1, 0)).toBe('boost');
   });
 });
@@ -88,13 +88,13 @@ describe('race', () => {
     expect(st.karts.find(k => k.id === 'p0')!.v).toBeGreaterThan(0);
   });
 
-  it('item use fires once per press; shots warn the target; shields block', () => {
+  it('item use fires once per press; bonks warn the target; shields block', () => {
     const st = createRace({ track: 'meadow', racers: humans(2), cpuFill: 2, seed: 5 });
     for (let i = 0; i < 200; i++) step(st);
     drain(st);
     const [a, b] = [st.karts.find(k => k.id === 'p0')!, st.karts.find(k => k.id === 'p1')!];
     a.s = 100; a.d = 0; b.s = 130; b.d = 0; a.v = b.v = 0;
-    a.item = 'shot';
+    a.item = 'bonk';
     setInput(st, 'p0', { use: 1 }); step(st);
     setInput(st, 'p0', { use: 1 }); step(st);
     const ev = drain(st);

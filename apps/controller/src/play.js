@@ -239,7 +239,7 @@ import { startGamepad as startKartPad } from './gamepad.ts';
         const draw = () => {
           screen(`<h2>${esc(v.setTitle)}</h2><div class="lbl">Tap from FIRST to LAST. Tap again to undo.</div>
             <div class="vlist">${v.items.map(it => { const n = tlPick.indexOf(it.id); return `<button class="tlbtn ${n >= 0 ? 'on' : ''}" data-id="${it.id}"><b>${n >= 0 ? n + 1 : ''}</b>${esc(it.text)}</button>`; }).join('')}</div>
-            <button class="btn primary" id="ts" ${tlPick.length === v.items.length ? '' : 'disabled'}>Lock it in</button>`, timerRow(v));
+            <button class="btn primary" id="ts" ${tlPick.length === v.items.length ? '' : 'disabled'}>Submit order</button>`, timerRow(v));
           $app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
             const id = b.dataset.id, n = tlPick.indexOf(id);
             if (n >= 0) tlPick = tlPick.slice(0, n); else tlPick.push(id);

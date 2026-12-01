@@ -66,3 +66,17 @@ export function drawItems<T extends Pick<Served<unknown>, 'id' | 'pack'>>(
   const ids = picked.map(x => x.id);
   return { picked, seen: [...kept.filter(id => !ids.includes(id)), ...ids] };
 }
+
+/**
+ * Divine-name placeholder for our own content and our edited default Bible text (HANDOFF.md):
+ * {DIVINE_NAME} becomes the host's choice, Jehovah or Yahweh. Published verse text (the `verse`
+ * and `quote` fields: ASV, KJV, WEB) is never touched.
+ */
+export const DIVINE_TOKEN = '{DIVINE_NAME}';
+const PUBLISHED = new Set(['verse', 'quote']);
+export function fillDivine<T>(v: T, name: string): T {
+  if (typeof v === 'string') return (v.includes(DIVINE_TOKEN) ? v.split(DIVINE_TOKEN).join(name) : v) as T;
+  if (Array.isArray(v)) return v.map(x => fillDivine(x, name)) as T;
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, PUBLISHED.has(k) ? x : fillDivine(x, name)])) as T;
+  return v;
+}
