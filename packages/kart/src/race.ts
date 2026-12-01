@@ -17,7 +17,8 @@ export const COUNTDOWN = 3;
 /** Top speed on the road, m/s. About 30 s a lap on Meadow. */
 export const VMAX = 27;
 const ACC = 17, COAST = 5, BRAKE = 24, TURN = 2.1, STEER_RATE = 7, ASSIST = 0.7, MAX_A = 1.15;
-const GRASS = 0.55, BOOST_X = 1.45, BOOST_T = 1.3, PAD_T = 1.1, AIR_T = 0.75;
+const GRASS = 0.55, BOOST_X = 1.45, BOOST_T = 1.3, PAD_T = 1.1;
+export const AIR_T = 0.75;
 const SPIN_T = 1.2, INVULN_T = 1.6, SHIELD_T = 8, INK_T = 4, ROLL_T = 1.0, BOX_RESPAWN = 2.5;
 const TRAP_LIFE = 45, MAX_TRAPS = 14, SHOT_SPEED = VMAX * 1.55, SHOT_LIFE = 6;
 const FINISH_GRACE = 15, MAX_RACE = 240, KART_LEN = 2.8, KART_W = 2.3;
