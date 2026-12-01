@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { ETTE_LINES, ANNOUNCER_LINES, BIBLE_GAMES, lineId, lineFile, questionLine, voiceScriptCsv } from '../../ui/src/voice/lines.ts';
+import { ETTE_LINES, ANNOUNCER_LINES, BIBLE_GAMES, HOSTS, activeHost, setHost, lineId, lineFile, questionLine, voiceScriptCsv, type VoiceHost } from '../../ui/src/voice/lines.ts';
 
 const ROOT = join(__dirname, '../../..');
 
@@ -56,6 +56,21 @@ describe('Ette voice lines', () => {
     expect(csv.split('\n')[0]).toBe('file,line id,text,when,replaces (before Phase 6b)');
     expect(csv).toContain('ette_005.wav,ETTE-005,Let\'s play Mystery Box!,Mystery Box intro,owl_intro_mystery-box_001.wav');
     expect(csv).toContain('ette_q_mystery-box_sample_1.wav');
+  });
+});
+
+describe('second host hook (Etty: nothing built yet)', () => {
+  it('a host entry with its own IDs, files and art slots plugs in without touching the game screens', () => {
+    expect(Object.keys(HOSTS)).toEqual(['ette']);
+    expect(activeHost().name).toBe('Ette');
+    const etty: VoiceHost = { id: 'test-host', name: 'Test', family: 'TST', bible: 'TSTB', file: 'tst', art: 'tst',
+      lines: [{ id: 'TST-001', key: 'lobby.empty', text: 'Hi', when: 'lobby' }, { id: 'TSTB-001', key: 'decoy.vote', text: 'Vote', when: 'vote' }, { id: 'TST-002', key: 'decoy.vote', text: 'Vote', when: 'vote' }] };
+    expect(lineId('lobby.empty', null, etty)).toBe('TST-001');
+    expect(lineId('decoy.vote', 'spot-the-real-one', etty)).toBe('TSTB-001');
+    expect(lineFile('TSTB-001', etty)).toBe('tst_b001');
+    expect(questionLine('a/b', etty)).toBe('tst_q_a_b');
+    setHost('nobody'); // unknown host falls back to Ette
+    expect(activeHost().id).toBe('ette');
   });
 });
 
