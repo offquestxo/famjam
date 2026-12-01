@@ -1,4 +1,4 @@
-// PartyKart phone gamepad (landscape).
+// PartyKart phone gamepad (landscape, or drawn sideways when the phone is rotation-locked).
 //
 //   ┌──────────────────────────── top strip ─────────────────────────────┐
 //   │ 2nd/6 · Lap 2/3          [ mini-map ]          Auto-gas · Tilt      │
@@ -14,6 +14,11 @@
 // The zone a finger is in comes from cached rectangles, not from DOM hit-testing, so
 // overlays (ink, warnings) never get in the way. The zoom guard cancels the browser's
 // own touch handling while the gamepad is up (see zoomguard.ts).
+//
+// Rotation lock: a phone held sideways with rotation lock on keeps the page in
+// portrait. Then the pad is drawn turned 90° (class .rot, top of the pad on the right
+// edge of the screen) so it reads as landscape, and touches are mapped back into the
+// pad's own coordinates. Without the lock the page rotates and .rot goes away.
 import { getTrack, outline, bounds, skin, itemArtKey, type ItemKind, type TrackId } from '@famjam/kart';
 import { artUrl } from '@famjam/ui/react';
 import { guardZoom, unstickZoom } from './zoomguard.ts';
@@ -49,7 +54,6 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
     </div>
     <div class="kp-ink"></div><div class="kp-flash"></div><div class="kp-warn"></div><div class="kp-big"></div>
     <button class="kp-fixzoom" hidden>🔍 Fix zoom<small>then pinch out with two fingers</small></button>
-    <div class="kp-turn"><div>📱↻</div><b>Turn your phone sideways</b><span>Hold it like a game controller</span></div>
   </div>`;
   const $ = <T extends HTMLElement>(c: string) => root.querySelector(c) as T;
   const pad = $('.kp'), steerEl = $('.kp-steer'), driveEl = $('.kp-drive'), itemEl = $('.kp-item'), slot = $('.kp-slot');
@@ -61,8 +65,18 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
   const s = { steer: 0, gas: false, brake: false, use: 0 };
   let auto = store.get(AUTO_KEY) === '1', tilt = false, tiltSteer = 0, tiltZero: number | null = null;
   const fingers = new Map<number | string, { side: 'steer' | 'drive' | 'item'; zone: Zone | null }>();
+  // Pad coordinates: the screen's own unless the pad is drawn turned (see the top).
+  let rot = false;
+  const layout = () => {
+    rot = innerHeight > innerWidth;
+    pad.classList.toggle('rot', rot);
+    pad.style.width = rot ? `${innerHeight}px` : ''; pad.style.height = rot ? `${innerWidth}px` : '';
+  };
+  const loc = (x: number, y: number) => (rot ? { x: y, y: innerWidth - x } : { x, y });
+  const lrect = (el: Element) => { const r = el.getBoundingClientRect(); return rot ? new DOMRect(r.top, innerWidth - r.right, r.height, r.width) : r; };
   let rects = { steer: new DOMRect(), drive: new DOMRect(), item: new DOMRect() };
-  const measure = () => { rects = { steer: steerEl.getBoundingClientRect(), drive: driveEl.getBoundingClientRect(), item: itemEl.getBoundingClientRect() }; };
+  const measure = () => { rects = { steer: lrect(steerEl), drive: lrect(driveEl), item: lrect(itemEl) }; };
+  const relayout = () => { layout(); measure(); };
 
   const inside = (r: DOMRect, x: number, y: number, pad = 0) => x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
   function sideAt(x: number, y: number): 'steer' | 'drive' | 'item' | null {
@@ -70,14 +84,14 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
     if (inside(rects.steer, x, y, 24)) return 'steer';
     if (inside(rects.drive, x, y, 24)) return 'drive';
     // Anywhere else on the bottom area: whichever half of the screen it is in.
-    if (y > rects.steer.top - 10) return x < innerWidth / 2 ? 'steer' : 'drive';
+    if (y > rects.steer.top - 10) return x < pad.offsetWidth / 2 ? 'steer' : 'drive';
     return null;
   }
   function zoneFor(side: 'steer' | 'drive' | 'item', x: number, y: number): Zone | null {
     if (side === 'item') return 'I';
     if (side === 'steer') return x < rects.steer.left + rects.steer.width / 2 ? 'L' : 'R';
     // Gas on top, brake below (the brake row is the smaller one).
-    const bt = (btn('B').getBoundingClientRect()).top;
+    const bt = lrect(btn('B')).top;
     return y < bt ? 'G' : 'B';
   }
 
@@ -123,7 +137,7 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
 
   // Options and Fix zoom are handled here too (the zoom guard cancels clicks).
   function optionAt(x: number, y: number): HTMLElement | null {
-    for (const b of root.querySelectorAll<HTMLElement>('.kp-opt, .kp-fixzoom:not([hidden])')) if (inside(b.getBoundingClientRect(), x, y, 4)) return b;
+    for (const b of root.querySelectorAll<HTMLElement>('.kp-opt, .kp-fixzoom:not([hidden])')) if (inside(lrect(b), x, y, 4)) return b;
     return null;
   }
   function tapOption(b: HTMLElement) {
@@ -141,22 +155,22 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
   const onTouchStart = (e: TouchEvent) => {
     measure();
     for (const t of Array.from(e.changedTouches)) {
-      const o = optionAt(t.clientX, t.clientY);
+      const p = loc(t.clientX, t.clientY), o = optionAt(p.x, p.y);
       if (o) { fingers.set(t.identifier, { side: 'item', zone: null }); o.dataset.tap = String(t.identifier); continue; }
-      down(t.identifier, t.clientX, t.clientY);
+      down(t.identifier, p.x, p.y);
     }
   };
-  const onTouchMove = (e: TouchEvent) => { for (const t of Array.from(e.changedTouches)) move(t.identifier, t.clientX, t.clientY); };
+  const onTouchMove = (e: TouchEvent) => { for (const t of Array.from(e.changedTouches)) { const p = loc(t.clientX, t.clientY); move(t.identifier, p.x, p.y); } };
   const onTouchEnd = (e: TouchEvent) => {
     for (const t of Array.from(e.changedTouches)) {
       const o = root.querySelector<HTMLElement>(`[data-tap="${t.identifier}"]`);
-      if (o) { delete o.dataset.tap; fingers.delete(t.identifier); if (inside(o.getBoundingClientRect(), t.clientX, t.clientY, 12)) tapOption(o); continue; }
+      if (o) { delete o.dataset.tap; fingers.delete(t.identifier); const p = loc(t.clientX, t.clientY); if (inside(lrect(o), p.x, p.y, 12)) tapOption(o); continue; }
       up(t.identifier);
     }
   };
   // Mouse (testing on a laptop). Touch devices use the touch handlers above.
-  const onMouseDown = (e: MouseEvent) => { measure(); const o = optionAt(e.clientX, e.clientY); if (o) { tapOption(o); return; } down('mouse', e.clientX, e.clientY); };
-  const onMouseMove = (e: MouseEvent) => { if (e.buttons) move('mouse', e.clientX, e.clientY); };
+  const onMouseDown = (e: MouseEvent) => { measure(); const p = loc(e.clientX, e.clientY), o = optionAt(p.x, p.y); if (o) { tapOption(o); return; } down('mouse', p.x, p.y); };
+  const onMouseMove = (e: MouseEvent) => { if (e.buttons) { const p = loc(e.clientX, e.clientY); move('mouse', p.x, p.y); } };
   const onMouseUp = () => up('mouse');
   const KEYS: Record<string, Zone> = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'G', ArrowDown: 'B', ' ': 'I', a: 'L', d: 'R', w: 'G', s: 'B' };
   const onKeyDown = (e: KeyboardEvent) => {
@@ -176,7 +190,8 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
   if (!touchy) { pad.addEventListener('mousedown', onMouseDown); addEventListener('mousemove', onMouseMove); addEventListener('mouseup', onMouseUp); }
   addEventListener('keydown', onKeyDown); addEventListener('keyup', onKeyUp); addEventListener('blur', onBlur);
   pad.addEventListener('contextmenu', e => e.preventDefault());
-  addEventListener('resize', measure);
+  layout();
+  addEventListener('resize', relayout);
 
   // ---------- tilt steering (needs https; iOS asks permission) ----------
   const orientAngle = () => (screen.orientation?.angle ?? (window as any).orientation ?? 90) as number;
@@ -184,7 +199,7 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
     if (e.beta == null) return;
     // Held sideways, turning the phone like a wheel changes beta; which way is "right"
     // depends on which side the top of the phone is on.
-    const raw = e.beta * (orientAngle() === 90 ? 1 : -1);
+    const raw = e.beta * (rot || orientAngle() === 90 ? 1 : -1);
     if (tiltZero === null) tiltZero = raw;
     tiltSteer = Math.max(-1, Math.min(1, (raw - tiltZero) / 22));
     if (Math.abs(tiltSteer) < 0.12) tiltSteer = 0;
@@ -206,7 +221,8 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
   // that window (visual viewport) and scales itself back to its normal size.
   const placeFix = () => {
     const vv = window.visualViewport; if (!vv || fixBtn.hidden) return;
-    fixBtn.style.left = `${vv.offsetLeft + vv.width / 2}px`; fixBtn.style.top = `${vv.offsetTop + vv.height / 2}px`;
+    const c = loc(vv.offsetLeft + vv.width / 2, vv.offsetTop + vv.height / 2);
+    fixBtn.style.left = `${c.x}px`; fixBtn.style.top = `${c.y}px`;
     fixBtn.style.transform = `translate(-50%, -50%) scale(${1 / vv.scale})`;
   };
   window.visualViewport?.addEventListener('resize', placeFix); window.visualViewport?.addEventListener('scroll', placeFix);
@@ -282,7 +298,7 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
       socket.off?.('kart', onKart);
       if (!touchy) { removeEventListener('mousemove', onMouseMove); removeEventListener('mouseup', onMouseUp); }
       removeEventListener('keydown', onKeyDown); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur);
-      removeEventListener('resize', measure); removeEventListener('deviceorientation', onOrient);
+      removeEventListener('resize', relayout); removeEventListener('deviceorientation', onOrient);
       window.visualViewport?.removeEventListener('resize', placeFix); window.visualViewport?.removeEventListener('scroll', placeFix);
       root.innerHTML = '';
     },

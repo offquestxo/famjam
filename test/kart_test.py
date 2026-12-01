@@ -50,6 +50,9 @@ async def tap_visual(page, cdp, sel):
       return [r.left + r.width / 2 - v.offsetLeft, r.top + r.height / 2 - v.offsetTop]; }""", sel)
     await touch(cdp, 'touchStart', [(0, (x, y))]); await asyncio.sleep(0.05); await touch(cdp, 'touchEnd', [])
 
+# A racer's input as the TV's race sim sees it.
+TV_INPUT = "n => FJ.race.state.karts.find(k => k.name === n).input"
+
 async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None, args=['--no-sandbox'])
@@ -82,7 +85,7 @@ async def main():
         await host.wait_for_selector('.k3-stage canvas', timeout=10000)
         check('TV renders the 3D race', await host.locator('.k3-stage canvas').count() == 1)
         check('TV camera toggle', await host.locator('.k3-cam button').count() == 2)
-        check('phones show the landscape gamepad', await a.locator('.kp-turn').is_hidden())
+        check('phones show the landscape gamepad', not await a.evaluate("document.querySelector('.kp').classList.contains('rot')"))
         await asyncio.sleep(0.3)
         # Phone B starts the race zoomed in, and (like iOS) the page cannot reset it: Fix zoom appears.
         await asyncio.sleep(1)
@@ -106,6 +109,8 @@ async def main():
         await asyncio.sleep(0.2)
         on = await a.evaluate("[...document.querySelectorAll('.kp-btn.on')].map(b => b.dataset.k).sort().join('')")
         check('gas + right held together', on == 'GR', on)
+        tv = await host.evaluate(TV_INPUT, 'Ava')
+        check('TV gets the phone input (gas + right)', tv['gas'] and tv['steer'] == 1, tv)
         for i in range(1, 9):
             await touch(cdp_a, 'touchMove', [(0, (gx, gy)), (1, (rx + (lx - rx) * i / 8, ry))]); await asyncio.sleep(0.03)
         on = await a.evaluate("[...document.querySelectorAll('.kp-btn.on')].map(b => b.dataset.k).sort().join('')")
@@ -141,10 +146,17 @@ async def main():
         await host.click('.k3-cam [data-cam="whole"]'); await asyncio.sleep(1.5)
         await host.screenshot(path=f'{OUT}/kart_tv_whole.png')
         await host.click('.k3-cam [data-cam="pack"]')
-        # Portrait shows the "turn sideways" card.
-        await b.set_viewport_size({'width': 390, 'height': 844}); await asyncio.sleep(0.3)
-        check('portrait asks to turn sideways', await b.locator('.kp-turn').is_visible())
+        # Rotation lock: the page stays portrait, so the pad is drawn sideways and must still drive.
+        await b.set_viewport_size({'width': 390, 'height': 844}); await asyncio.sleep(0.4)
+        check('portrait draws the pad sideways', await b.evaluate("document.querySelector('.kp').classList.contains('rot')"))
+        gx, gy = await center(b, '[data-k="G"]'); lx, ly = await center(b, '[data-k="L"]')
+        await touch(cdp_b, 'touchStart', [(0, (gx, gy)), (1, (lx, ly))]); await asyncio.sleep(0.4)
+        on = await b.evaluate("[...document.querySelectorAll('.kp-btn.on')].map(b => b.dataset.k).sort().join('')")
+        check('sideways pad: gas + left', on == 'GL', on)
+        tv = await host.evaluate(TV_INPUT, 'Ben')
+        check('TV gets the sideways pad input', tv['gas'] and tv['steer'] == -1, tv)
         await b.screenshot(path=f'{OUT}/kart_phone_portrait.png')
+        await touch(cdp_b, 'touchEnd', [])
         await b.set_viewport_size({'width': 844, 'height': 390})
 
         t0 = time.time()

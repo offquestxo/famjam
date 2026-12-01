@@ -204,6 +204,7 @@ import { startKart } from './kart3d.ts';
         tick: m => socket.emit('hostfast', m),
         done: r => socket.emit('hostact', { t: 'kartDone', ...r }),
       });
+      FJ.race = race; // read by test/kart_test.py
     },
   };
 
