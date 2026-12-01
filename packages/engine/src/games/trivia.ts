@@ -269,8 +269,8 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
         pics: c.pics && c.id ? c.pics.map(n => `pic.answer.${c.id}.${n}`) : null,
       });
       const common = () => ({
-        type: 'trivia', title: cfg.name, emoji: cfg.emoji, bible: !!cfg.memory, phase: s.phase, q: s.q, questions: QUESTIONS,
-        round: round(), final: isWager(), bonus: isBonus(), penalty: penaltyOn(), endsAt: s.endsAt, duration: s.duration, cat: catView(s.cat),
+        type: 'trivia', title: cfg.name, emoji: cfg.emoji, bible: !!cfg.memory, phase: s.phase, qn: s.q, questions: QUESTIONS,
+        round: round(), final: isWager() || s.phase === 'wager', bonus: isBonus(), penalty: penaltyOn(), endsAt: s.endsAt, duration: s.duration, cat: catView(s.cat),
       });
       const memoryView = () => (s.memory ? { ref: s.memory.ref, text: s.memory.text[tr()], translation: tr() } : null);
 

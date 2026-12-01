@@ -63,7 +63,7 @@ export class Sim {
   act(bot: Bot) {
     if (!bot.view) return false;
     const v = bot.view.view;
-    const key = [bot.view.gameKey, v.type, v.phase, v.round, v.q, v.role].join('|');
+    const key = [bot.view.gameKey, v.type, v.phase, v.round, v.qn, v.role].join('|');
     if (bot.acted === key) return false;
     const rnd = <T>(a: T[]) => a[Math.floor(this.rand() * a.length)];
     const act = (msg: any) => { bot.acted = key; this.send({ t: 'act', now: this.now, pid: bot.pid, msg }); return true; };

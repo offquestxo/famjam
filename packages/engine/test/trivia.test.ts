@@ -46,7 +46,7 @@ function room(n: number, opts: Partial<TriviaCfg> = {}, ages: Player['age'][] = 
     /** Move the clock forward without firing timers (slower answers score less). */
     wait(ms: number) { now += ms; },
     /** Tick until the phase (and question) is reached. */
-    to(phase: string, q?: number) { for (let i = 0; i < 200; i++) { const v = h.hostView(); if (v.phase === phase && (q === undefined || v.q === q)) return v; if (!r.tick()) break; } throw new Error(`never reached ${phase} ${q}`); },
+    to(phase: string, q?: number) { for (let i = 0; i < 200; i++) { const v = h.hostView(); if (v.phase === phase && (q === undefined || v.qn === q)) return v; if (!r.tick()) break; } throw new Error(`never reached ${phase} ${q}`); },
     right: (i: number) => r.view(i).options.indexOf(r.view(i).kind === 'tf' ? 'True' : 'Right'),
     wrong: (i: number) => r.view(i).options.findIndex((o: string, k: number) => o !== 'Right' && !r.view(i).hidden.includes(k)),
   };
@@ -60,7 +60,7 @@ describe('trivia shape', () => {
     let last = '';
     for (let i = 0; i < 400 && !r.ended; i++) {
       const v = r.host();
-      const k = `${v.phase}${v.phase === 'vote' || v.phase === 'wager' ? '' : v.q}`;
+      const k = `${v.phase}${v.phase === 'vote' || v.phase === 'wager' ? '' : v.qn}`;
       if (k !== last && v.phase !== 'reveal') { seen.push(k); last = k; }
       r.tick();
     }

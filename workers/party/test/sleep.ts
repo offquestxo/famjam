@@ -33,7 +33,7 @@ export async function sleepSuite(port: number): Promise<[string, boolean][]> {
     ann.send('act', { t: 'answer', choice: 0 });
     ben.send('act', { t: 'answer', choice: 1 });
     await until(() => tv.view.view.answered === 2, 3000);
-    const before = { round: tv.view.view.q, qs: tv.view.view.cards.map((c: any) => c.q), endsAt: tv.view.view.endsAt, ann: ann.view.view.chosen, ben: ben.view.view.chosen };
+    const before = { round: tv.view.view.qn, qs: tv.view.view.cards.map((c: any) => c.q), endsAt: tv.view.view.endsAt, ann: ann.view.view.chosen, ben: ben.view.view.chosen };
     check('2 of 3 answered before sleep', tv.view.view.answered === 2 && before.ann === 0 && before.ben === 1);
 
     // ---- sleep 1: mid-question ----
@@ -46,8 +46,8 @@ export async function sleepSuite(port: number): Promise<[string, boolean][]> {
     check('TV and all phones reconnected on their own', back);
     const v = tv.view.view;
     check('same room code after wake', tv.view.code === room.code);
-    check('same question still up', v.type === 'trivia' && v.phase === 'question' && v.q === before.round && JSON.stringify(v.cards?.map((c: any) => c.q)) === JSON.stringify(before.qs),
-      `${v.type}/${v.phase}/question ${v.q}`);
+    check('same question still up', v.type === 'trivia' && v.phase === 'question' && v.qn === before.round && JSON.stringify(v.cards?.map((c: any) => c.q)) === JSON.stringify(before.qs),
+      `${v.type}/${v.phase}/question ${v.qn}`);
     check('answers from before the sleep kept', v.answered === 2 && ann.view.view.chosen === 0 && ben.view.view.chosen === 1);
     check('deadline unchanged', v.endsAt === before.endsAt);
     check('same players, same ids', tv.view.players.length === 3 && phones.every(p => tv.view.players.some((x: any) => x.id === p.c.pid && x.connected)));
@@ -63,8 +63,8 @@ export async function sleepSuite(port: number): Promise<[string, boolean][]> {
     // ---- sleep 2: during the reveal; only the stored alarm can move the game on ----
     await s.stop();
     s = await startServer({ port, speed: 2, persist });
-    const moved = await until(() => tv.view?.view?.q === before.round + 1 && tv.view.view.phase === 'question', 40000, 100);
-    check('alarm survives sleep: next question starts by itself', moved, `${tv.view?.view?.phase} question ${tv.view?.view?.q}`);
+    const moved = await until(() => tv.view?.view?.qn === before.round + 1 && tv.view.view.phase === 'question', 40000, 100);
+    check('alarm survives sleep: next question starts by itself', moved, `${tv.view?.view?.phase} question ${tv.view?.view?.qn}`);
     check('next question not before its deadline', tv.view.serverNow >= revealEnds);
 
     await tv.request('control', { t: 'end' });
