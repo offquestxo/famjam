@@ -6,7 +6,7 @@ The TV (or laptop) shows the game. Everyone plays from their phone or iPad, with
 
 | | Game | How it plays | Players |
 |---|---|---|---|
-| 🏎️ | **PartyKart** | Top-down racer. Each phone becomes a gamepad (steer, gas, brake, item). 3 tracks, boost pads, item boxes, bananas. | 1–16 |
+| 🏎️ | **PartyKart** | 3D kart race on the TV; each phone is a landscape gamepad (steer, gas, brake, item). Meadow and Beach tracks, 3 laps, themed items, CPU karts fill the grid to 4. | 1–8 per race |
 | 🧠 | **Family Trivia** | Multiple choice with **age-matched questions**: Kids, Teens and Adults each get their own question in the same round. | 1+ |
 | 📦 | **Mystery Box** | Weird-but-true facts with a blank. Everyone writes a convincing fake, then votes for the truth. | 2+ |
 | 🎨 | **Doodle Duel** | Everyone draws the same silly prompt on their phone, then votes for the best drawing. | 2+ |
@@ -40,13 +40,16 @@ npm run dev          # builds the TV + phone apps, then wrangler dev on port 878
 
 **In the lobby, phones** answer secret questions (used by later games' family rounds), pick a team when teams are "players choose", add family content, and send emoji reactions that float up on the TV.
 
-**Demo mode for filming:** open `/host?autopilot=1`. Karts with nobody pressing gas drive themselves.
+**PartyKart:** up to 8 racers; CPU karts fill the grid to 4. Players who join mid-race watch, then race next time. On the TV, **Follow pack / Whole track** (bottom left, or press **C**) switches the camera; the choice is remembered. Phones: hold sideways. Left thumb steers (slide between ◀ and ▶), right thumb gas (slide down to brake), tap the middle slot to use your item. **Auto-gas** and **Tilt** (https only) are per phone. If a phone ever ends up zoomed in, it snaps back by itself; if it can't, a **Fix zoom** button appears: tap it, then pinch out.
+
+**Demo mode for filming:** open `/host?autopilot=1`. Karts whose player isn't touching anything drive themselves.
 
 ## Tests
 
 ```bash
 npm test                 # typecheck, engine unit tests, build, then bots / edge cases / sleep test on wrangler dev
-npm run test:browser     # Playwright: TV + 3 phones through the real UI (start npm run dev first); screenshots in test/shots
+npm run test:browser       # Playwright: TV + 3 phones through every game (start npm run dev first); screenshots in test/shots
+npm run test:kart-browser  # Playwright: PartyKart with touch phones: two-thumb gamepad, pinch/double-tap zoom guard (one phone imitates iOS zoom), Fix zoom, relay, full race
 ```
 
 ## Art
@@ -59,6 +62,7 @@ See HANDOFF.md section 2 for the architecture.
 
 ```
 packages/engine      Pure game engines: reduce(state, event) -> state + effects. No I/O.
+packages/kart        PartyKart race: tracks, physics, items, CPU drivers. Pure TS, runs on the TV, tested headless
 packages/content     Content items with review status; only approved items are served in production
 packages/ui          Shared client code: network layer, themes (family light, family stage, Bible), art slots + manifest, React parts (Art, Avatar, Owl, Reactions), legacy helpers
 art/                 Owner's art drop folder (files named by slot key)
@@ -68,6 +72,6 @@ apps/site            Marketing site + admin (Phase 9; empty)
 workers/party        Cloudflare Worker + one Durable Object per room code
 ```
 
-- Every game runs on the room's Durable Object except the kart race, whose physics run on the TV; the room relays each phone's buttons.
+- Every game runs on the room's Durable Object except the kart race, whose physics run on the TV (`packages/kart`, drawn with Three.js). The room relays each phone's buttons to the TV, and the TV's per-phone state (place, lap, held item, hits, mini-map) back to each phone about 10 times a second over `hostfast`, which is never saved or broadcast.
 - Room state is saved to Durable Object storage on every change and timers are Durable Object alarms, so a room can sleep mid-game and resume.
 - Players who refresh or lock their phone rejoin automatically with the same score.
