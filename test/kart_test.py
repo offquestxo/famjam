@@ -84,7 +84,7 @@ async def main():
         if not await b.locator('.kp').count(): await b.screenshot(path=f'{OUT}/kart_debug_b.png'); print('B screen:', (await b.evaluate('document.body.innerText'))[:300])
         await host.wait_for_selector('.k3-stage canvas', timeout=10000)
         check('TV renders the 3D race', await host.locator('.k3-stage canvas').count() == 1)
-        check('TV camera toggle', await host.locator('.k3-cam button').count() == 2)
+        check('TV camera toggle (Split cam, Overview)', await host.locator('.k3-cam [data-cam="split"]').count() == 1 and await host.locator('.k3-cam [data-cam="map"]').count() == 1)
         check('phones show the landscape gamepad', not await a.evaluate("document.querySelector('.kp').classList.contains('rot')"))
         await asyncio.sleep(0.3)
         # Phone B starts the race zoomed in, and (like iOS) the page cannot reset it: Fix zoom appears.
@@ -142,10 +142,25 @@ async def main():
         drawn = await a.evaluate("(() => { const c = document.querySelector('.kp-map'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; })()")
         check('mini-map drawn', drawn > 500, drawn)
         check('TV standings', await host.locator('.k3-stand .row').count() == 4)
-        await host.screenshot(path=f'{OUT}/kart_tv_pack.png'); await a.screenshot(path=f'{OUT}/kart_phone.png')
-        await host.click('.k3-cam [data-cam="whole"]'); await asyncio.sleep(1.5)
-        await host.screenshot(path=f'{OUT}/kart_tv_whole.png')
-        await host.click('.k3-cam [data-cam="pack"]')
+        await host.screenshot(path=f'{OUT}/kart_tv_split1.png'); await a.screenshot(path=f'{OUT}/kart_phone.png')
+        # Split cam (Phase 8a): send one kart far back; the screen splits so it stays on screen.
+        await host.evaluate("(() => { const ks = FJ.race.state.karts, lead = Math.max(...ks.map(k => k.s)); const k = ks.find(k => k.name === 'Ben'); k.s = lead - 160; })()")
+        await asyncio.sleep(3)
+        panes = await host.evaluate("[...document.querySelectorAll('.k3-pane')].filter(p => p.style.display !== 'none').length")
+        check('split cam: a kart far behind gets its own view', panes >= 2, panes)
+        ben_tag = await host.evaluate("[...document.querySelectorAll('.k3-tag')].some(t => t.textContent === 'Ben' && t.style.display !== 'none')")
+        check('split cam: last place is on screen', ben_tag)
+        await host.screenshot(path=f'{OUT}/kart_tv_split2.png')
+        await host.click('.k3-cam [data-cam="map"]'); await asyncio.sleep(1.5)
+        await host.screenshot(path=f'{OUT}/kart_tv_overview.png')
+        await host.click('.k3-cam [data-cam="split"]')
+        # Side-shove: a quick double tap on RIGHT reaches the TV as one shove.
+        rx, ry = await center(a, '[data-k="R"]')
+        for _ in range(2):
+            await touch(cdp_a, 'touchStart', [(0, (rx, ry))]); await touch(cdp_a, 'touchEnd', []); await asyncio.sleep(0.09)
+        await asyncio.sleep(0.4)
+        tv = await host.evaluate(TV_INPUT, 'Ava')
+        check('double tap RIGHT sends a shove', tv.get('shove') == 1 and tv.get('shoveDir') == 1, tv)
         # Rotation lock: the page stays portrait, so the pad is drawn sideways and must still drive.
         await b.set_viewport_size({'width': 390, 'height': 844}); await asyncio.sleep(0.4)
         check('portrait draws the pad sideways', await b.evaluate("document.querySelector('.kp').classList.contains('rot')"))

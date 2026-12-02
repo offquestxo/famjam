@@ -19,7 +19,7 @@
 // portrait. Then the pad is drawn turned 90° (class .rot, top of the pad on the right
 // edge of the screen) so it reads as landscape, and touches are mapped back into the
 // pad's own coordinates. Without the lock the page rotates and .rot goes away.
-import { getTrack, outline, bounds, skin, itemArtKey, type ItemKind, type TrackId } from '@famjam/kart';
+import { getTrack, outline, bounds, skin, itemArtKey, ITEM_KINDS, type ItemKind, type TrackId } from '@famjam/kart';
 import { artUrl } from '@famjam/ui/react';
 import { guardZoom, unstickZoom } from './zoomguard.ts';
 import { inkOn } from '@famjam/engine/constants';
@@ -28,7 +28,11 @@ export interface KartView { raceId: string; track: TrackId; laps: number; color:
 export interface KartTick {
   place: number; n: number; lap: number; laps: number; item: ItemKind | null; roll: boolean; shield: boolean; ink: boolean; done: boolean;
   ev: string[]; phase: 'countdown' | 'race' | 'done'; go: number; map: [string, number, number, string][];
+  /** Phase 8a: uses left (Triple boost), drift spark level (0.5 starting, 1 blue, 2 orange), shove cooling down, Rocket ride on. */
+  charges?: number; drift?: number; shoveCd?: boolean; rocket?: boolean;
 }
+/** Two taps on the same steering side within this many ms: a side-shove (owner, Phase 8a). */
+export const SHOVE_TAP_MS = 280;
 interface Socket { emit(evt: string, data?: unknown): void; on(evt: string, fn: (d: any) => void): unknown; off?(evt: string, fn: (d: any) => void): unknown }
 
 type Zone = 'L' | 'R' | 'G' | 'B' | 'I';
@@ -63,7 +67,13 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
   const btn = (k: Zone) => root.querySelector(`[data-k="${k}"]`) as HTMLElement;
 
   // ---------- input state ----------
-  const s = { steer: 0, gas: false, brake: false, use: 0 };
+  const s = { steer: 0, gas: false, brake: false, use: 0, shove: 0, shoveDir: 1 };
+  let lastTap: { z: Zone; t: number } | null = null;
+  const shoveTap = (z: Zone) => {
+    const now = performance.now();
+    if (lastTap && lastTap.z === z && now - lastTap.t < SHOVE_TAP_MS) { s.shove++; s.shoveDir = z === 'L' ? -1 : 1; vib(35); lastTap = null; }
+    else lastTap = { z, t: now };
+  };
   let auto = store.get(AUTO_KEY) === '1', tilt = false, tiltSteer = 0, tiltZero: number | null = null;
   const fingers = new Map<number | string, { side: 'steer' | 'drive' | 'item'; zone: Zone | null }>();
   // Pad coordinates: the screen's own unless the pad is drawn turned (see the top).
@@ -98,7 +108,7 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
 
   let lastSent = '', sendTimer = 0;
   function send(force = false) {
-    const msg = { steer: Math.round(s.steer * 20) / 20, gas: s.gas, brake: s.brake, use: s.use };
+    const msg = { steer: Math.round(s.steer * 20) / 20, gas: s.gas, brake: s.brake, use: s.use, shove: s.shove, shoveDir: s.shoveDir };
     const sig = JSON.stringify(msg);
     if (!force && sig === lastSent) return;
     lastSent = sig;
@@ -119,7 +129,7 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
     const zone = zoneFor(side, x, y);
     fingers.set(id, { side, zone });
     if (zone === 'I') { s.use++; itemEl.classList.add('on'); vib(30); }
-    else vib(8);
+    else { if (zone === 'L' || zone === 'R') shoveTap(zone); vib(8); }
     apply();
   }
   function move(id: number | string, x: number, y: number) {
@@ -178,6 +188,7 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
     const z = KEYS[e.key]; if (!z || e.repeat) return; e.preventDefault();
     fingers.set('key' + z, { side: z === 'I' ? 'item' : z === 'L' || z === 'R' ? 'steer' : 'drive', zone: z });
     if (z === 'I') s.use++;
+    if (z === 'L' || z === 'R') shoveTap(z);
     apply();
   };
   const onKeyUp = (e: KeyboardEvent) => { const z = KEYS[e.key]; if (z) { fingers.delete('key' + z); apply(); } };
@@ -254,7 +265,15 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
   const warn = (text: string, cls = '') => { warnEl.textContent = text; warnEl.className = 'kp-warn show ' + cls; clearTimeout(warnT); warnT = window.setTimeout(() => (warnEl.className = 'kp-warn'), 1600); };
   const big = (text: string, ms = 1400) => { bigEl.textContent = text; bigEl.className = 'kp-big show'; clearTimeout(bigT); if (ms) bigT = window.setTimeout(() => (bigEl.className = 'kp-big'), ms); };
   const flash = () => { flashEl.classList.remove('show'); void flashEl.offsetWidth; flashEl.classList.add('show'); };
-  let lastItem: string | null = '-', lastCount = '';
+  let lastItem: string | null = '-', lastCount = '', spinT = 0;
+  // Item roulette: the slot spins through this track's items until the box lands (owner, Phase 8a).
+  const spinItems = ITEM_KINDS.map(k => skin(v.track, k).emoji);
+  const spin = (on: boolean) => {
+    clearInterval(spinT);
+    if (!on) return;
+    let i = 0;
+    spinT = window.setInterval(() => { slot.innerHTML = `<span class="kp-roll">${spinItems[i++ % spinItems.length]}</span>`; vib(4); }, 80);
+  };
   function onTick(t: KartTick) {
     placeEl.textContent = t.place ? `${ord(t.place)}/${t.n}` : '–';
     lapEl.textContent = String(t.lap);
@@ -262,14 +281,22 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
     const key = t.roll ? 'roll' : t.item;
     if (key !== lastItem) {
       lastItem = key;
-      if (t.roll) slot.innerHTML = '<span class="kp-roll">🎁</span>';
+      spin(t.roll);
+      if (t.roll) { /* spinning */ }
       else if (t.item) { const sk = skin(v.track, t.item), url = artUrl(itemArtKey(v.track, t.item)); slot.innerHTML = url ? `<img src="${url}" alt="${sk.name}">` : `<span>${sk.emoji}</span><em>${sk.name}</em>`; }
       else slot.innerHTML = '';
       itemEl.classList.toggle('full', !!t.item);
     }
+    itemEl.dataset.charges = t.item && (t.charges || 0) > 1 ? `×${t.charges}` : '';
+    btn('B').dataset.drift = t.drift === 2 ? '2' : t.drift === 1 ? '1' : t.drift ? '0' : '';
+    pad.classList.toggle('rocket', !!t.rocket);
+    steerEl.classList.toggle('cooling', !!t.shoveCd);
     pad.classList.toggle('shield', t.shield);
     // Countdown and finish.
-    if (t.phase === 'countdown') { const n = String(Math.ceil(-t.go)); if (n !== lastCount && +n > 0) { lastCount = n; big(n, 0); } }
+    if (t.phase === 'countdown') {
+      const n = String(Math.ceil(-t.go));
+      if (n !== lastCount && +n > 0) { lastCount = n; big(n, 0); if (n === '3') warn('Double-tap ◀ or ▶ to shove · Hold BRAKE while steering to drift', 'hint'); }
+    }
     else if (lastCount !== 'go' && t.phase === 'race') { lastCount = 'go'; big('GO!', 900); vib(60); }
     for (const e of t.ev) {
       if (e === 'hit') { flash(); vib([90, 40, 90]); warn('Ouch!', 'hit'); }
@@ -277,7 +304,14 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
       else if (e === 'ink') { pad.classList.add('inked'); clearTimeout(inkT); inkT = window.setTimeout(() => pad.classList.remove('inked'), 4000); vib(50); }
       else if (e === 'blocked') warn('🛡️ Blocked!', 'good');
       else if (e === 'item') vib(25);
-      else if (e === 'bump') vib(15);
+      else if (e === 'bump') vib(25);
+      else if (e === 'shove') vib([20, 20, 40]);
+      else if (e === 'honked') { warn('📯 Honked!'); vib([40, 30, 40]); }
+      else if (e === 'bubbled') { warn('🫧 Bubbled!'); vib(40); }
+      else if (e === 'popped') { warn('🛡️ Popped it!', 'good'); vib(20); }
+      else if (e === 'mini1' || e === 'mini2') { warn(e === 'mini2' ? '🔥 Super drift boost!' : '💨 Drift boost!', 'good'); vib(e === 'mini2' ? [30, 20, 60] : 30); }
+      else if (e === 'rocket') { big('☄️ Rocket ride!'); vib([40, 20, 40, 20, 80]); }
+      else if (e === 'unstick') warn('Back on the road!', 'good');
       else if (e === 'final') big('Final lap!');
       else if (e === 'finish') { big(`🏁 ${ord(t.place)}!`, 0); vib([60, 40, 120]); }
     }
@@ -294,7 +328,7 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
   return {
     raceId: v.raceId,
     stop() {
-      clearInterval(hb); clearTimeout(warnT); clearTimeout(bigT); clearTimeout(inkT);
+      clearInterval(hb); clearInterval(spinT); clearTimeout(warnT); clearTimeout(bigT); clearTimeout(inkT);
       unguard();
       socket.off?.('kart', onKart);
       if (!touchy) { removeEventListener('mousemove', onMouseMove); removeEventListener('mouseup', onMouseUp); }

@@ -130,3 +130,12 @@ html.fj-unstick, html.fj-unstick body, html.fj-unstick .kp, html.fj-unstick .kp 
 /* Who Said It? portraits keep their circle inside the answer buttons. */
 .pans .ans .portrait { flex: 0 0 auto; width: 72px; height: 72px; min-height: 0; max-height: 72px; font-size: 34px; }
 .bigmsg .portrait { vertical-align: middle; }
+/* PartyKart Phase 8a: Triple boost count, drift sparks on the brake, Rocket ride glow, shove cooldown, the countdown hint. */
+.kp-item { position: relative; }
+.kp-item[data-charges]:not([data-charges=""])::after { content: attr(data-charges); position: absolute; top: -6px; right: -6px; background: #111; color: #ffd23f; font-weight: 800; font-size: 16px; padding: 2px 8px; border-radius: 999px; border: 2px solid #ffd23f; }
+.kp-brake[data-drift="0"] { box-shadow: 0 0 0 3px #fff inset; }
+.kp-brake[data-drift="1"] { box-shadow: 0 0 18px 4px #4dc3ff, 0 0 0 3px #4dc3ff inset; }
+.kp-brake[data-drift="2"] { box-shadow: 0 0 22px 6px #ff9a1f, 0 0 0 3px #ff9a1f inset; }
+.kp.rocket { box-shadow: 0 0 0 6px #ff9a1f inset; }
+.kp-steer.cooling .kp-btn { opacity: .85; }
+.kp-warn.hint { white-space: normal; width: min(90%, 640px); text-align: center; font-size: clamp(16px, calc(4.5 * var(--vh)), 22px); line-height: 1.3; }

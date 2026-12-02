@@ -36,7 +36,8 @@ export function makeKart(cfg: KartCfg): GameEngine<S> {
         onFast(pid, msg) {
           if (msg.t === 'in' && isRacer(pid) && msg.s && typeof msg.s === 'object') {
             const i = msg.s;
-            api.toHost('kartIn', { pid, s: { steer: Math.max(-1, Math.min(1, num(i.steer))), gas: !!i.gas, brake: !!i.brake, use: Math.floor(num(i.use)) } });
+            api.toHost('kartIn', { pid, s: { steer: Math.max(-1, Math.min(1, num(i.steer))), gas: !!i.gas, brake: !!i.brake, use: Math.floor(num(i.use)),
+              shove: Math.max(0, Math.floor(num(i.shove))), shoveDir: num(i.shoveDir) < 0 ? -1 : 1 } });
           }
           return false;
         },
