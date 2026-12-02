@@ -358,3 +358,8 @@ input { font-family: inherit; }
 .btn.lockbtn { background: transparent; color: #F5BF12; border: 3px solid #F5BF12; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .btn.lockbtn small { font-weight: 600; font-size: 12px; opacity: .8; }
 .btn.lockbtn:disabled, .btn:disabled { opacity: .45; }
+
+/* Swap power-up: magenta #D63A8C (owner). */
+.pw[data-pw="swap"]:not([disabled]) { border-color: #D63A8C; }
+.pw[data-pw="swap"].on { background: #D63A8C; color: #fff; }
+.pill.pswap { background: #D63A8C; color: #fff; }

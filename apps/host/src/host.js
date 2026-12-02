@@ -270,7 +270,7 @@ import { startKart } from './kart3d.ts';
         `<span class="pill">${esc(v.cat.emoji)} ${esc(v.cat.label)}</span>`,
         v.author ? `<span class="pill">${avatar(v.author)} ${esc(v.author.name)} wrote this one</span>` : '',
         v.penalty && !reveal ? `<span class="pill" style="background:rgba(239,68,68,.35)">Round 3: wrong answers lose 100</span>` : '',
-        v.powered.length ? `<span class="pill">${v.powered.map(p => `${avatar(p)} ${POW[p.power]}`).join(' ')}</span>` : '',
+        v.powered.length ? `<span class="pill">${v.powered.map(p => `${avatar(p)} ${p.power === 'swap' ? '<span class="pill pswap">🔄</span>' : POW[p.power]}`).join(' ')}</span>` : '',
       ].filter(Boolean).join('');
       const body = `<div class="col grow" style="gap:14px;min-height:0"><div class="row" style="gap:10px;flex-wrap:wrap">${top}</div><div class="qwrap" style="grid-template-columns:repeat(${v.cards.length},1fr)">${cards}</div></div>`;
       if (reveal) {
@@ -575,7 +575,7 @@ import { startKart } from './kart3d.ts';
         const notes = v.results.filter(r => r.gained < 0 || r.swapWith).map(r => `<div class="tnote">${avatar(r)} ${esc(r.name)} ${r.swapWith ? `🔄 swapped with ${esc(r.swapWith.name)}` : r.gained}</div>`).join('');
         $main.innerHTML = `<div class="split">${body}<div class="col" style="gap:12px;min-height:0">${boardHtml(v.board, v.final ? 'Final standings' : 'Leaderboard', gains)}${notes}</div></div>`;
       } else {
-        const pw = (v.powered || []).map(p => `<span class="pill">${avatar(p)} ${{ fifty: '✂️ 50/50', double: '2× Double', swap: '🔄 Swap' }[p.power]}</span>`).join('');
+        const pw = (v.powered || []).map(p => `<span class="pill${p.power === 'swap' ? ' pswap' : ''}">${avatar(p)} ${{ fifty: '✂️ 50/50', double: '2× Double', swap: '🔄 Swap' }[p.power]}</span>`).join('');
         $main.innerHTML = `<div class="col grow" style="gap:14px;min-height:0">${body}<div class="center">${doneChips(v)}${pw ? `<div class="row" style="gap:8px;margin-top:8px">${pw}</div>` : ''}</div></div>`;
       }
     },

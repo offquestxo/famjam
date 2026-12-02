@@ -21,6 +21,7 @@ describe('bow-tie colours', () => {
     const missing = GAMES.map(g => g.key).filter(k => !GAME_TIE[k]);
     expect(missing).toEqual([]);
     expect(tieColor('bible-timeline')).toBe('#F5BF12');
+    expect(tieColor('swap')).toBe('#D63A8C'); // owner: Swap is magenta
   });
 
   it('repaints coral (and its shading) and leaves fur, outline and white alone', () => {
