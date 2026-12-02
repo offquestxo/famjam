@@ -104,7 +104,7 @@ export class Sim {
           return true;
         }
         break;
-      case 'timeline': if (v.phase === 'order' && !v.submitted) return act({ t: 'order', ids: [...v.items.map((x: any) => x.id)].sort(() => this.rand() - 0.5) }); break;
+      case 'timeline': if (v.phase === 'order' && !v.submitted) return act({ t: 'order', ids: [...v.items.map((x: any) => x.id)].sort(() => this.rand() - 0.5), lock: this.rand() < 0.3 }); break;
       case 'mostlikely':
         if ((v.phase === 'vote' || v.phase === 'runoff') && !v.voted) return act({ t: 'vote', pid: rnd<any>(v.choices).id, predict: v.phase === 'vote' ? Math.floor(this.rand() * (v.maxPredict + 1)) : undefined });
         if (v.phase === 'wrote' && !v.author && !v.voted && v.choices.length) return act({ t: 'wrote', pid: rnd<any>(v.choices).id });

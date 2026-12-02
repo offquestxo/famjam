@@ -82,6 +82,7 @@ export const AWARDS: Record<string, AwardDef[]> = {
   ],
   'bible-timeline': [
     { title: 'Chronicler', desc: 'Most perfect timelines', stat: 'perfect', best: 'max' },
+    { title: 'Bold Believer', desc: 'Most points won with Lock it in', stat: 'lockWon', best: 'max' },
     { title: 'Swift Scribe', desc: 'Fastest perfect timeline', stat: 'perfectMs', best: 'min' },
   ],
 };
@@ -131,8 +132,8 @@ const ENTRIES: Entry[] = [
     make: (c, m) => has(c.bible.decoy) ? makeDecoy({ ...m, rounds: 6, content: c.bible.decoy, lobbyPrefix: 'lobby/faith/' }) : null },
   { key: 'bible-sketch', name: 'Bible Sketch', emoji: '🕊️', category: 'Bible', minPlayers: 2, blurb: 'Draw Bible stories and objects. Your family guesses on their phones.',
     make: (c, m) => has(c.bible.sketch) ? makeSketch({ ...m, content: c.bible.sketch, bible: true, chains: c.bible.chains }) : null },
-  { key: 'bible-timeline', name: 'Bible Timeline', emoji: '⏳', category: 'Bible', minPlayers: 1, blurb: 'Put four Bible events in the order they happened.',
-    make: (c, m) => has(c.bible.timeline) ? makeTimeline({ ...m, rounds: 5, content: c.bible.timeline }) : null },
+  { key: 'bible-timeline', name: 'Bible Timeline', emoji: '⏳', category: 'Bible', minPlayers: 1, blurb: 'Put Bible events in the order they happened. Sure of it? Lock it in!',
+    make: (c, m) => has(c.bible.timeline) ? makeTimeline({ ...m, content: c.bible.timeline }) : null },
 ];
 
 export const GAMES: GameInfo[] = ENTRIES.map(({ make: _m, ...info }) => info);

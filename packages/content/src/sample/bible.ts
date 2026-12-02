@@ -94,15 +94,4 @@ export const sketch: import('../index.ts').SketchWord[] = [
   { w: 'Jonah', c: 'Bible', tier: 'medium', book: 'Jonah' }, { w: 'Samson', c: 'Bible', tier: 'hard', book: 'Judges' }, { w: 'lamb', c: 'Bible', tier: 'easy', book: 'Exodus' },
 ];
 
-export const timeline = [
-  { title: 'In the beginning', items: ['Creation', 'The Flood', 'Tower of Babel', 'God calls Abraham'] },
-  { title: 'Out of Egypt', items: ['Joseph sold into slavery', 'Moses and the burning bush', 'Parting of the Red Sea', 'The Ten Commandments given'] },
-  { title: 'The Promised Land', items: ['Walls of Jericho fall', 'Gideon\'s 300', 'Samuel anoints Saul', 'David defeats Goliath'] },
-  { title: 'Kings of Israel', items: ['David becomes king', 'Solomon builds the Temple', 'The kingdom splits in two', 'Elijah on Mount Carmel'] },
-  { title: 'Prophets & exile', items: ['Jonah goes to Nineveh', 'Jerusalem falls to Babylon', 'Daniel in the lions\' den', 'Nehemiah rebuilds the walls'] },
-  { title: 'Life of Jesus', items: ['Jesus is born', 'Jesus is baptized', 'Feeding of the 5,000', 'Triumphal entry into Jerusalem'] },
-  { title: 'Holy Week', items: ['The Last Supper', 'The Crucifixion', 'The Resurrection', 'The Ascension'] },
-  { title: 'The early church', items: ['Pentecost', 'Stephen is stoned', 'Saul on the road to Damascus', 'Paul shipwrecked on Malta'] },
-  { title: 'The patriarchs', items: ['Isaac is born', 'Jacob and Esau are born', 'Jacob\'s ladder dream', 'Joseph\'s coat of many colors'] },
-  { title: 'The big picture', items: ['Noah builds the ark', 'Moses parts the Red Sea', 'David defeats Goliath', 'Jesus is born'] },
-];
+// Bible Timeline sets moved to timeline.ts (Phase 7e: kinds, references, eras, book packs).

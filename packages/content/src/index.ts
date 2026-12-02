@@ -8,6 +8,7 @@ import * as famSample from './sample/family.ts';
 import * as bibleSample from './sample/bible.ts';
 import * as verseSample from './sample/verses.ts';
 import * as quoteSample from './sample/quotes.ts';
+import * as timelineSample from './sample/timeline.ts';
 import { lobby as lobbySample, lobbyNumbers as lobbyNumberSample } from './sample/lobby.ts';
 
 export type Status = 'draft' | 'approved' | 'fix' | 'cut';
@@ -90,7 +91,20 @@ export interface GuessItem { q: string; a: number; u?: string; note?: string; ye
  * answers combined by `agg`. Only the combined number is ever shown, never one player's answer.
  */
 export interface LobbyNumber { ask: string; room: string; agg: 'sum' | 'max'; u?: string; max: number }
-export interface TimelineSet { title: string; items: string[] }
+/**
+ * Bible Timeline (Phase 7e). `events` in the order they happened. `era`: where the event sits on the
+ * big-picture timeline (none for the order of books). `e`: emoji stand-in for the card art.
+ */
+export type { Era, TimelineKind } from './sample/timeline.ts';
+export const ERAS = timelineSample.ERAS;
+export interface TimelineEvent { text: string; ref: string; era: timelineSample.Era | null; e: string }
+export interface TimelineSet { title: string; kind: timelineSample.TimelineKind; events: TimelineEvent[] }
+/** What Ette says on the reveal: the events in order. */
+export function timelineNarration(texts: string[]): string {
+  if (texts.length < 2) return texts.join('');
+  return `First: ${texts[0]}. ` + texts.slice(1, -1).map(t => `Then: ${t}. `).join('') + `And last: ${texts[texts.length - 1]}.`;
+}
+const toSet = (t: timelineSample.TimelineSample): TimelineSet => ({ title: t.title, kind: t.kind, events: t.events.map(([text, ref, era, e]) => ({ text, ref, era, e })) });
 export type Prompt = string;
 
 /** What a server is given: the payload plus the id and pack (for no-repeat memory and pack choice). */
@@ -141,7 +155,12 @@ export const LIBRARY = {
   bibleSketch: wrap<SketchWord>('bible-sketch', 'sample', 'all', bibleSample.sketch),
   /** Story chains for Bible Sketch: none yet (the owner writes and approves them). */
   bibleChains: [] as ContentItem<StoryChain>[],
-  bibleTimeline: wrap<TimelineSet>('bible-timeline', 'sample', 'all', bibleSample.timeline),
+  /** Bible Timeline (Phase 7e DRAFT): book packs Old Testament, New Testament and Whole Bible. */
+  bibleTimeline: [
+    ...wrap<TimelineSet>('bible-timeline', 'old-testament', 'all', timelineSample.oldTestament.map(toSet)),
+    ...wrap<TimelineSet>('bible-timeline', 'new-testament', 'all', timelineSample.newTestament.map(toSet)),
+    ...wrap<TimelineSet>('bible-timeline', 'whole-bible', 'all', timelineSample.wholeBible.map(toSet)),
+  ],
   /** Memory verses for Bible Trivia: none yet (the owner writes and approves them). */
   memoryVerses: [] as ContentItem<MemoryVerse>[],
   /** Secret questions players answer in the lobby (family side; faith-life questions are the owner's to write). */
