@@ -10,29 +10,24 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
-  AIR_T, BOX_LANES, DT, PAD_HALF, ROAD_W, VMAX, WALL, DRIFT_L1, DRIFT_L2, bounds, createRace, getTrack, kartPose, pose, setInput, skin, standings, step,
-  type Input, type Kart, type RaceEvent, type RaceState, type TrackId, type Trap,
+  AIR_T, BOX_LANES, COIN_T, DT, MOVER_R, PAD_HALF, ROAD_W, SC_HALF, SC_WALL, VMAX, WALL, DRIFT_L1, DRIFT_L2, bounds, createRace, getTrack, kartPose, moverD, pose, setInput, skin, standings, step,
+  type Input, type Kart, type KartMode, type Path, type RaceEvent, type RaceState, type TrackId, type Trap,
 } from '@famjam/kart';
+import { THEMES, placeholderBody, scenery as makeScenery, bestLapRecord } from './kartlook.ts';
 import { artUrl } from '@famjam/ui/react';
 
-export interface KartRacer { id: string; name: string; color: string; avatar?: number }
+export interface KartRacer { id: string; name: string; color: string; avatar?: number; body?: number }
 export interface KartOpts {
-  id: string; racers: KartRacer[]; laps: number; track: TrackId; seed: number;
+  id: string; racers: KartRacer[]; laps: number; track: TrackId; seed: number; mode?: Exclude<KartMode, never>;
   sfx?: (k: string) => void; autopilot?: boolean;
 }
-export interface KartResult { order: string[]; names: Record<string, string>; stats: Record<string, { hits: number; climb: number; time: number | null }> }
+export interface KartResult { order: string[]; names: Record<string, string>; stats: Record<string, { hits: number; climb?: number; time?: number | null; pops?: number; coins?: number }> }
 export interface KartCallbacks {
   /** Private phone state + mini-map, about 10 times a second. */
   tick(msg: unknown): void;
   /** The race is over (after the results card). */
   done(r: KartResult): void;
 }
-
-interface Theme { sky: number; fog: number; ground: number; ground2: number; road: number; curbA: number; curbB: number; sun: number }
-const THEMES: Record<TrackId, Theme> = {
-  meadow: { sky: 0x9fd4ff, fog: 0xc8e6ff, ground: 0x5c9a43, ground2: 0x4e8a39, road: 0x4b4d57, curbA: 0xe63946, curbB: 0xffffff, sun: 0xfff1d6 },
-  beach: { sky: 0x7fd0ff, fog: 0xbfe8ff, ground: 0xead39b, ground2: 0xdcc184, road: 0x6b6258, curbA: 0xff8c42, curbB: 0xffffff, sun: 0xfff0cc },
-};
 
 const CAM_KEY = 'fj_kart_cam';
 /** Split cam (owner, Phase 8a): a chase camera per group of karts, so last place is always on screen.
@@ -45,7 +40,8 @@ const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 
 export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
   const sfx = o.sfx || (() => {});
-  const st: RaceState = createRace({ track: o.track, laps: o.laps, racers: o.racers, seed: o.seed, autopilot: o.autopilot });
+  const coins = o.mode === 'coins';
+  const st: RaceState = createRace({ track: o.track, mode: coins ? 'coins' : 'race', laps: o.laps, racers: o.racers, seed: o.seed, autopilot: o.autopilot });
   const tr = getTrack(o.track);
   const th = THEMES[o.track];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,8 +50,8 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
   // ---------- DOM ----------
   el.innerHTML = `<div class="k3"><div class="k3-stage"></div><div class="k3-tags"></div><div class="k3-arrows"></div>
     <div class="k3-chip k3-stand"></div>
-    <div class="k3-chip k3-title"><b>${esc(tr.name)}</b><span>${o.laps} laps</span></div>
-    <div class="k3-chip k3-lap">Lap <b class="g">1</b> / ${o.laps}</div>
+    <div class="k3-chip k3-title"><b>${esc(tr.name)}</b><span>${coins ? '🪙 Coin rush' : o.laps + ' laps'}</span></div>
+    <div class="k3-chip k3-lap">${coins ? '🪙 <b class="g">2:00</b>' : `Lap <b class="g">1</b> / ${o.laps}`}</div>
     <div class="k3-chip k3-cam" role="group" aria-label="Camera"><span>Camera (C)</span><button data-cam="split">Split cam</button><button data-cam="map">Overview</button></div>
     <div class="k3-panes"></div>
     <div class="k3-count"></div><div class="k3-banner"></div><div class="k3-results"></div></div>`;
@@ -133,6 +129,12 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
     gg.setAttribute('color', new T.Float32BufferAttribute(gc, 3));
     const ground = new T.Mesh(gg, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
     ground.position.y = -0.05; ground.receiveShadow = true; world.add(ground);
+    if (th.stars) {
+      const sv: number[] = []; let q = 7; const r = () => (q = (q * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 900; i++) { const a = r() * Math.PI * 2, e = 0.05 + r() * 1.4, R = 600; sv.push(Math.cos(a) * Math.cos(e) * R, Math.sin(e) * R, Math.sin(a) * Math.cos(e) * R); }
+      const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(sv, 3));
+      world.add(new T.Points(sg, new T.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, fog: false })));
+    }
     if (o.track === 'beach') {
       const sea = new T.Mesh(new T.RingGeometry(185, 700, 72), new T.MeshStandardMaterial({ color: 0x2bb3d6, roughness: 0.25, metalness: 0.1 }));
       sea.rotation.x = -Math.PI / 2; sea.position.y = 0.05; world.add(sea);
@@ -145,6 +147,9 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
   world.add(ribbon(-W / 2 - 1.3, -W / 2, 0.12, i => (Math.floor(i / 6) % 2 ? th.curbA : th.curbB)));
   world.add(ribbon(-0.18, 0.18, 0.1, i => (Math.floor(i / 8) % 2 ? th.road : 0xffffff)));
   // Rails (owner, Phase 8a): where the sim's WALL is, in the track's curb colours, on posts.
+  // A shortcut's mouth and exit leave a gap in the rail on its side.
+  const railGap = (side: number, s: number) => !!tr.sc && side === tr.sc.side
+    && ((s > tr.sc.sFrom - 3 && s < tr.sc.sFrom + 26) || (s > tr.sc.sTo - 26 && s < tr.sc.sTo + 3));
   {
     const railM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: T.DoubleSide });
     const postM = new T.MeshStandardMaterial({ color: 0xdfe3ea, roughness: 0.4, metalness: 0.4 });
@@ -156,7 +161,7 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
         const x = p.x + n.x * off, z = p.z + n.z * off;
         pos.push(x, 0.45, z, x, 1.25, z);
         c.set(Math.floor(i / 6) % 2 ? th.curbA : th.curbB); col.push(c.r, c.g, c.b, c.r, c.g, c.b);
-        if (i < N) { const q = i * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+        if (i < N && !railGap(side, (i / N) * tr.L)) { const q = i * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
       }
       const g = new T.BufferGeometry();
       g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
@@ -164,10 +169,77 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
       const rail = new T.Mesh(g, railM); rail.castShadow = true; world.add(rail);
       const postG = new T.CylinderGeometry(0.16, 0.16, 1.3, 8);
       for (let i = 0; i < N; i += 6) {
+        if (railGap(side, (i / N) * tr.L)) continue;
         const post = new T.Mesh(postG, postM); post.position.set(P[i].x + NR[i].x * off, 0.65, P[i].z + NR[i].z * off); world.add(post);
       }
     }
   }
+
+  // Phase 8b: the shortcut road, ice and sand patches.
+  function pathRibbon(pa: Path, i0: number, i1: number, off0: number, off1: number, y: number, colorFn: (i: number) => T.ColorRepresentation, mat?: T.Material) {
+    const pos: number[] = [], col: number[] = [], idx: number[] = [], c = new T.Color();
+    const M = pa.closed ? pa.N : pa.N - 1;
+    for (let i = i0, j = 0; i <= i1; i++, j++) {
+      const k = ((i % pa.N) + pa.N) % pa.N, nx = -pa.tz[k], nz = pa.tx[k];
+      pos.push(pa.x[k] + nx * off0, y, pa.z[k] + nz * off0, pa.x[k] + nx * off1, y, pa.z[k] + nz * off1);
+      c.set(colorFn(i)); col.push(c.r, c.g, c.b, c.r, c.g, c.b);
+      if (i < i1 && (pa.closed || i < M)) { const q = j * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    g.setIndex(idx); g.computeVertexNormals();
+    const m = new T.Mesh(g, mat || new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: T.DoubleSide }));
+    m.receiveShadow = true; world.add(m); return m;
+  }
+  if (tr.sc) {
+    const sc = tr.sc, n = sc.N - 1;
+    pathRibbon(sc, 0, n, -SC_WALL - 1, SC_WALL + 1, 0.035, () => new T.Color(th.ground2).multiplyScalar(0.9));
+    pathRibbon(sc, 0, n, -SC_HALF, SC_HALF, 0.085, i => new T.Color(th.shortcut).offsetHSL(0, 0, (i % 2) * 0.01));
+    for (const side of [-1, 1]) {
+      pathRibbon(sc, 0, n, side * SC_HALF, side * (SC_HALF + 1), 0.125, i => (Math.floor(i / 4) % 2 ? th.curbA : th.curbB));
+      // Rails along the shortcut, except where it leaves and joins the road.
+      const off = side * (SC_WALL + 0.4), postG = new T.CylinderGeometry(0.16, 0.16, 1.3, 8), postM = new T.MeshStandardMaterial({ color: 0xdfe3ea, roughness: 0.4, metalness: 0.4 });
+      for (let i = 14; i < n - 14; i += 4) {
+        const post = new T.Mesh(postG, postM); post.position.set(sc.x[i] - sc.tz[i] * off, 0.65, sc.z[i] + sc.tx[i] * off); world.add(post);
+      }
+      const rp: number[] = [], ri: number[] = [];
+      for (let i = 10, j = 0; i <= n - 10; i++, j++) {
+        const x = sc.x[i] - sc.tz[i] * off, z = sc.z[i] + sc.tx[i] * off; rp.push(x, 0.45, z, x, 1.25, z);
+        if (i < n - 10) { const q = j * 2; ri.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+      }
+      const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(rp, 3)); rg.setIndex(ri); rg.computeVertexNormals();
+      const rail = new T.Mesh(rg, new T.MeshStandardMaterial({ color: th.curbA, roughness: 0.5, side: T.DoubleSide })); rail.castShadow = true; world.add(rail);
+    }
+    for (const u of sc.ramps || []) {
+      const p = pose(sc, u * sc.L);
+      const ramp = new T.Mesh(new T.BoxGeometry(6, 0.6, 8), new T.MeshStandardMaterial({ color: 0x8a5cff, roughness: 0.5, emissive: 0x2a0a66 }));
+      ramp.position.set(p.x, 0.6, p.z); ramp.rotation.y = Math.atan2(p.tx, p.tz); ramp.rotateX(-0.18); ramp.castShadow = true; world.add(ramp);
+    }
+  }
+  for (const pt of tr.patches || []) {
+    const i0 = Math.round(pt.u0 * N), i1 = Math.round(pt.u1 * N);
+    const lo = Math.max(pt.d0, -W / 2 - 1.3), hi = Math.min(pt.d1, W / 2 + 1.3);
+    const ice = pt.kind === 'ice';
+    pathRibbon(tr, i0, i1, lo, hi, 0.13, i => ice ? new T.Color(0xcfefff).offsetHSL(0, 0, ((i * 7) % 5) * 0.012) : new T.Color(0xd8b26a).offsetHSL(0, 0, ((i * 5) % 3) * 0.02),
+      new T.MeshStandardMaterial({ vertexColors: true, roughness: ice ? 0.08 : 1, metalness: ice ? 0.2 : 0, side: T.DoubleSide }));
+  }
+  // Moving obstacles: rolling gumdrops and a scuttling crab.
+  const movers = (tr.movers || []).map(m => {
+    const g = new T.Group();
+    if (m.kind === 'gumdrop') {
+      const gum = new T.Mesh(new T.SphereGeometry(MOVER_R, 24, 16, 0, Math.PI * 2, 0, Math.PI / 1.7), new T.MeshPhysicalMaterial({ color: [0xff4d9a, 0x5ee07a, 0xffb627][tr.movers!.indexOf(m) % 3], roughness: 0.35, clearcoat: 0.8 }));
+      gum.scale.y = 1.1; g.add(gum);
+    } else {
+      const red = new T.MeshStandardMaterial({ color: 0xe8452c, roughness: 0.5 });
+      const body = new T.Mesh(new T.SphereGeometry(MOVER_R * 0.8, 20, 12), red); body.scale.set(1.2, 0.55, 0.9); body.position.y = 0.8; g.add(body);
+      for (const sx of [-1, 1]) {
+        const claw = new T.Mesh(new T.SphereGeometry(0.5, 12, 8), red); claw.position.set(sx * 1.9, 1, 0.8); g.add(claw);
+        const eye = new T.Mesh(new T.SphereGeometry(0.18, 8, 6), new T.MeshStandardMaterial({ color: 0x111111 })); eye.position.set(sx * 0.4, 1.45, 0.7); g.add(eye);
+      }
+    }
+    g.traverse(x => { x.castShadow = true; }); world.add(g);
+    return { m, g };
+  });
 
   // Start gate and checkered line.
   {
@@ -216,29 +288,16 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
     ramp.position.copy(a.p).setY(0.6); ramp.rotation.y = yawOf(a.t); ramp.rotateX(-0.18); ramp.castShadow = ramp.receiveShadow = true; world.add(ramp);
   }
 
-  // Scenery: placeholder trees, rocks and palms, or the owner's track model.
+  // Scenery: placeholder trees, rocks, palms, pines, candy, cacti or crystals, or the owner's track model.
   const scenery = new T.Group(); world.add(scenery);
   {
-    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const far = (x: number, z: number) => { for (let i = 0; i < N; i += 3) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < (W + 6) ** 2) return false; return true; };
-    const leafM = new T.MeshStandardMaterial({ color: 0x3f8f45, roughness: 0.8 });
-    const trunkM = new T.MeshStandardMaterial({ color: 0x7a5233, roughness: 0.9 });
-    const rockM = new T.MeshStandardMaterial({ color: o.track === 'beach' ? 0xbfa77a : 0x9aa0a8, roughness: 0.95 });
-    const b = bounds(tr), cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
-    for (let k = 0, made = 0; k < 900 && made < 110; k++) {
-      const x = cx + (rnd() - 0.5) * 360, z = cz + (rnd() - 0.5) * 280;
-      if (!far(x, z) || (o.track === 'beach' && x * x + z * z > 180 * 180)) continue;
-      made++; const g = new T.Group(); const s = 0.8 + rnd() * 0.8;
-      if (rnd() < 0.18) { const r = new T.Mesh(new T.DodecahedronGeometry(1.4 * s, 1), rockM); r.scale.y = 0.6; r.position.y = 0.5; r.castShadow = true; g.add(r); }
-      else if (o.track === 'beach') {
-        const trunk = new T.Mesh(new T.CylinderGeometry(0.28, 0.42, 7 * s, 8), trunkM); trunk.position.y = 3.5 * s; trunk.rotation.z = 0.15; trunk.castShadow = true; g.add(trunk);
-        for (let f = 0; f < 6; f++) { const leaf = new T.Mesh(new T.SphereGeometry(1, 12, 6), leafM); leaf.scale.set(2.6 * s, 0.18, 0.7 * s); leaf.position.set(Math.cos(f) * 1.6 * s + 0.5, 7 * s, Math.sin(f) * 1.6 * s); leaf.rotation.y = -f; leaf.rotation.z = -0.35; leaf.castShadow = true; g.add(leaf); }
-      } else {
-        const trunk = new T.Mesh(new T.CylinderGeometry(0.35, 0.5, 2.4 * s, 8), trunkM); trunk.position.y = 1.2 * s; trunk.castShadow = true; g.add(trunk);
-        for (let q = 0; q < 3; q++) { const blob = new T.Mesh(new T.SphereGeometry((1.6 + rnd() * 0.6) * s, 16, 12), leafM); blob.position.set((rnd() - 0.5) * 1.6 * s, (3.2 + q * 0.8) * s, (rnd() - 0.5) * 1.6 * s); blob.castShadow = true; g.add(blob); }
-      }
-      g.position.set(x, 0, z); g.rotation.y = rnd() * 6.28; scenery.add(g);
-    }
+    const far = (x: number, z: number) => {
+      for (let i = 0; i < N; i += 3) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < (W + 6) ** 2) return false;
+      if (tr.sc) for (let i = 0; i < tr.sc.N; i += 6) if ((tr.sc.x[i] - x) ** 2 + (tr.sc.z[i] - z) ** 2 < (SC_WALL + 6) ** 2) return false;
+      return true;
+    };
+    const b = bounds(tr);
+    makeScenery(scenery, o.track, (b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2, (x, z) => far(x, z) && !(o.track === 'beach' && x * x + z * z > 180 * 180));
   }
   const loader = new GLTFLoader();
   const trackArt = artUrl(`kart.track.${o.track}`);
@@ -246,27 +305,11 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
 
   // ---------- Karts ----------
   interface KView { k: Kart; mesh: T.Group; tag: HTMLElement; arrow: HTMLElement; wheels: T.Group[]; flame: T.Mesh; bubble: T.Mesh; ink: T.Mesh; body: T.Group; sparks: T.Mesh[]; airMax: number }
-  function placeholderBody(color: string) {
-    const g = new T.Group();
-    const paint = new T.MeshPhysicalMaterial({ color, roughness: 0.32, metalness: 0.15, clearcoat: 0.8, clearcoatRoughness: 0.2 });
-    const dark = new T.MeshStandardMaterial({ color: 0x1d1d24, roughness: 0.6 });
-    const add = (m: T.Mesh, x: number, y: number, z: number) => { m.position.set(x, y, z); g.add(m); return m; };
-    add(new T.Mesh(new T.SphereGeometry(1, 32, 20), paint), 0, 0.95, 0).scale.set(1.25, 0.5, 2.0);
-    add(new T.Mesh(new T.SphereGeometry(0.7, 24, 16), paint), 0, 0.8, 1.9).scale.set(1.3, 0.45, 1);
-    add(new T.Mesh(new T.CylinderGeometry(0.7, 0.75, 0.5, 20), dark), 0, 1.35, -0.3);
-    add(new T.Mesh(new T.CylinderGeometry(0.45, 0.55, 0.9, 16), new T.MeshStandardMaterial({ color: 0xf4f4f8, roughness: 0.7 })), 0, 1.85, -0.2);
-    add(new T.Mesh(new T.SphereGeometry(0.62, 24, 18), paint), 0, 2.6, -0.15);
-    add(new T.Mesh(new T.SphereGeometry(0.63, 24, 12, -0.9, 1.8, 1.1, 0.7), new T.MeshStandardMaterial({ color: 0x111827, roughness: 0.05, metalness: 0.6 })), 0, 2.6, -0.15);
-    add(new T.Mesh(new T.BoxGeometry(2.4, 0.12, 0.6), paint), 0, 1.75, -2.0);
-    for (const x of [-0.7, 0.7]) add(new T.Mesh(new T.BoxGeometry(0.12, 0.6, 0.2), dark), x, 1.45, -1.95);
-    return g;
-  }
-  const bodyArt = artUrl('kart.body.default');
   let bodyModel: T.Object3D | null = null;
   function makeKart(k: Kart): KView {
     const g = new T.Group();
     const body = new T.Group(); g.add(body);
-    body.add(placeholderBody(k.color));
+    body.add(placeholderBody(k.color, k.body));
     const dark = new T.MeshStandardMaterial({ color: 0x1d1d24, roughness: 0.6 });
     const chrome = new T.MeshStandardMaterial({ color: 0xdde3ea, roughness: 0.2, metalness: 0.9 });
     const wheels: T.Group[] = [];
@@ -293,22 +336,24 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
     return { k, mesh: g, tag, arrow, wheels, flame, bubble, ink, body, sparks, airMax: AIR_T };
   }
   const views = st.karts.map(makeKart);
-  const useBody = (m: T.Object3D) => {
-    for (const v of views) {
-      const c = m.clone(true);
-      c.traverse(x => { const mesh = x as T.Mesh; if (!mesh.isMesh) return; mesh.castShadow = true;
-        if (/paint/i.test(mesh.name)) { mesh.material = (mesh.material as T.MeshStandardMaterial).clone(); (mesh.material as T.MeshStandardMaterial).color.set(v.k.color); } });
-      v.body.clear(); v.body.add(c);
-    }
+  // Art: kart.body.<n> for each body, else kart.body.default; meshes named "paint" take the racer's colour.
+  const useBody = (v: KView, m: T.Object3D) => {
+    const c = m.clone(true);
+    c.traverse(x => { const mesh = x as T.Mesh; if (!mesh.isMesh) return; mesh.castShadow = true;
+      if (/paint/i.test(mesh.name)) { mesh.material = (mesh.material as T.MeshStandardMaterial).clone(); (mesh.material as T.MeshStandardMaterial).color.set(v.k.color); } });
+    v.body.clear(); v.body.add(c);
   };
-  if (bodyArt) loader.load(bodyArt, gl => { if (stopped) return; bodyModel = gl.scene; useBody(bodyModel); });
+  for (const body of new Set(views.map(v => v.k.body))) {
+    const url = artUrl(`kart.body.${body}`) || artUrl('kart.body.default');
+    if (url) loader.load(url, gl => { if (stopped) return; bodyModel = gl.scene; for (const v of views) if (v.k.body === body) useBody(v, gl.scene); });
+  }
 
   // Traps and bonks: simple placeholder shapes per theme.
   const trapMeshes = new Map<number, T.Object3D>(), bonkMeshes = new Map<number, T.Object3D>();
-  const trapMat = new T.MeshStandardMaterial({ color: o.track === 'beach' ? 0x7a4a24 : 0xffd84a, roughness: 0.6 });
-  const bonkMat = new T.MeshStandardMaterial({ color: o.track === 'beach' ? 0xff4b3a : 0x9a5a2a, roughness: 0.5, emissive: 0x220000 });
+  const trapMat = new T.MeshStandardMaterial({ color: th.trap, roughness: 0.6 });
+  const bonkMat = new T.MeshStandardMaterial({ color: th.bonk, roughness: 0.5, emissive: 0x220000 });
   const bubbleM = new T.MeshPhysicalMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.45, roughness: 0.05, clearcoat: 1, depthWrite: false });
-  const bumperCap = new T.MeshStandardMaterial({ color: o.track === 'beach' ? 0x2b9bff : 0xe63946, roughness: 0.35, emissive: 0x220000 });
+  const bumperCap = new T.MeshStandardMaterial({ color: th.bumper, roughness: 0.35, emissive: 0x220000 });
   const bumperStem = new T.MeshStandardMaterial({ color: 0xfff4e0, roughness: 0.6 });
   function trapMesh(kind: Trap['kind']) {
     const g = new T.Group();
@@ -317,23 +362,33 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
       const stem = new T.Mesh(new T.CylinderGeometry(1.0, 1.3, 1.4, 20), bumperStem); stem.position.y = 0.7; g.add(stem);
       const cap = new T.Mesh(new T.SphereGeometry(2.1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), bumperCap); cap.position.y = 1.3; g.add(cap);
       g.userData.bumper = true;
-    } else if (o.track === 'beach') { const c = new T.Mesh(new T.SphereGeometry(0.75, 16, 12), trapMat); c.position.y = 0.7; g.add(c); }
+    } else if (o.track !== 'meadow') { const c = new T.Mesh(new T.SphereGeometry(0.75, 16, 12), trapMat); c.position.y = 0.7; g.add(c); }
     else { const b = new T.Mesh(new T.TorusGeometry(0.75, 0.24, 8, 16, Math.PI * 1.2), trapMat); b.rotation.set(Math.PI / 2, 0, 0); b.position.y = 0.35; g.add(b); }
     g.traverse(x => { if (kind !== 'bubble') x.castShadow = true; }); scene.add(g); return g;
   }
   function bonkMesh() {
     const g = new T.Group(); const m = new T.Mesh(new T.SphereGeometry(0.8, 16, 12), bonkMat); m.position.y = 1; g.add(m);
-    const cap = new T.Mesh(new T.SphereGeometry(0.82, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2.4), new T.MeshStandardMaterial({ color: o.track === 'beach' ? 0xd33022 : 0x5a3a1a }));
+    const cap = new T.Mesh(new T.SphereGeometry(0.82, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2.4), new T.MeshStandardMaterial({ color: new T.Color(th.bonk).multiplyScalar(0.6) }));
     cap.position.y = 1.05; g.add(cap); g.traverse(x => { x.castShadow = true; }); scene.add(g); return g;
   }
-  function syncPool<E extends { id: number; s: number; d: number }>(list: E[], pool: Map<number, T.Object3D>, make: (e: E) => T.Object3D, spin: number) {
+  /** Where a thing at lap distance s, offset d, sits: on the loop or (path 1) along the shortcut. */
+  const placeAt = (s: number, d: number, path?: number) => {
+    const sc = tr.sc;
+    if (path === 1 && sc) { const f = (((s - sc.sFrom) % tr.L) + tr.L) % tr.L / (sc.sTo - sc.sFrom); return pose(sc, f * sc.L, d); }
+    return pose(tr, s, d);
+  };
+  function syncPool<E extends { id: number; s: number; d: number; path?: number }>(list: E[], pool: Map<number, T.Object3D>, make: (e: E) => T.Object3D, spin: number) {
     const live = new Set(list.map(e => e.id));
     for (const [id, m] of pool) if (!live.has(id)) { scene.remove(m); pool.delete(id); }
     for (const e of list) {
       let m = pool.get(e.id); if (!m) { m = make(e); pool.set(e.id, m); }
-      const p = pose(tr, e.s, e.d); m.position.set(p.x, 0, p.z); m.rotation.y += spin;
+      const p = placeAt(e.s, e.d, e.path); m.position.set(p.x, 0, p.z); m.rotation.y += spin;
     }
   }
+  // Coin rush: gold coins (spots come back after a while; dropped coins blink before they go).
+  const coinMeshes = new Map<number, T.Object3D>();
+  const coinG = new T.CylinderGeometry(0.9, 0.9, 0.22, 24), coinM = new T.MeshStandardMaterial({ color: 0xffc83a, metalness: 0.7, roughness: 0.25, emissive: 0x553300 });
+  const coinMesh = () => { const g = new T.Group(); const c = new T.Mesh(coinG, coinM); c.rotation.x = Math.PI / 2; c.position.y = 1.2; c.castShadow = true; g.add(c); scene.add(g); return g; };
 
   // ---------- Camera ----------
   // Split cam (owner, Phase 8a): karts are grouped by distance along the track. One group gets one
@@ -453,8 +508,9 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
   function drawStandings() {
     const order = standings(st), lead = order[0];
     standEl.innerHTML = order.map((k, i) => `<div class="row${i === 0 ? ' lead' : ''}"><span>${i + 1}</span><i style="background:${k.color}"></i>${esc(k.name)}${k.cpu ? '<small>CPU</small>' : ''}<em>${
-      k.done !== null ? '🏁' : i === 0 ? 'Leader' : '+' + ((lead.s - k.s) / VMAX).toFixed(1) + 's'}</em></div>`).join('');
-    lapEl.textContent = String(Math.min(o.laps, lead.lap));
+      coins ? '🪙 ' + k.coins : k.done !== null ? '🏁' : i === 0 ? 'Leader' : '+' + ((lead.s - k.s) / VMAX).toFixed(1) + 's'}</em></div>`).join('');
+    if (coins) { const left = Math.max(0, Math.ceil(COIN_T - Math.max(0, st.t))); lapEl.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; }
+    else lapEl.textContent = String(Math.min(o.laps, lead.lap));
   }
 
   const v3 = new T.Vector3();
@@ -486,10 +542,12 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
       if (!human.has(k.id)) continue;
       me[k.id] = { place: k.place, n, lap: Math.min(o.laps, k.lap), laps: o.laps, item: k.item, roll: k.roll > 0, shield: k.shield > 0, ink: k.ink > 0,
         done: k.done !== null, ev: pending.get(k.id) || [], charges: k.charges, drift: k.drift >= DRIFT_L2 ? 2 : k.drift >= DRIFT_L1 ? 1 : k.drift > 0 ? 0.5 : 0,
-        shoveCd: k.shoveCd > 0, rocket: k.rocket > 0 };
+        shoveCd: k.shoveCd > 0, rocket: k.rocket > 0, mode: coins ? 'coins' : 'race', coins: k.coins,
+        left: coins ? Math.max(0, Math.ceil(COIN_T - Math.max(0, st.t))) : undefined, final: st.phase === 'done' };
     }
     pending.clear();
     const map = st.karts.map(k => { const p = kartPose(st, k); return [k.id, Math.round(p.x), Math.round(p.z), k.color]; });
+    if (coins && st.phase === 'done') for (const k of st.karts) if (me[k.id]) (me[k.id] as any).done = true;
     cb.tick({ t: 'tick', phase: st.phase, go: st.t, me, map });
   }
 
@@ -529,6 +587,11 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
         break;
       }
       case 'boost': note(e.id, 'boost'); break;
+      case 'mover': { note(e.id, 'bump'); const p = posOf(e.id); if (p) ring(p.x, p.z, e.kind === 'crab' ? 0xe8452c : 0xff4d9a, 4, 0.35, 1.2); sfx('boing'); break; }
+      case 'shortcut': note(e.id, 'shortcut'); break;
+      case 'coin': note(e.id, 'coin'); if (human.has(e.id)) sfx('ding'); break;
+      case 'dropCoins': note(e.id, 'dropCoins'); { const p = posOf(e.id); if (p) ring(p.x, p.z, 0xffc83a, 5, 0.4, 1.2); } break;
+      case 'timeLeft': banner('30 seconds left!', 2); say('announcer_kart_007'); break;
       case 'end': finish(); break;
     }
   }
@@ -539,11 +602,22 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
     if (finished) return; finished = true;
     say('announcer_kart_004');
     const order = standings(st);
-    resultsEl.innerHTML = `<div class="k3-card"><h2>🏁 Results</h2>${order.map((k, i) => `<div class="row${i === 0 ? ' lead' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><i style="background:${k.color}"></i>${esc(k.name)}${k.cpu ? '<small>CPU</small>' : ''}<em>${k.done !== null ? k.done.toFixed(1) + 's' : 'DNF'}</em></div>`).join('')}</div>`;
+    // Best lap on this track, kept on the TV (owner, Phase 8b); shown on the podium.
+    let rec = '';
+    if (!coins) {
+      const best = st.karts.filter(k => k.bestLap !== null).sort((a, b) => a.bestLap! - b.bestLap!)[0];
+      const r = bestLapRecord(o.track, best ? { t: best.bestLap!, name: best.name } : null);
+      if (r.best) rec = `<div class="k3-record${r.isNew ? ' new' : ''}">⏱️ ${r.isNew ? 'New best lap' : 'Best lap'} on ${esc(tr.name)}: <b>${r.best.t.toFixed(2)} s</b> · ${esc(r.best.name)}</div>`;
+    }
+    const cell = (k: Kart) => coins ? `🪙 ${k.coins}` : k.done !== null ? k.done.toFixed(1) + 's' : 'DNF';
+    resultsEl.innerHTML = `<div class="k3-card"><h2>${coins ? '🪙 Coin rush' : '🏁 Results'}</h2>${order.map((k, i) => `<div class="row${i === 0 ? ' lead' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><i style="background:${k.color}"></i>${esc(k.name)}${k.cpu ? '<small>CPU</small>' : ''}<em>${cell(k)}</em></div>`).join('')}${rec}</div>`;
     resultsEl.classList.add('show');
     relay();
     const stats: KartResult['stats'] = {}, names: Record<string, string> = {};
-    for (const k of st.karts) { names[k.id] = k.name; if (human.has(k.id)) stats[k.id] = { hits: k.hits, climb: Math.max(0, k.lowPlace - k.place), time: k.done }; }
+    for (const k of st.karts) {
+      names[k.id] = k.name;
+      if (human.has(k.id)) stats[k.id] = coins ? { hits: k.hits, coins: k.coins } : { hits: k.hits, climb: Math.max(0, k.lowPlace - k.place), time: k.done };
+    }
     doneTimer = window.setTimeout(() => { if (!stopped) cb.done({ order: order.map(k => k.id), names, stats }); }, 5000);
   }
 
@@ -591,6 +665,16 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
       b.rotation.y += dt * 1.2; b.rotation.x += dt * 0.6; b.position.y = b.userData.base + Math.sin(clock * 2 + i) * 0.25;
     });
     for (const p of pads) (p.material as T.MeshStandardMaterial).emissiveIntensity = 0.5 + Math.sin(clock * 6) * 0.3;
+    for (const mv of movers) {
+      const p = pose(tr, mv.m.u * tr.L, moverD(mv.m, st.t)), roll = (2 * Math.PI / mv.m.period) * Math.cos((2 * Math.PI * st.t) / mv.m.period + mv.m.phase);
+      mv.g.position.set(p.x, mv.m.kind === 'gumdrop' ? 0.1 : Math.abs(Math.sin(clock * 12)) * 0.15, p.z);
+      mv.g.rotation.y = Math.atan2(p.tx, p.tz) + (mv.m.kind === 'crab' ? Math.PI / 2 : 0);
+      if (mv.m.kind === 'gumdrop') mv.g.rotation.z = Math.sin(st.t * 3) * 0.15 * Math.sign(roll);
+    }
+    if (coins) {
+      syncPool(st.coins.filter(c => c.wait <= 0), coinMeshes, coinMesh, dt * 3);
+      for (const c of st.coins) { const m = coinMeshes.get(c.id); if (m && c.drop) m.visible = c.age < 9 || Math.floor(clock * 8) % 2 === 0; }
+    }
     syncPool(st.traps, trapMeshes, t => trapMesh(t.kind), 0);
     for (const m of trapMeshes.values()) if (m.userData.bob) m.position.y = Math.sin(clock * 3) * 0.3;
     updateFx(dt);
