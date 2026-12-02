@@ -9,3 +9,4 @@ workers/party/public/
 .claude/
 test/shots-do/
 test/shots-legacy/
+*.zip
