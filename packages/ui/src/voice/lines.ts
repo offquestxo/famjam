@@ -87,6 +87,12 @@ const ETTE_BIBLE: HostLine[] = [
   { id: 'ETTEB-018', key: 'ws.whom', text: 'This time, tell me who it was said to!', when: 'Who Said It: said to whom round' },
   { id: 'ETTEB-019', key: 'ws.clue', text: 'Clue round! The sooner you know who is talking, the more points you get.', when: 'Who Said It: clue round' },
   { id: 'ETTEB-020', key: 'ws.whomBonus', text: 'Got it right? Pick who it was said to for a bonus!', when: 'Who Said It: first round, the to-whom bonus' },
+  // Bible Timeline (Phase 7e, DRAFT wording for the owner).
+  { id: 'ETTEB-021', key: 'tl.story', text: 'One story, start to finish. What happened first?', when: 'Bible Timeline: within one story' },
+  { id: 'ETTEB-022', key: 'tl.life', text: 'Follow one life from beginning to end. Put it in order!', when: 'Bible Timeline: one person\'s life' },
+  { id: 'ETTEB-023', key: 'tl.bible', text: 'Now across the whole Bible! Which came first?', when: 'Bible Timeline: across the whole Bible' },
+  { id: 'ETTEB-024', key: 'tl.books', text: 'Books of the Bible! Put them in the order they appear.', when: 'Bible Timeline: order of books' },
+  { id: 'ETTEB-025', key: 'tl.grand', text: 'The Grand Timeline! More cards, and every point counts double.', when: 'Bible Timeline: Grand Timeline finale' },
 ];
 
 export const HOSTS: Record<string, VoiceHost> = {

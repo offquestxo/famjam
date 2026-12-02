@@ -4,7 +4,7 @@ import { writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname, basename } from 'node:path';
 import { manifestCsv, PHASE2_KEYS } from '../packages/ui/src/art/manifest.ts';
 import { voiceScriptCsv } from '../packages/ui/src/voice/lines.ts';
-import { LIBRARY, SPEAKERS, TRANSLATIONS } from '../packages/content/src/index.ts';
+import { LIBRARY, SPEAKERS, TRANSLATIONS, timelineNarration } from '../packages/content/src/index.ts';
 
 const root = join(import.meta.dirname, '..', 'art');
 writeFileSync(join(root, 'MANIFEST.csv'), manifestCsv());
@@ -35,6 +35,12 @@ for (const x of LIBRARY.whoSaid.filter(v => v.ageTier === 'easy')) {
     const names = raw.includes('{DIVINE_NAME}') ? ['Jehovah', 'Yahweh'] : [null];
     for (const n of names) read.push({ id: `${x.id}/${t}${n ? '/' + n : ''}`, text: n ? raw.split('{DIVINE_NAME}').join(n) : raw, game: x.game, note });
   }
+}
+// Bible Timeline: when a Kids player is in the room, Ette reads the true order of each set on the reveal.
+for (const x of LIBRARY.bibleTimeline) {
+  const raw = timelineNarration(x.payload.events.map(e => e.text));
+  const names = raw.includes('{DIVINE_NAME}') ? ['Jehovah', 'Yahweh'] : [null];
+  for (const n of names) read.push({ id: `${x.id}/order${n ? '/' + n : ''}`, text: n ? raw.split('{DIVINE_NAME}').join(n) : raw, game: x.game, note: 'Ette reads the order (reveal, Kids in the room)' });
 }
 writeFileSync(join(root, 'VOICE_LINES.csv'), voiceScriptCsv(read));
 console.log(`Wrote art/VOICE_LINES.csv (${read.length} question lines + the fixed lines).`);
