@@ -28,7 +28,7 @@ const A = {
 };
 export const AWARDS: Record<string, AwardDef[]> = {
   'party-kart': [
-    { title: 'Sharpshooter', desc: 'Hit the most karts with items', stat: 'hits', best: 'max', atLeast: 1 },
+    { title: 'Precision Expert', desc: 'Hit the most karts with items', stat: 'hits', best: 'max', atLeast: 1 },
     // Phase 8b (owner): awards go to top performers only (Comeback Kart removed).
     { title: 'Balloon Buster', desc: 'Popped the most balloons in Balloon Pop', stat: 'pops', best: 'max', atLeast: 1 },
     { title: 'Coin Collector', desc: 'Grabbed the most coins in Coin rush', stat: 'coins', best: 'max', atLeast: 1 },
