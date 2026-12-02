@@ -45,7 +45,11 @@ export interface Settings {
 
 export type CustomKind = 'fact' | 'joke' | 'word' | 'prompt';
 /** Family custom content (facts, inside jokes, words, prompts). Saved on the TV device between rooms. */
-export interface CustomItem { id: string; kind: CustomKind; text: string; by: 'host' | 'player' }
+export interface CustomItem {
+  id: string; kind: CustomKind; text: string; by: 'host' | 'player';
+  /** The player who added it, for Most Likely To's Who wrote this? round. Room only: never saved on the TV. */
+  pid?: string;
+}
 
 export interface TeamScore { id: number; name: string; color: string; score: number; members: string[] }
 export interface AwardWon { title: string; desc: string; player: PlayerSub }
@@ -55,6 +59,8 @@ export interface Timer { at: number; key: string }
 export interface FinalInfo {
   game: string; key: string; emoji: string; category: 'Family' | 'Bible'; board: PlayerPub[];
   awards: AwardWon[]; teams: TeamScore[] | null;
+  /** Most Likely To: every title each player earned. */
+  yearbook?: { player: PlayerSub; titles: string[] }[];
 }
 
 export interface RoomState {
@@ -148,7 +154,8 @@ export interface Api {
   clearTimers(): void;
   toHost(evt: string, data: unknown): void;
   toPlayer(pid: string, evt: string, data: unknown): void;
-  end(): void;
+  /** End the game; `extra` adds game-specific parts to the final screen (e.g. Most Likely To's yearbook). */
+  end(extra?: Pick<FinalInfo, 'yearbook'>): void;
   blob<T>(key: string): T | undefined;
   setBlob(key: string, value: unknown): void;
   readonly settings: Settings;

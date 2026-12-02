@@ -55,7 +55,10 @@ export async function botsSuite(s: Server): Promise<string[]> {
         if (v.phase === 'draw' && v.role === 'guesser' && !v.correct) go(() => { c.send('act', { t: 'guess', text: 'wronggg' }); setTimeout(() => sketchWord && c.send('act', { t: 'guess', text: sketchWord }), 30); }, 40);
         break;
       case 'timeline': if (v.phase === 'order' && !v.submitted) go(() => c.send('act', { t: 'order', ids: v.items.map((x: any) => x.id).sort(() => Math.random() - 0.5) })); break;
-      case 'mostlikely': if (v.phase === 'vote' && !v.voted) go(() => c.send('act', { t: 'vote', pid: rnd<any>(v.choices).id })); break;
+      case 'mostlikely':
+        if ((v.phase === 'vote' || v.phase === 'runoff') && !v.voted) go(() => c.send('act', { t: 'vote', pid: rnd<any>(v.choices).id, predict: v.phase === 'vote' ? Math.floor(Math.random() * (v.maxPredict + 1)) : undefined }));
+        if (v.phase === 'wrote' && !v.author && !v.voted && v.choices.length) go(() => c.send('act', { t: 'wrote', pid: rnd<any>(v.choices).id }));
+        break;
       case 'guesstimate': if (v.phase === 'guess' && v.guess == null) go(() => c.send('act', { t: 'guess', n: String(Math.floor(Math.random() * 3000)) })); break;
       case 'kart': go(() => c.send('fast', { t: 'in', s: { steer: 1, gas: true, brake: false, use: 1 } })); break;
     }

@@ -112,7 +112,7 @@ const ENTRIES: Entry[] = [
   { key: 'sketch-guess', name: 'Sketch & Guess', emoji: '✏️', category: 'Family', minPlayers: 2, blurb: 'One player draws live on the TV. Everyone else races to guess the word.',
     make: (c, m) => has(c.family.sketch) ? makeSketch({ ...m, content: c.family.sketch }) : null },
   { key: 'most-likely', name: 'Most Likely To', emoji: '👉', category: 'Family', minPlayers: 2, blurb: 'Who\'s most likely to… ? Vote with the majority to score.',
-    make: (c, m) => has(c.family.mostLikely) ? makeMostLikely({ ...m, rounds: 8, content: c.family.mostLikely }) : null },
+    make: (c, m) => has(c.family.mostLikely) ? makeMostLikely({ ...m, rounds: 10, content: c.family.mostLikely }) : null },
   { key: 'guesstimate', name: 'Guesstimate', emoji: '🔢', category: 'Family', minPlayers: 1, blurb: 'Nobody knows the exact number. Closest guess wins!',
     make: (c, m) => has(c.family.guesstimate) ? makeGuesstimate({ ...m, rounds: 7, content: c.family.guesstimate }) : null },
   { key: 'bible-trivia', name: 'Bible Trivia', emoji: '📖', category: 'Bible', minPlayers: 1, blurb: 'Bible questions matched to each player\'s age, from Sunday school to scholar.',

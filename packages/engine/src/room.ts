@@ -10,6 +10,7 @@ import type { Served } from '@famjam/content';
 import type {
   Api, AwardWon, CustomItem, CustomKind, Effect, GameHandlers, JoinData, Player, PlayerPub, Result, RoomEvent, RoomState,
   Settings, TeamScore,
+  FinalInfo,
 } from './types.ts';
 import { AWARDS, engineFor, GAMES, lobbyQuestions } from './registry.ts';
 import { drawItems, nextRandom, shuffle, sub, fillDivine } from './util.ts';
@@ -87,7 +88,7 @@ function makeApi(cx: Cx): Api {
     clearTimers() { room.timers = []; },
     toHost(evt, data) { cx.effects.push({ t: 'toHost', evt, data }); },
     toPlayer(pid, evt, data) { cx.effects.push({ t: 'toPlayer', pid, evt, data }); },
-    end() { endGame(cx); },
+    end(extra) { endGame(cx, extra); },
     blob: <T>(key: string) => room.blobs[key] as T | undefined,
     setBlob(key, value) {
       const next = { ...room.blobs };
@@ -154,7 +155,7 @@ function startGame(cx: Cx, key: unknown): string | null {
   return null;
 }
 
-function endGame(cx: Cx) {
+function endGame(cx: Cx, extra?: Pick<FinalInfo, 'yearbook'>) {
   const { room } = cx;
   room.timers = [];
   const info = GAMES.find(g => g.key === room.gameKey);
@@ -162,7 +163,7 @@ function endGame(cx: Cx) {
   board.forEach((p, i) => { room.totals[p.id] = (room.totals[p.id] || 0) + Math.max(0, 5 - i); });
   room.final = {
     game: info ? info.name : '', key: info ? info.key : '', emoji: info ? info.emoji : '', category: info ? info.category : 'Family',
-    board, awards: awards(room, board), teams: teamScores(room),
+    board, awards: awards(room, board), teams: teamScores(room), ...(extra?.yearbook ? { yearbook: extra.yearbook } : {}),
   };
   room.game = null;
   room.state = 'final';
@@ -249,7 +250,7 @@ function applySettings(cur: Settings, patch: any): Settings {
 
 const cleanText = (s: unknown, max: number) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
-function addCustom(cx: Cx, kind: unknown, text: unknown, by: CustomItem['by']): string | null {
+function addCustom(cx: Cx, kind: unknown, text: unknown, by: CustomItem['by'], pid?: string): string | null {
   const { room } = cx;
   if (!oneOf(kind, CUSTOM_KINDS)) return 'Pick fact, joke, word or prompt.';
   const t = cleanText(text, kind === 'word' ? 30 : 120);
@@ -258,7 +259,7 @@ function addCustom(cx: Cx, kind: unknown, text: unknown, by: CustomItem['by']): 
   if (room.custom.length >= MAX_CUSTOM) return `The list is full (${MAX_CUSTOM}).`;
   let id: string;
   do { id = 'c' + Math.floor(rng(cx) * 36 ** 6).toString(36).padStart(6, '0'); } while (room.custom.some(c => c.id === id));
-  room.custom.push({ id, kind, text: t, by });
+  room.custom.push({ id, kind, text: t, by, ...(pid ? { pid } : {}) });
   return null;
 }
 
@@ -316,7 +317,7 @@ function lobbyAction(cx: Cx, p: Player, msg: any): unknown {
   }
   if (msg.t === 'custom') {
     if (room.state === 'game') return { error: 'Add these between games.' };
-    const error = addCustom(cx, msg.kind, msg.text, 'player');
+    const error = addCustom(cx, msg.kind, msg.text, 'player', p.id);
     return error ? { error } : { ok: true };
   }
   return { error: 'Unknown action' };
@@ -535,7 +536,7 @@ export function reduce(state: RoomState, ev: RoomEvent): Result & { viewsFirst?:
   }
   // Settings, custom content and seen lists changed: the TV saves them on its device.
   if ((ev.t === 'control' || ev.t === 'lobby') && memory(room) !== memory(state)) {
-    cx.effects.push({ t: 'toHost', evt: 'memory', data: { settings: room.settings, custom: room.custom, seen: room.seen } });
+    cx.effects.push({ t: 'toHost', evt: 'memory', data: { settings: room.settings, custom: room.custom.map(({ pid: _pid, ...c }) => c), seen: room.seen } }); // who wrote what stays in the room
   }
   return { state: room, effects: cx.effects, broadcast, persist, reply, viewsFirst };
 }
@@ -573,6 +574,7 @@ export function views(room: RoomState, now: number): Views {
       const rank = r.final.board.findIndex(b => b.id === p.id) + 1;
       pv = {
         type: 'final', rank, score: p.score, total: r.final.board.length, game: r.final.game, key: r.final.key, category: r.final.category,
+        titles: r.final.yearbook?.find(y => y.player.id === p.id)?.titles ?? null,
         awards: r.final.awards.filter(a => a.player.id === p.id).map(a => ({ title: a.title, desc: a.desc })),
       };
     } else {
