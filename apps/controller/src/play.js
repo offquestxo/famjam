@@ -12,7 +12,7 @@ import { startGamepad as startKartPad } from './gamepad.ts';
   // that is off screen after a render is dropped, so the next game's round 1 starts blank.
   const pads = {};
   const dropPads = () => { for (const k in pads) if (!pads[k].el.isConnected) delete pads[k]; };
-  let tlPick = []; let tlKey = '';
+  let tlPick = []; let tlKey = ''; let tlDrag = null; let tlPending = null;
   let mlPick = null; let mlKey = ''; // Most Likely To: the player picked before the prediction
   // Sketch & Guess: the live drawing on a guesser's phone (strokes arrive from the server).
   const watch = { key: '', strokes: [], canvas: null, hidden: false };
@@ -312,26 +312,75 @@ import { startGamepad as startKartPad } from './gamepad.ts';
       const f = $app.querySelector('#flag'); if (f) f.onclick = () => { if (confirm('Flag this drawing as not OK? If most players flag it, it is hidden.')) act({ t: 'flag' }); };
     },
 
+    // Bible Timeline (Phase 7e): drag the cards onto the timeline (earliest at the top), or tap them in
+    // order. Tap a placed card to take it back. Then "Submit order", or "Lock it in" (+500 if perfect,
+    // −500 if not; ×2 in the Grand Timeline).
     timeline(v) {
-      if (v.phase === 'intro') return screen(msg('⏳', 'Bible Timeline', 'Earliest event first!'));
+      if (v.phase === 'intro') return screen(msg('⏳', 'Bible Timeline', 'Earliest event at the top!'));
+      const kindPill = { story: '📖 One story', life: '👤 One person’s life', bible: '🌍 Across the Bible', books: '📚 Order of books', grand: '⭐ Grand Timeline ×2' }[v.kind] || '';
+      const art = c => { const url = FJ.slotUrl && FJ.slotUrl(`bible.timeline.${v.setId}.${c.n + 1}`); return url ? `<img class="tlart" src="${esc(url)}" alt="">` : `<span class="tlemoji">${c.e}</span>`; };
       if (v.phase === 'order') {
-        if (v.submitted) return screen(msg('📜', 'Order locked in!', ''), timerRow(v));
+        if (v.submitted) return screen(msg(v.locked ? '🔒' : '📜', v.locked ? 'Locked in!' : 'Order sent!', v.locked ? `+${v.lockPts} if it’s perfect, −${v.lockPts} if not` : 'Watch the TV for the real order.'), timerRow(v));
+        if (tlDrag) { tlPending = v; return; } // never redraw under a finger
         const key = v.round + v.items.map(i => i.id).join();
         if (tlKey !== key) { tlKey = key; tlPick = []; }
+        const byId = id => v.items.find(x => x.id === id), books = v.kind === 'books';
         const draw = () => {
-          screen(`<h2>${esc(v.setTitle)}</h2><div class="lbl">Tap from FIRST to LAST. Tap again to undo.</div>
-            <div class="vlist">${v.items.map(it => { const n = tlPick.indexOf(it.id); return `<button class="tlbtn ${n >= 0 ? 'on' : ''}" data-id="${it.id}"><b>${n >= 0 ? n + 1 : ''}</b>${esc(it.text)}</button>`; }).join('')}</div>
-            <button class="btn primary" id="ts" ${tlPick.length === v.items.length ? '' : 'disabled'}>Submit order</button>`, timerRow(v));
-          $app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
-            const id = b.dataset.id, n = tlPick.indexOf(id);
-            if (n >= 0) tlPick = tlPick.slice(0, n); else tlPick.push(id);
-            vib(15); draw();
-          });
-          $app.querySelector('#ts').onclick = () => act({ t: 'order', ids: tlPick });
+          const full = tlPick.length === v.items.length;
+          const slots = tlPick.map((id, k) => { const c = byId(id); return `<div class="tlcard on" data-card="${id}" data-from="line"><b>${k + 1}</b>${art(c)}<span>${esc(c.text)}</span></div>`; }).join('')
+            + Array.from({ length: v.items.length - tlPick.length }, (_, k) => `<div class="tlslot"><b>${tlPick.length + k + 1}</b></div>`).join('');
+          const tray = v.items.filter(c => !tlPick.includes(c.id)).map(c => `<div class="tlcard" data-card="${c.id}" data-from="tray">${art(c)}<span>${esc(c.text)}</span></div>`).join('');
+          screen(`<div class="row" style="gap:8px;flex-wrap:wrap"><span class="pill">${kindPill}</span></div><h2>${esc(v.setTitle)}</h2>
+            <div class="lbl">${books ? 'First book at the top.' : 'Earliest at the top.'} Drag the cards onto the timeline, or tap them in order.</div>
+            <div class="tlline" id="tline"><div class="tlend">${books ? '⬆ First' : '⬆ Earliest'}</div>${slots}<div class="tlend">${books ? '⬇ Last' : '⬇ Latest'}</div></div>
+            ${tray ? `<div class="tltray" id="ttray">${tray}</div>` : ''}
+            <div class="row" style="gap:10px"><button class="btn ghost" id="tclear" ${tlPick.length ? '' : 'disabled'}>Clear</button><button class="btn primary fj-grow" id="ts" ${full ? '' : 'disabled'}>Submit order</button></div>
+            <button class="btn lockbtn" id="tlock" ${full ? '' : 'disabled'}>🔒 Lock it in <small>+${v.lockPts} if perfect · −${v.lockPts} if not</small></button>`, timerRow(v));
+          $app.querySelectorAll('[data-card]').forEach(el => el.onpointerdown = e => startDrag(e, el));
+          $app.querySelector('#tclear').onclick = () => { tlPick = []; draw(); };
+          $app.querySelector('#ts').onclick = () => { vib(30); act({ t: 'order', ids: tlPick.slice() }); };
+          $app.querySelector('#tlock').onclick = () => { vib([30, 40, 30]); act({ t: 'order', ids: tlPick.slice(), lock: true }); };
+        };
+        // Tap = add to the end / take back. Drag = drop at a spot on the timeline (or back in the tray).
+        const startDrag = (e, el) => {
+          const id = el.dataset.card, from = el.dataset.from, x0 = e.clientX, y0 = e.clientY;
+          let ghost = null;
+          el.setPointerCapture && el.setPointerCapture(e.pointerId);
+          el.onpointermove = m => {
+            if (!ghost && Math.hypot(m.clientX - x0, m.clientY - y0) < 8) return;
+            if (!ghost) {
+              tlDrag = id; const r = el.getBoundingClientRect();
+              ghost = el.cloneNode(true); ghost.classList.add('tlghost'); ghost.style.width = r.width + 'px'; document.body.appendChild(ghost);
+              el.classList.add('tlgone');
+            }
+            ghost.style.left = (m.clientX - 30) + 'px'; ghost.style.top = (m.clientY - 24) + 'px';
+          };
+          el.onpointerup = el.onpointercancel = u => {
+            el.onpointermove = el.onpointerup = el.onpointercancel = null;
+            if (!ghost) { // a tap
+              if (from === 'tray') tlPick.push(id); else tlPick = tlPick.filter(x => x !== id);
+              vib(15);
+            } else {
+              ghost.remove(); tlDrag = null;
+              const line = $app.querySelector('#tline').getBoundingClientRect();
+              const rest = tlPick.filter(x => x !== id);
+              if (u.clientY >= line.top - 20 && u.clientY <= line.bottom + 20) {
+                const mids = [...$app.querySelectorAll('#tline [data-card]')].filter(n => n.dataset.card !== id).map(n => { const r = n.getBoundingClientRect(); return r.top + r.height / 2; });
+                const at = mids.filter(y => y < u.clientY).length;
+                rest.splice(at, 0, id); tlPick = rest; vib(20);
+              } else tlPick = rest; // dropped outside the timeline: back to the tray
+            }
+            if (tlPending) { const pv = tlPending; tlPending = null; return V.timeline(pv); }
+            draw();
+          };
         };
         return draw();
       }
-      screen(`${resultMsg(v.gained)}<div class="lbl">Correct order</div><div class="vlist">${v.correct.map((t, i) => `<div class="tlbtn on"><b>${i + 1}</b>${esc(t)}${v.mine[i] === t ? ' ✅' : ''}</div>`).join('')}</div>`);
+      // Reveal: the true order of your cards, with references, and how you did.
+      const head = v.perfect ? `🎯 Perfect order!` : `${v.right} of ${v.pairs} pairs in order`;
+      const lock = v.lockGained > 0 ? `<br>🔒 Lock it in: +${v.lockGained}` : v.lockGained < 0 ? `<br>🔒 Lock it in: ${v.lockGained}` : '';
+      const list = `<div class="lbl">The real order</div><div class="vlist">${v.correct.map((c, i) => `<div class="tlbtn on"><b>${i + 1}</b>${esc(c.text)}${v.mine[i] === c.text ? ' ✅' : ''}<small class="muted" style="margin-left:auto">${esc(c.ref)}</small></div>`).join('')}</div>`;
+      screen(`${v.gained > 0 ? msg('🎉', `+${v.gained} points!`, head + lock, 'result good') : msg(v.mine.length ? '😅' : '⏰', v.mine.length ? 'No points this time' : "Time's up!", head + lock, 'result bad')}${list}`);
     },
 
     mostlikely(v) {

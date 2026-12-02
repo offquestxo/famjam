@@ -388,16 +388,36 @@ import { startKart } from './kart3d.ts';
       if (v.phase === 'reveal' && !v.hidden && sketch.lapsed !== lk) { sketch.lapsed = lk; if (sketch.stopLapse) sketch.stopLapse(); sketch.stopLapse = FJ.timelapse(sketch.canvas, sketch.strokes, 4000); }
     },
 
+    // Bible Timeline (Phase 7e): everyone orders cards from one set (Kids 3, Teens 4, Adults 5; Grand 4/6/8).
+    // The reveal flies the cards onto a scroll in the true order with references, shows each player's
+    // order (✓/✗ between neighbours, 🔒 Lock it in), and the big-picture strip of eras grows.
     timeline(v) {
-      header(v);
-      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '👆 Tap the events on your device from FIRST to LAST'); return; }
-      if (v.phase === 'order') $main.innerHTML = `<div class="center grow" style="gap:22px"><div class="big">${esc(v.setTitle)}</div><div class="muted" style="font-size:22px">Put these in order on your device — earliest first</div>
-          <div class="tl">${v.items.map((it, i) => `<div class="ev" style="animation-delay:${i * 80}ms"><b>?</b>${esc(it.text)}</div>`).join('')}</div>${doneChips(v)}</div>`;
-      else {
-        const gains = Object.fromEntries(v.results.map(r => [r.id, r.gained]));
-        $main.innerHTML = `<div class="split"><div class="center" style="gap:18px"><div class="big">${esc(v.setTitle)}</div><div class="tl">${v.correct.map((t, i) => `<div class="ev" style="animation-delay:${i * 200}ms"><b>${i + 1}</b>${esc(t)}</div>`).join('')}</div>
-          <div class="row" style="flex-wrap:wrap;justify-content:center">${v.results.map(r => `<span class="pchip">${avatar(r)} ${esc(r.name)}: ${r.right}/4${r.right === 4 ? ' 🎯' : ''}</span>`).join('')}</div></div>${boardHtml(v.board, 'Leaderboard', gains)}</div>`;
+      const KIND = { story: '📖 One story', life: '👤 One person’s life', bible: '🌍 Across the Bible', books: '📚 Order of books', grand: '⭐ Grand Timeline ×2' };
+      header(v, v.kind ? `<span class="pill${v.grand ? ' tlgrand' : ''}">${KIND[v.kind]}</span>` : '');
+      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '📜 Earliest at the top · 🔒 Lock it in if you’re sure'); return; }
+      const art = c => { const url = FJ.slotUrl && FJ.slotUrl(`bible.timeline.${v.setId}.${c.n + 1}`); return url ? `<img class="tlart" src="${esc(url)}" alt="">` : `<span class="tlemoji">${c.e}</span>`; };
+      const big = () => (v.big || []).some(e => e.events.length) ? `<div class="tlbig">${v.big.map(e => `<div class="tlera${e.events.length ? '' : ' empty'}"><div class="tlerae">${e.events.map(x => `<span title="${esc(x.text)}">${x.e}</span>`).join('')}</div><div class="tleral">${esc(e.label)}</div></div>`).join('')}</div>` : '';
+      if (v.phase === 'order') {
+        say(`timeline|${v.round}`, [line(v.grand ? 'tl.grand' : `tl.${v.kind}`)]);
+        const tiers = (v.tiers || []).map(t => `<span class="pill">${t.label === 'Kids' ? '👶' : t.label === 'Teens' ? '🧑' : '🧓'} ${esc(t.label)}: ${t.count} cards</span>`).join('');
+        const locked = new Set(v.locked || []);
+        $main.innerHTML = `<div class="center grow" style="gap:20px"><div class="big">${esc(v.setTitle)}</div>
+          <div class="muted" style="font-size:22px">${v.kind === 'books' ? 'Put them in Bible order on your phone: first book at the top' : 'Put them in order on your phone: earliest at the top'}</div>
+          <div class="tlcards">${v.items.map((c, i) => `<div class="tlc" style="animation-delay:${i * 80}ms"><b>?</b>${art(c)}<span>${esc(c.text)}</span></div>`).join('')}</div>
+          <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center">${tiers}</div>
+          ${doneChips(v)}${locked.size ? `<div class="row" style="gap:8px">${state.players.filter(p => locked.has(p.id)).map(p => `<span class="pill">${avatar(p)} 🔒</span>`).join('')}</div>` : ''}
+          ${big()}</div>`;
+        return;
       }
+      // Reveal. Ette reads the order only when a Kids player is in the room (narrate is null otherwise).
+      if (v.narrate) say(`timeline|${v.round}|reveal`, [[FJ.questionLine(v.narrate.id), v.narrate.text]]);
+      const gains = Object.fromEntries(v.results.filter(r => r.gained > 0).map(r => [r.id, r.gained]));
+      const scroll = `<div class="tlscroll${v.correct.length > 5 ? ' two' : ''}" style="--rows:${Math.ceil(v.correct.length / 2)}">${v.correct.map((c, i) => `<div class="tlc fly" style="animation-delay:${i * 260}ms"><b>${i + 1}</b>${art(c)}<span>${esc(c.text)}<small class="ref">${esc(c.ref)}</small></span></div>`).join('')}</div>`;
+      const rows = v.results.map(r => `<div class="tlrow">${avatar(r)}<span class="tlname">${esc(r.name)}</span>
+        <span class="tlseq">${r.order.map((o, i) => `${i ? `<i class="${o.ok ? 'ok' : 'no'}">${o.ok ? '✓' : '✗'}</i>` : ''}<span>${o.e}</span>`).join('')}</span>
+        ${r.perfect ? '🎯' : `<span class="muted">${r.right}/${r.pairs}</span>`}${r.lock ? `<span class="pill ${r.lockPts > 0 ? 'good' : 'bad'}">🔒 ${r.lockPts > 0 ? '+' : ''}${r.lockPts}</span>` : ''}</div>`).join('');
+      $main.innerHTML = `<div class="split"><div class="col" style="gap:14px;min-height:0"><div class="big">${esc(v.setTitle)}</div>${scroll}
+        <div class="tlrows">${rows}</div>${big()}</div>${boardHtml(v.board, v.round === v.rounds ? 'Final standings' : 'Leaderboard', gains)}</div>`;
     },
 
     mostlikely(v) {

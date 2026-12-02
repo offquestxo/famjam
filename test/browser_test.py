@@ -54,8 +54,8 @@ async def phone_bot(page, name, stop):
                 await page.locator('[data-w]').first.click()
             elif await page.locator('[data-p]:not([disabled])').count():
                 await page.locator('[data-p]:not([disabled])').first.click()
-            elif await page.locator('.tlbtn[data-id]:not(.on)').count():
-                await page.locator('.tlbtn[data-id]:not(.on)').first.click()
+            elif await page.locator('#ttray [data-card]').count():  # Bible Timeline: tap cards onto the timeline
+                await page.locator('#ttray [data-card]').first.click()
             elif await page.locator('#ts:not([disabled])').count():
                 await page.click('#ts')
             elif await page.locator('#gs').count() and await page.locator('#gnr').count():  # Guesstimate
