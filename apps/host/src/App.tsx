@@ -39,13 +39,14 @@ export function App() {
   const screen = state?.state === 'game' ? 'game' : 'shell';
   useEffect(() => { document.body.dataset.screen = screen; }, [screen]);
   useEffect(() => { FJ.store.set('tab', tab); }, [tab]);
+  // Sunny Studio (owner, Phase 9): the page root carries the mode; the tokens in theme.css follow it.
+  useEffect(() => { document.body.dataset.mode = tab === 'Bible' ? 'bible' : 'family'; }, [tab]);
 
-  const theme = !state ? 'light'
-    : state.state === 'final' ? (state.view.category === 'Bible' ? 'bible' : 'stage')
-    : tab === 'Bible' ? 'bible' : 'light';
+  const theme = state?.state === 'final' ? (state.view.category === 'Bible' ? 'bible' : 'stage') : 'sunny';
 
   return (
     <>
+      {screen === 'shell' && theme === 'sunny' && <div className="ss-bg" aria-hidden="true"><i className="ss-bg-family" /><i className="ss-bg-bible" /></div>}
       {screen === 'shell' && (
         <div className="fj tv" data-theme={theme}>
           {!state ? <div className="tv-loading"><Ette pose="think" caption="Setting up the room…" /></div>
@@ -82,7 +83,7 @@ function Lobby({ state, games, tab, setTab, run, openSettings }: { state: View; 
   return (
     <div className="tv-lobby">
       <header className="tv-top">
-        <Art k="logo" height={64} width={192} label="FamJam" />
+        <div className="tv-brand"><Art k="logo.badge" width={64} height={64} label="Good Company" /><span>Good Company</span></div>
         <span className="fj-grow" />
         <button className="fj-btn" id="open-settings" onClick={openSettings}>⚙️ Settings</button>
         <MuteButton />
