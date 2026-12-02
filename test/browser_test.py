@@ -88,7 +88,7 @@ async def main():
         await phones[0].screenshot(path=f'{OUT}/00_phone_leader.png')
         await host.screenshot(path=f'{OUT}/00_host_lobby.png')
         for gi, g in enumerate(GAMES):
-            await host.evaluate(f"document.querySelector('[data-tab=\"Bible\"]') && ({'true' if g.startswith('bible') or g in ('finish-verse','who-said-it') else 'false'} ? document.querySelector('[data-tab=\"Bible\"]').click() : document.querySelector('[data-tab=\"Family\"]').click())")
+            await host.evaluate(f"document.querySelector('[data-tab=\"Bible\"]') && ({'true' if g.startswith('bible') or g in ('finish-verse','who-said-it','spot-the-real-one') else 'false'} ? document.querySelector('[data-tab=\"Bible\"]').click() : document.querySelector('[data-tab=\"Family\"]').click())")
             await asyncio.sleep(0.2)
             await host.click(f'[data-game="{g}"]')
             stop = asyncio.Event()
