@@ -216,6 +216,7 @@ Built in Phase 6b from the decisions below. The owner's full BRAND UPDATE block 
 - Picked player gets a 20-second "defend yourself" countdown on TV.
 - Bars race up, spotlight, themed accessory on winner's avatar (chef hat for "worst pie maker"). No host voice. Phone: big avatar grid.
 - Bonus "Who wrote this?" round. End screen: yearbook page with every title each player earned.
+- **Phase 7a decisions (owner, built):** majority match 500; predicting your own votes exactly +300, off by one +100; 50 per vote received. Everyone predicts after voting. After a runoff, matching means picking the runoff winner; being-picked points use the first vote. Player-written prompts are the family's own prompts (Add family content → Prompt); one written by a player in the room is held back for the bonus round, and who wrote it stays in the room (never in the TV's saved memory). Still DRAFT for the owner: guessing who wrote it +300; the accessory list (chef hat, nightcap, shades, map, crown as the fallback) and the prompt keywords that pick each one (packages/ui/src/art/manifest.ts).
 
 ### Guesstimate
 - 8 rounds, 25 s; slider + keypad. Types: how many/how big, years, percentages, room questions (from lobby info, e.g. combined ages).

@@ -11,7 +11,7 @@ The TV (or laptop) shows the game. Everyone plays from their phone or iPad, with
 | 📦 | **Mystery Box** | Weird-but-true facts with a blank. Everyone writes a believable decoy (or taps **Decoy for me**), then votes for the real answer. 6 rounds, final ×3, likes (+100), family rounds 3 and 6 from lobby answers, one-by-one reveal. | 2+ |
 | 🎨 | **Doodle Duel** | Everyone draws the same silly prompt on their phone, adds a caption, then votes Funniest, Best Art and Most Creative. Round 2 has a twist, round 3 a player writes the prompt. | 2+ |
 | ✏️ | **Sketch & Guess** | The drawer picks 1 of 3 words (easy, medium, hard pay more) and draws it live on the TV and the guessers' phones. Everyone else races to type it; small typos count. Team mode: only the drawer's team guesses. | 2+ |
-| 👉 | **Most Likely To** | Vote for the player who fits the prompt. Match the majority to score. | 2+ |
+| 👉 | **Most Likely To** | Vote for anyone (even yourself) and guess how many votes you'll get. Match the room to score; ties go to a runoff; the picked player defends themselves. Bonus round: who wrote this prompt? Yearbook at the end. | 2+ |
 | 🔢 | **Guesstimate** | Guess a number. Closest wins, and an exact guess earns a bonus. | 1+ |
 | 📖 | **Bible Trivia** | Same rules as Family Trivia, with Bible questions, plus a memory verse bonus when verses are approved. | 1+ |
 | 📜 | **Finish the Verse** | Pick the right ending to a KJV verse. | 1+ |
