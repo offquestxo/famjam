@@ -12,7 +12,7 @@ import type { GameMeta } from './meta.ts';
 
 export interface MostLikelyCfg extends GameMeta { rounds?: number; content: Served<Prompt>[] }
 
-/** Points (owner, Phase 7 plan). WROTE (guessing who wrote the bonus prompt) is a DRAFT value. */
+/** Points (owner approved, Phase 7a). */
 export const ML_POINTS = { match: 500, predictExact: 300, predictNear: 100, perVote: 50, wrote: 300 };
 /** Times in ms (owner spec). */
 export const ML_TIME = { intro: 4000, vote: 15000, runoff: 10000, reveal: 7000, defend: 20000, wrote: 15000, wroteReveal: 7000 };

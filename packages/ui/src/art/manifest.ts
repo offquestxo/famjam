@@ -56,7 +56,7 @@ export const STICKERS: { family: Sticker[]; bible: Sticker[] } = {
 /**
  * Most Likely To: the themed accessory the picked player wears on the TV (chef hat for "best cook").
  * Picked by keywords in the prompt; the first match wins, the crown is the fallback. DRAFT list for the
- * owner to adjust. Each is an art slot accessory.<name>; until its file exists the emoji stands in.
+ * owner (approved, Phase 7a). Each is an art slot accessory.<name>; until its file exists the emoji stands in.
  */
 export interface Accessory { name: string; glyph: string; re: RegExp }
 export const ACCESSORIES: Accessory[] = [
