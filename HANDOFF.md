@@ -83,7 +83,7 @@ packages/ui      shared components, theme tokens (family + bible themes)
 | Reactions | Likes (bonus points) + floating emojis on TV |
 | Drawing kit | Undo, eraser, full color picker, shapes, kid stickers (Bible sticker set in Bible games), live stroke streaming, time-lapse replay, vote-to-flag + host instant hide |
 | No-repeat memory | Remember seen items per device until a pack is exhausted |
-| Host settings | Rounds/timers where adjustable, Bible translation (KJV or WEB), divine name (Jehovah or Yahweh; default Jehovah), units, packs, teams |
+| Host settings | Rounds/timers where adjustable, Bible version (Family Edition, ASV, WEB or KJV; default Family Edition), divine name (Jehovah or Yahweh; default Jehovah), units, packs, teams |
 
 ---
 
@@ -234,7 +234,7 @@ All: joyful and respectful tone, parchment/gold theme, 66-book Protestant canon,
 
 ### Bible Trivia
 - Same engine and rules as Family Trivia (10 Qs, 30 s, age groups, power-ups, Confidence Round, Ette).
-- Host picks KJV or WEB. Even OT/NT mix.
+- Host picks the Bible version: Family Edition (default), ASV, WEB or KJV. No NWT text. Even OT/NT mix.
 - Types: multiple choice, true/false, "which book is this in?", read-aloud audio. Kids: picture answers.
 - Categories: People & Places, Miracles & Parables, Books of the Bible, Numbers & Details.
 - Reveal: reference + short verse quote. Memory verse of the game shown at start, bonus question at end.
@@ -249,6 +249,7 @@ All: joyful and respectful tone, parchment/gold theme, 66-book Protestant canon,
 - Scroll unrolls; Ette reads the verse start; reveal shows full verse, reference, who got it.
 - 200 verses: Psalms & Proverbs, Words of Jesus, Prophecies, Bible Characters, Events. Wrong options are real phrases from other verses.
 - Awards: Hidden in My Heart, Chapter & Verse, Quick Draw Scribe.
+- **Phase 7c decisions (owner, built):** Bible text: the default is **Family Edition**, the owner's edited text: WEB word for word with `{DIVINE_NAME}` only where WEB prints "Yahweh", shown with its own label and never called "WEB". ASV, WEB and KJV are options with text exactly as published; no NWT text. The divine-name toggle fills placeholders only, so only Family Edition text changes. Content that lacks the chosen version hides its quote (older Bible content has KJV and WEB only until the owner adds the rest). Rounds: 1 choice, 2 tiles, 3 start the verse, 4 tiles, 5 choice, 6 speed round (5 verses × 10 s), 7 tiles, 8 choice, 9 review of the most-missed verse, 10 Confidence Round. Verses per age group like Trivia (DRAFT samples: 15 per group in packages/content/src/sample/verses.ts, to be checked word for word against the published texts). Kids: one missing word with 4 picture options (art slot `pic.word.<word>`, emoji until drawn). Tiles: at most the last 9 words; longer endings show the rest as part of the prompt. Points: right 500 + up to 500 for speed; tiles all or nothing; book +250, picked from 4, only before the hint, not in the speed round or the finale; speed round 250 + up to 250; review round scores normally; Confidence Round: up to your score (at least 500), right adds it, wrong takes it away. Ette reads the verse aloud only when a Kids player is in the room. Award built: Chapter & Verse (most books named).
 
 ### Who Said It?
 - 10 quotes, always 4 options, tiered by age. Includes God, Jesus, villains and surprising speakers (Pharaoh, Goliath, Satan, Balaam's donkey).
@@ -309,7 +310,7 @@ Launch libraries (~5,000 items; 1,810 Bible items need full owner review):
 
 - Every item has: `id, game, pack, ageTier, payload (question/answers/etc.), reference(s), notes, status: draft | approved | fix | cut, reviewedBy, reviewedAt`. **Only `approved` items are ever served.**
 - Owner wants all three workflows: (1) CSV/sheet export → owner marks Approved/Fix/Cut → import; (2) an admin page (in `apps/site`, owner login) to browse, edit and approve; (3) owner writes items directly, tooling validates + formats.
-- Owner will attach references from multiple Bible versions; in-game text uses KJV or WEB (both public domain).
+- Owner will attach references from multiple Bible versions; in-game text uses Family Edition, ASV, WEB or KJV (all public domain; Family Edition is the owner's edit of WEB).
 - Art: owner generates with AI. Provide the asset manifest + per-asset prompt slots (portraits ×60, scene illustrations, kids' picture answers, timeline cards, family picture questions, stickers, Ette poses, avatars, kart bodies, track art).
 
 ---

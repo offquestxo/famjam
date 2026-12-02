@@ -14,7 +14,7 @@ The TV (or laptop) shows the game. Everyone plays from their phone or iPad, with
 | 👉 | **Most Likely To** | Vote for anyone (even yourself) and guess how many votes you'll get. Match the room to score; ties go to a runoff; the picked player defends themselves. Bonus round: who wrote this prompt? Yearbook at the end. | 2+ |
 | 🔢 | **Guesstimate** | 8 number guesses on a slider or keypad: the closer, the more points. A range round, a don't-go-over round, a question about the room and a Confidence Round. | 1+ |
 | 📖 | **Bible Trivia** | Same rules as Family Trivia, with Bible questions, plus a memory verse bonus when verses are approved. | 1+ |
-| 📜 | **Finish the Verse** | Pick the right ending to a KJV verse. | 1+ |
+| 📜 | **Finish the Verse** | Finish famous verses: endings, word tiles, a speed round and a book bonus (Family Edition, ASV, WEB or KJV). | 1+ |
 | 🗣️ | **Who Said It?** | Famous Bible quotes: pick the speaker. | 1+ |
 | 🔍 | **Spot the Real One** | Real (and odd) Bible details with a blank. Same rules as Mystery Box; decoys are labeled as decoys on reveal, and every round ends on the real verse, its reference and a 2-line recap. | 2+ |
 | 🕊️ | **Bible Sketch** | Sketch & Guess with Bible words on parchment: the book is the hint, the verse shows on the reveal, Kids pick from 4 options. | 2+ |

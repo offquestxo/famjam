@@ -99,6 +99,7 @@ import { startGamepad as startKartPad } from './gamepad.ts';
   const roundLine = v => `<span class="pill">Round ${v.round}/${v.rounds}</span>`;
   const timerRow = v => `${roundLine(v)}${timerHtml(v)}`;
 
+  const vtiles = {}; // Finish the Verse: words placed so far, per round, kept across re-renders
   const V = {
     wait(v) { screen(msg('📺', 'Look at the big screen!', esc(v.msg || ''))); },
 
@@ -442,6 +443,62 @@ import { startGamepad as startKartPad } from './gamepad.ts';
       } else lines.push('No guess this time');
       if (v.note) lines.push(`💡 ${esc(v.note)}`);
       screen(r && r.gained < 0 ? msg('😬', `${r.gained} points`, lines.filter(Boolean).join('<br>'), 'result bad') : resultMsg(v.gained, lines.filter(Boolean).join('<br>')));
+    },
+
+    // Finish the Verse (Phase 7c): pick the ending / start, tap word tiles in order, or (Kids) pick the
+    // missing word's picture; then name the book for +250 if the reference isn't showing yet.
+    verse(v) {
+      if (v.phase === 'intro') return screen(msg('📜', 'Finish the Verse', `Get ready… (${esc(v.version)})`));
+      if (v.phase === 'stake') {
+        if (v.stake != null) return screen(msg('🎯', `Points set: ${v.stake}`, 'Final verse coming up…'), timerHtml(v));
+        const steps = [0, Math.round(v.max / 4), Math.round(v.max / 2), v.max];
+        screen(`<h2>Confidence Round!</h2>
+          <div class="muted">You have ${v.score} points. Put up to ${v.max} on the final verse: right adds them, wrong takes them away.</div>
+          <div class="stake"><input type="range" id="wr" min="0" max="${v.max}" step="10" value="${steps[2]}"><b id="wn">${steps[2]}</b></div>
+          <div class="row wq">${steps.map((n, i) => `<button class="btn ghost" data-w="${n}">${i === 3 ? 'All in' : n}</button>`).join('')}</div>
+          <button class="btn primary" id="wb">Confirm my points</button>`, timerHtml(v));
+        const r = $app.querySelector('#wr'), n = $app.querySelector('#wn');
+        r.oninput = () => { n.textContent = r.value; };
+        $app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { r.value = b.dataset.w; n.textContent = r.value; vib(10); });
+        $app.querySelector('#wb').onclick = () => { vib(30); act({ t: 'stake', n: +r.value }); };
+        return;
+      }
+      if (v.waiting) return screen(msg('📺', 'Look at the big screen!', 'Your verse is coming up.'));
+      const pill = { speed: `⚡ Speed round ${v.step}/${v.steps}`, review: '🔁 Review', confidence: `🎯 On the line: ${v.stake || 0}` }[v.kind];
+      const head = `${pill ? `<span class="pill" style="align-self:flex-start">${pill}</span>` : ''}${v.ref ? `<span class="pill" style="align-self:flex-start">📖 ${esc(v.ref)}</span>` : ''}`;
+      const fmt = t => esc(t).replace(/_{2,}/g, '<b class="v-blank">_____</b>');
+      if (v.phase === 'question') {
+        if (v.books) {
+          return screen(`<h2>📚 Bonus: which book is it in?</h2><div class="muted">+250 if you're right</div>
+            <div class="pans">${v.books.map((b, i) => `<button class="ans c${i}" data-book="${i}"><span>${esc(b)}</span></button>`).join('')}</div>`, timerRow(v),
+            () => $app.querySelectorAll('[data-book]').forEach(b => b.onclick = () => { vib(30); act({ t: 'book', choice: +b.dataset.book }); }));
+        }
+        if (v.answered) return screen(msg('📜', 'Locked in!', v.kind === 'confidence' ? `On the line: ${v.stake}` : 'Fingers crossed…'), timerRow(v));
+        if (v.tiles) {
+          // Tap the words in order; tap a placed word to take it back.
+          const placed = (vtiles[v.round + '|' + v.step] = vtiles[v.round + '|' + v.step] || []);
+          const draw = () => {
+            screen(`${head}<h2 class="vtext">${fmt(v.prompt)} …</h2>
+              <div class="vline">${placed.map((i, k) => `<button class="tile on" data-back="${k}">${esc(v.tiles[i])}</button>`).join('') || '<span class="muted">Tap the words in order</span>'}</div>
+              <div class="vtiles">${v.tiles.map((w, i) => placed.includes(i) ? '' : `<button class="tile" data-t="${i}">${esc(w)}</button>`).join('')}</div>
+              <div class="row" style="gap:10px"><button class="btn ghost" id="tclear">Clear</button><button class="btn primary fj-grow" id="tsub" ${placed.length === v.tiles.length ? '' : 'disabled'}>Submit</button></div>`, timerRow(v));
+            $app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { vib(10); placed.push(+b.dataset.t); draw(); });
+            $app.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { placed.splice(+b.dataset.back, 1); draw(); });
+            $app.querySelector('#tclear').onclick = () => { placed.length = 0; draw(); };
+            $app.querySelector('#tsub').onclick = () => { vib(30); act({ t: 'tiles', order: placed.slice() }); };
+          };
+          return draw();
+        }
+        const pic = (w, e) => { const url = FJ.slotUrl && FJ.slotUrl('pic.word.' + w); return url ? `<img class="pa" src="${esc(url)}" alt="${esc(w)}">` : `<span class="vemoji">${e}</span>`; };
+        const opts = v.options.map((o, i) => `<button class="ans c${i}" data-ans="${i}">${v.pics ? pic(v.pics[i].w, v.pics[i].e) : `<span class="shape">${FJ.SHAPES[i]}</span>`}<span>${esc(o)}</span></button>`).join('');
+        const q = v.mode === 'start' ? `… ${fmt(v.prompt)}` : v.mode === 'blank' ? fmt(v.prompt) : `${fmt(v.prompt)} …`;
+        screen(`${head}<h2 class="vtext">${q}</h2><div class="pans">${opts}</div>`, timerRow(v),
+          () => $app.querySelectorAll('[data-ans]').forEach(b => b.onclick = () => { vib(30); act({ t: 'answer', choice: +b.dataset.ans }); }));
+        return;
+      }
+      const lines = [`<i>“${esc(v.full)}”</i>`, `<b>${esc(v.ref)}</b> · ${esc(v.version)}`, v.bookOk ? '📚 Book bonus +250' : ''].filter(Boolean).join('<br>');
+      if (v.kind === 'confidence' && v.gained < 0) return screen(msg('😬', `${v.gained} points`, lines, 'result bad'));
+      screen(v.correct ? msg('✅', `+${v.gained} points!`, lines, 'result good') : msg(v.answered ? '❌' : '⏰', v.answered ? 'Not quite' : "Time's up!", lines, 'result bad'));
     },
 
     kart(v) { startGamepad(v); },

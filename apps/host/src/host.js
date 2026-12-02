@@ -473,6 +473,40 @@ import { startKart } from './kart3d.ts';
       if (v.exact && gsCheer !== v.round) { gsCheer = v.round; setTimeout(confetti, 1600); }
     },
 
+    // Finish the Verse (Phase 7c): a scroll per age group; the reference shows at halfway; the reveal
+    // shows the whole verse in the host's chosen version, the reference and who got it.
+    verse(v) {
+      const kindPill = { speed: `⚡ Speed round ${v.step}/${v.steps}`, review: '🔁 Review: most missed', confidence: '🎯 Confidence Round' }[v.kind] || '';
+      header(v, `${kindPill ? `<span class="pill">${esc(kindPill)}</span>` : ''}<span class="pill">📖 ${esc(v.version || '')}</span>`);
+      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '📜 Finish the verse · 🧩 Put the words in order · 📚 Name the book for +250'); return; }
+      if (v.phase === 'stake') {
+        say(`verse|${v.round}|stake`, [line('trivia.confidence')]);
+        $main.innerHTML = `<div class="center grow" style="gap:26px"><div class="ge" style="font-size:110px">🎯</div><div class="huge">Confidence Round!</div>
+          <div class="big muted">Choose your points on your phone: right adds them, wrong takes them away.</div>
+          <div class="donechips">${v.staking.map(p => avatar(p, p.done ? '' : 'no')).join('')}</div></div>`;
+        return;
+      }
+      const reveal = v.phase === 'reveal';
+      const kids = v.cards.find(c => c.tier === 'easy');
+      if (!reveal && kids && kids.voice) say(`verse|${v.round}|${v.step}`, [[FJ.questionLine(kids.voice), kids.prompt.replace(/_+/g, 'blank')]]);
+      const how = { blank: 'Pick the missing word', choice: 'Pick the ending', tiles: 'Put the words in order', start: 'How does it start?' };
+      const fmt = c => esc(c.prompt).replace(/_{2,}/g, '<span class="v-blank">_____</span>');
+      const prompt = c => c.mode === 'start' ? `<span class="v-gap">…</span> ${fmt(c)}` : c.mode === 'blank' ? fmt(c) : `${fmt(c)} <span class="v-gap">…</span>`;
+      const who = c => (v.results || []).filter(r => r.tier === c.tier);
+      const cards = v.cards.map((c, i) => `<div class="qcard vscroll${v.cards.length > 1 ? ' multi' : ''}" style="animation-delay:${i * 120}ms">
+          <div class="row" style="gap:8px"><span class="pill tier">${c.label === 'Kids' ? '👶' : c.label === 'Teens' ? '🧑' : '🧓'} ${esc(c.label)}</span>${reveal ? '' : `<span class="muted">${how[c.mode]}</span>`}</div>
+          <div class="q vtext">${reveal ? esc(c.full) : prompt(c)}</div>
+          ${c.ref ? `<div class="ref vref">${esc(c.ref)}</div>` : '<div class="ref muted">Reference at halfway…</div>'}
+          ${reveal ? `<div class="vwho">${who(c).map(r => `<span class="vgot ${r.correct ? 'ok' : 'no'}">${avatar(r)}${r.correct ? '✓' : '✗'}${r.bookOk ? ' 📚' : ''}</span>`).join('')}</div>` : ''}
+        </div>`).join('');
+      const body = `<div class="qwrap" style="grid-template-columns:repeat(${v.cards.length},1fr);flex:1;min-height:0">${cards}</div>`;
+      if (reveal) {
+        const gains = Object.fromEntries(v.results.filter(r => r.gained > 0).map(r => [r.id, r.gained]));
+        const notes = v.results.filter(r => r.gained < 0).map(r => `<div class="tnote">${avatar(r)} ${esc(r.name)} ${r.gained}</div>`).join('');
+        $main.innerHTML = `<div class="split">${body}<div class="col" style="gap:12px;min-height:0">${boardHtml(v.board, v.final ? 'Final standings' : 'Leaderboard', gains)}${notes}</div></div>`;
+      } else $main.innerHTML = `<div class="col grow" style="gap:14px;min-height:0">${body}<div class="center">${doneChips(v)}</div></div>`;
+    },
+
     kart(v) {
       $header.innerHTML = '';
       if (race && race.id === v.raceId) return;

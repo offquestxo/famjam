@@ -4,7 +4,7 @@ import { writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname, basename } from 'node:path';
 import { manifestCsv, PHASE2_KEYS } from '../packages/ui/src/art/manifest.ts';
 import { voiceScriptCsv } from '../packages/ui/src/voice/lines.ts';
-import { LIBRARY } from '../packages/content/src/index.ts';
+import { LIBRARY, TRANSLATIONS } from '../packages/content/src/index.ts';
 
 const root = join(import.meta.dirname, '..', 'art');
 writeFileSync(join(root, 'MANIFEST.csv'), manifestCsv());
@@ -16,6 +16,16 @@ const read = [
   ...[...LIBRARY.familyTrivia, ...LIBRARY.bibleTrivia].filter(x => x.ageTier === 'easy'),
   ...LIBRARY.mysteryBox, ...LIBRARY.spotReal,
 ].map(x => ({ id: x.id, text: (x.payload as { q: string }).q.replace(/_+/g, 'blank'), game: x.game }));
+// Finish the Verse: Ette reads the Kids verse (with its blank) in every Bible version; a Family Edition
+// verse with the divine name gets one take per name.
+for (const x of LIBRARY.verses.filter(v => v.ageTier === 'easy')) {
+  for (const t of TRANSLATIONS) {
+    const raw = x.payload.text[t]; if (!raw) continue;
+    const full = raw.replace(' | ', ' ').replace(new RegExp(`\\b${x.payload.blank![0]}\\b`, 'gi'), 'blank');
+    const names = raw.includes('{DIVINE_NAME}') ? ['Jehovah', 'Yahweh'] : [null];
+    for (const n of names) read.push({ id: `${x.id}/${t}${n ? '/' + n : ''}`, text: n ? full.split('{DIVINE_NAME}').join(n) : full, game: x.game });
+  }
+}
 writeFileSync(join(root, 'VOICE_LINES.csv'), voiceScriptCsv(read));
 console.log(`Wrote art/VOICE_LINES.csv (${read.length} question lines + the fixed lines).`);
 

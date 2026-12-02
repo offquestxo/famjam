@@ -20,8 +20,14 @@ def check(name, ok, extra=''):
 async def phone_bot(page, name, stop):
     while not stop.is_set():
         try:
-            if await page.locator('[data-ans]').count():
-                await page.locator('[data-ans]').nth(random.randrange(4)).click()
+            if await page.locator('[data-book]').count():  # Finish the Verse: name the book
+                await page.locator('[data-book]').nth(random.randrange(4)).click()
+            elif await page.locator('#tsub:not([disabled])').count():  # Finish the Verse: submit the tiles
+                await page.click('#tsub')
+            elif await page.locator('.vtiles [data-t]').count():  # Finish the Verse: tap a tile
+                await page.locator('.vtiles [data-t]').first.click()
+            elif await page.locator('[data-ans]').count():
+                await page.locator('[data-ans]').nth(random.randrange(await page.locator('[data-ans]').count())).click()
             elif await page.locator('#bt').count():
                 await page.fill('#bt', f'decoy from {name}'); await page.click('#bs')
             elif await page.locator('[data-v]').count():
