@@ -77,7 +77,7 @@ describe('new items', () => {
   it('Honk shoves nearby karts aside and clears traps around you', () => {
     const st = race(2), [a, b] = [kart(st, 'p0'), kart(st, 'p1')]; only(st, a, b);
     a.s = 60; b.s = 64; a.d = 0; b.d = 2; a.v = b.v = 0;
-    st.traps.push({ id: 99, kind: 'banana', s: 70, d: 0, owner: 'cpu-1', age: 5 });
+    st.traps.push({ id: 99, kind: 'banana', s: 70, d: 0, owner: 'cpu-1', age: 5, path: 0 });
     a.item = 'honk'; a.charges = 1;
     const ev = use(st, 'p0', 1);
     expect(ev.some(e => e.t === 'honked' && e.id === 'p1')).toBe(true);
@@ -106,7 +106,7 @@ describe('new items', () => {
   it('Spring hops over traps', () => {
     const st = race(1), a = kart(st, 'p0'); only(st, a);
     a.s = 60; a.d = 0; a.v = 20; a.a = 0; a.item = 'spring'; a.charges = 1;
-    st.traps.push({ id: 98, kind: 'banana', s: 72, d: 0, owner: 'cpu-1', age: 5 });
+    st.traps.push({ id: 98, kind: 'banana', s: 72, d: 0, owner: 'cpu-1', age: 5, path: 0 });
     use(st, 'p0', 1);
     expect(a.air).toBeGreaterThan(SPRING_T - 0.05);
     const ev = run(st, 1);
@@ -117,7 +117,7 @@ describe('new items', () => {
     a.s = 60; a.d = 0; a.v = 10; a.item = 'rocket'; a.charges = 1;
     use(st, 'p0', 1);
     expect(a.rocket).toBeGreaterThan(ROCKET_T - 0.05);
-    st.traps.push({ id: 97, kind: 'banana', s: a.s + 30, d: a.d, owner: 'cpu-1', age: 5 });
+    st.traps.push({ id: 97, kind: 'banana', s: a.s + 30, d: a.d, owner: 'cpu-1', age: 5, path: 0 });
     run(st, 2, () => setInput(st, 'p0', { gas: false, use: 1 }));
     expect(a.v).toBeGreaterThan(VMAX * 1.2);
     expect(a.spin).toBe(0);
@@ -133,7 +133,7 @@ describe('new items', () => {
   it('a shield pops traps you drive into and stays up', () => {
     const st = race(1), a = kart(st, 'p0'); only(st, a);
     a.s = 60; a.d = 0; a.v = 15; a.a = 0; a.shield = 5;
-    st.traps.push({ id: 96, kind: 'banana', s: 66, d: 0, owner: 'cpu-1', age: 5 });
+    st.traps.push({ id: 96, kind: 'banana', s: 66, d: 0, owner: 'cpu-1', age: 5, path: 0 });
     const ev = run(st, 1);
     expect(ev.some(e => e.t === 'popped')).toBe(true);
     expect(a.shield).toBeGreaterThan(3);
