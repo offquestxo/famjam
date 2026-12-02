@@ -21,7 +21,7 @@ export const MAX_PLAYERS = 16;
 export const IDLE_MS = 2 * 3600e3;          // close a room idle for 2 hours…
 export const NO_HOST_IDLE_MS = 30 * 60e3;   // …or with no TV for 30 minutes
 const SEEN_CAP = 3000;
-export const DEFAULT_SETTINGS: Settings = { teams: 'off', units: 'imperial', translation: 'FE', divineName: 'Jehovah', doodleTime: 80, packsOff: {} };
+export const DEFAULT_SETTINGS: Settings = { teams: 'off', units: 'imperial', translation: 'FE', divineName: 'Jehovah', doodleTime: 80, kartMode: 'race', kartTrack: 'random', packsOff: {} };
 const TEAM_COLORS = ['#ff4d6d', '#4d96ff'];
 
 export function createRoom(o: { code: string; hostToken: string; seed: number; speed?: number; drafts?: boolean; now: number }): RoomState {
@@ -239,6 +239,8 @@ function applySettings(cur: Settings, patch: any): Settings {
   if (oneOf(patch.divineName, ['Jehovah', 'Yahweh'] as const)) n.divineName = patch.divineName;
   const dt = Number(patch.doodleTime);
   if (patch.doodleTime != null && oneOf(dt, [0, 60, 80] as const)) n.doodleTime = dt;
+  if (oneOf(patch.kartMode, ['race', 'battle', 'coins'] as const)) n.kartMode = patch.kartMode;
+  if (oneOf(patch.kartTrack, ['random', 'meadow', 'beach', 'snow', 'candy', 'desert', 'space'] as const)) n.kartTrack = patch.kartTrack;
   if (patch.packsOff && typeof patch.packsOff === 'object') {
     for (const g of GAMES) {
       const v = patch.packsOff[g.key];

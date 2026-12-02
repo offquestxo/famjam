@@ -31,6 +31,8 @@ export interface LobbyAnswer { id: string; q: string; a: string; /** Number ques
 export interface PlayerSub { id: string; name: string; avatar: number; emoji: string; color: string }
 export interface PlayerPub extends PlayerSub { age: Age; score: number; connected: boolean; team: number | null }
 
+export type KartMode = 'race' | 'battle' | 'coins';
+export type KartTrack = 'meadow' | 'beach' | 'snow' | 'candy' | 'desert' | 'space';
 export type TeamMode = 'off' | 'age' | 'random' | 'choose';
 export interface Settings {
   /** Off, Kids vs Adults (teens join the kids), random, or players choose. */
@@ -41,6 +43,9 @@ export interface Settings {
   divineName: 'Jehovah' | 'Yahweh';
   /** Doodle Duel draw time in seconds; 0 = until everyone submits. */
   doodleTime: 0 | 60 | 80;
+  /** PartyKart (owner, Phase 8b): Race, Battle or Coin rush, and the track (Random by default). */
+  kartMode: KartMode;
+  kartTrack: 'random' | KartTrack;
   /** Packs turned off, per game key. New packs are on by default. */
   packsOff: Record<string, string[]>;
 }

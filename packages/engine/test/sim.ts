@@ -127,7 +127,9 @@ export class Sim {
         if (v.phase === 'stake' && v.stake == null) return act({ t: 'stake', n: Math.floor(this.rand() * (v.max + 1)) });
         if (v.phase === 'guess' && v.guess == null) { const n = Math.floor(this.rand() * 3000); return act({ t: 'guess', n: String(n), hi: v.kind === 'range' ? String(n + Math.floor(this.rand() * 500)) : undefined }); }
         break;
-      case 'kart': bot.acted = key; fast({ t: 'in', s: { steer: 1, gas: true, brake: false, use: 0 } }); return true;
+      case 'kart':
+        if (v.phase === 'garage') { if (!v.ready) return act({ t: 'body', body: 1 + Math.floor(this.rand() * 4), ready: true }); return false; }
+        bot.acted = key; fast({ t: 'in', s: { steer: 1, gas: true, brake: false, use: 0 } }); return true;
     }
     return false;
   }
