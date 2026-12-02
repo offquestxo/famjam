@@ -298,3 +298,26 @@ input { font-family: inherit; }
 .tile { font: inherit; font-size: 20px; font-weight: 700; padding: 10px 14px; border-radius: 12px; border: 0; background: #f6ecd2; color: #3b2a12; box-shadow: 0 3px 0 #b8925a; }
 .tile.on { background: var(--gold); box-shadow: 0 3px 0 #a16207; }
 .vemoji { font-size: 48px; line-height: 1; }
+
+/* Who Said It? (Phase 7d): portraits (stand-in initials until the owner's art), quote options, clues. */
+.portrait { flex: none; display: inline-grid; place-items: center; border-radius: 50%; object-fit: cover; background: #f6ecd2; color: #3b2a12; border: 3px solid #111; font-weight: 900; }
+.portrait { align-self: center; line-height: 1; }
+.portrait.sm { width: 44px; height: 44px; min-height: 44px; max-height: 44px; font-size: 22px; }
+.portrait.md { width: 64px; height: 64px; min-height: 64px; max-height: 64px; font-size: 32px; }
+.wsq { font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
+.wsclaim { display: flex; align-items: center; gap: 12px; }
+.wsclues { margin: 0; padding-left: 26px; display: flex; flex-direction: column; gap: 6px; font-family: Georgia, 'Times New Roman', serif; font-size: 20px; }
+.wsclues li { animation: pop .4s backwards; }
+.wsopts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wsopts.quotes { grid-template-columns: 1fr; }
+.wsopt { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: rgba(59,42,18,.08); font-weight: 700; font-size: 18px; }
+.wsopt.quote { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; font-size: 16px; }
+.wsopt.quote em { font-family: inherit; opacity: .7; }
+.wsopt.right { background: rgba(34,197,94,.3); outline: 3px solid #15803d; }
+.wsopt.dim { opacity: .35; }
+.wsrev { display: flex; gap: 12px; align-items: center; animation: pop .4s; }
+.qcard.ws .q { font-size: 26px; }
+.pans.quotes { grid-template-columns: 1fr; }
+.pans.quotes .ans { flex-direction: row; text-align: left; font-size: 17px; }
+.pans.quotes .ans .shape { font-size: 22px; }
+.pans .ans .portrait { color: #3b2a12; }

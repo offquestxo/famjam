@@ -507,6 +507,59 @@ import { startKart } from './kart3d.ts';
       } else $main.innerHTML = `<div class="col grow" style="gap:14px;min-height:0">${body}<div class="center">${doneChips(v)}</div></div>`;
     },
 
+    // Who Said It? (Phase 7d): a card per age group. Who said it, speaker → quote, true or false, odd one
+    // out, said to whom, and the clue round (a new quote every 6 s). The reveal shows the speaker's
+    // portrait, the reference, a line of context, who it was said to, and who got it.
+    whosaid(v) {
+      const modePill = { quote: '🗣️ Which did they say?', tf: '✔️ True or false', odd: '🔎 Odd one out', whom: '👂 Said to whom?', clue: `🧩 Clue round ${v.clues}/${v.clueTotal}` }[v.mode] || '';
+      header(v, `${v.final ? '<span class="pill">🎯 Confidence Round</span>' : modePill ? `<span class="pill">${esc(modePill)}</span>` : ''}<span class="pill">📖 ${esc(v.version || '')}</span>`);
+      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '🗣️ Who said it? · 👂 Name who it was said to for +250 · 🧩 Clue round'); return; }
+      if (v.phase === 'stake') {
+        say(`whosaid|${v.round}|stake`, [line('trivia.confidence')]);
+        $main.innerHTML = `<div class="center grow" style="gap:26px"><div class="ge" style="font-size:110px">🎯</div><div class="huge">Confidence Round!</div>
+          <div class="big muted">Choose your points on your phone: right adds them, wrong takes them away.</div>
+          <div class="donechips">${v.staking.map(p => avatar(p, p.done ? '' : 'no')).join('')}</div></div>`;
+        return;
+      }
+      const reveal = v.phase === 'reveal';
+      if (!reveal) {
+        const kids = v.cards.find(c => c.tier === 'easy');
+        const cue = { quote: 'ws.quote', tf: 'ws.tf', odd: 'ws.odd', whom: 'ws.whom', clue: 'ws.clue' }[v.mode] || (v.round === 1 ? 'ws.whomBonus' : null);
+        const lines = cue ? [line(cue)] : [];
+        if (kids && kids.voice) lines.push([FJ.questionLine(kids.voice), kids.prompt]);
+        if (lines.length) say(`whosaid|${v.round}`, lines);
+      }
+      const how = c => { const n = c.claim ? c.claim.text : ''; return { who: 'Who said it?', quote: `Which one did ${n} say?`, tf: `Did ${n} say this?`,
+        odd: `Three were said by ${n}. Which one wasn’t?`, whom: `${n} said this. To whom?`, clue: 'Who is speaking?' }[c.mode]; };
+      const q = t => `<span class="wsq">“${esc(t)}”</span>`;
+      const quoteList = ['quote', 'odd'];
+      const who = c => (v.results || []).filter(r => r.tier === c.tier);
+      const opt = (c, o, i) => {
+        const cls = reveal ? (i === c.answer ? 'right' : 'dim') : '';
+        if (quoteList.includes(c.mode)) return `<div class="wsopt quote ${cls}"><span class="shape">${FJ.SHAPES[i]}</span><span>“${esc(o.text)}”${reveal && c.notes[i] ? `<em> — ${esc(c.notes[i].who)}</em>` : ''}</span></div>`;
+        return `<div class="wsopt ${cls}">${o.sid ? FJ.portrait(o.sid, o.text, 'sm') : `<span class="shape">${FJ.SHAPES[i]}</span>`}<span>${esc(o.text)}</span></div>`;
+      };
+      const cards = v.cards.map((c, i) => {
+        const top = c.mode === 'clue' ? `<ol class="wsclues">${c.clues.map(t => `<li>${q(t)}</li>`).join('')}</ol>`
+          : quoteList.includes(c.mode) ? `<div class="wsclaim">${FJ.portrait(c.claim.sid, c.claim.text, 'md')}<b>${esc(c.claim.text)}</b></div>`
+          : `<div class="q vtext">${q(c.prompt)}</div>${c.claim && c.mode === 'tf' ? `<div class="wsclaim">${FJ.portrait(c.claim.sid, c.claim.text, 'md')}<b>${esc(c.claim.text)}?</b></div>` : ''}`;
+        const rev = reveal ? `<div class="wsrev">${FJ.portrait(c.speaker.sid, c.speaker.text, 'md')}<div><b>${esc(c.speaker.text)}</b>${c.to ? ` to ${esc(FJ.toWhom(c.to))}` : ''}<div class="ref vref">${esc(c.ref)}</div><div class="muted">${esc(c.context)}</div></div></div>
+          <div class="vwho">${who(c).map(r => `<span class="vgot ${r.correct ? 'ok' : 'no'}">${avatar(r)}${r.correct ? '✓' : '✗'}${r.whomOk ? ' 👂' : ''}</span>`).join('')}</div>` : '';
+        return `<div class="qcard vscroll ws${v.cards.length > 1 ? ' multi' : ''}" style="animation-delay:${i * 120}ms">
+          <div class="row" style="gap:8px"><span class="pill tier">${c.label === 'Kids' ? '👶' : c.label === 'Teens' ? '🧑' : '🧓'} ${esc(c.label)}</span><span class="muted">${esc(how(c))}</span></div>
+          ${top}<div class="wsopts${c.options.length === 2 ? ' two' : ''}${quoteList.includes(c.mode) ? ' quotes' : ''}">${c.options.map((o, k) => opt(c, o, k)).join('')}</div>${rev}</div>`;
+      }).join('');
+      const body = `<div class="qwrap" style="grid-template-columns:repeat(${v.cards.length},1fr);flex:1;min-height:0">${cards}</div>`;
+      if (reveal) {
+        const gains = Object.fromEntries(v.results.filter(r => r.gained > 0).map(r => [r.id, r.gained]));
+        const notes = v.results.filter(r => r.gained < 0 || r.swapWith).map(r => `<div class="tnote">${avatar(r)} ${esc(r.name)} ${r.swapWith ? `🔄 swapped with ${esc(r.swapWith.name)}` : r.gained}</div>`).join('');
+        $main.innerHTML = `<div class="split">${body}<div class="col" style="gap:12px;min-height:0">${boardHtml(v.board, v.final ? 'Final standings' : 'Leaderboard', gains)}${notes}</div></div>`;
+      } else {
+        const pw = (v.powered || []).map(p => `<span class="pill">${avatar(p)} ${{ fifty: '✂️ 50/50', double: '2× Double', swap: '🔄 Swap' }[p.power]}</span>`).join('');
+        $main.innerHTML = `<div class="col grow" style="gap:14px;min-height:0">${body}<div class="center">${doneChips(v)}${pw ? `<div class="row" style="gap:8px;margin-top:8px">${pw}</div>` : ''}</div></div>`;
+      }
+    },
+
     kart(v) {
       $header.innerHTML = '';
       if (race && race.id === v.raceId) return;

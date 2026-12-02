@@ -4,7 +4,7 @@ Needs a server with fast timers (at normal speed the sketch games outlast the ti
   cd workers/party && npx wrangler dev --port 8788 --var CONTENT_DRAFTS:1 --var SPEED:0.1 --persist-to /tmp/fj-test-state
 (--persist-to keeps it off the dev server's storage; two servers sharing it fail with SQLITE_BUSY.)
 Then: BASE_URL=http://127.0.0.1:8788 npm run test:browser. PartyKart races in real time (~90 s) whatever SPEED is."""
-import asyncio, os, sys, time, random
+import asyncio, os, re, sys, time, random
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,6 +24,8 @@ async def phone_bot(page, name, stop):
                 await page.locator('[data-book]').nth(random.randrange(4)).click()
             elif await page.locator('#tsub:not([disabled])').count():  # Finish the Verse: submit the tiles
                 await page.click('#tsub')
+            elif await page.locator('[data-whom]').count():  # Who Said It?: the to-whom bonus
+                await page.locator('[data-whom]').nth(random.randrange(4)).click()
             elif await page.locator('.vtiles [data-t]').count():  # Finish the Verse: tap a tile
                 await page.locator('.vtiles [data-t]').first.click()
             elif await page.locator('[data-ans]').count():
@@ -76,6 +78,8 @@ async def main():
         br = await p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None, args=['--no-sandbox'])
         host = await (await br.new_context(viewport={'width': 1600, 'height': 900})).new_page()
         host.on('pageerror', lambda e: errors.append('HOST: ' + str(e)))
+        # A screen that throws while rendering a socket message only shows up in the console.
+        host.on('console', lambda m: m.type == 'error' and re.search(r'(Type|Reference|Range|Syntax)Error', m.text) and errors.append('HOST console: ' + m.text[:300]))
         await host.goto(URL + '/host' + os.environ.get('HOSTQ', '?autopilot=1')); await host.wait_for_selector('.tv-code')
         code = (await host.inner_text('.tv-code')).strip()
         phones = []
@@ -83,6 +87,7 @@ async def main():
             ctx = await br.new_context(viewport=vp, has_touch=True)
             pg = await ctx.new_page()
             pg.on('pageerror', lambda e, n=name: errors.append(n + ': ' + str(e)))
+            pg.on('console', lambda m, n=name: m.type == 'error' and re.search(r'(Type|Reference|Range|Syntax)Error', m.text) and errors.append(n + ' console: ' + m.text[:300]))
             await pg.goto(f'{URL}/play?room={code}')
             await pg.wait_for_selector('#name'); await pg.fill('#name', name)
             await pg.click(f'[data-age="{age}"]'); await pg.click(f'[data-avatar="{len(phones) * 5}"]'); await pg.click('#go')

@@ -501,6 +501,68 @@ import { startGamepad as startKartPad } from './gamepad.ts';
       screen(v.correct ? msg('✅', `+${v.gained} points!`, lines, 'result good') : msg(v.answered ? '❌' : '⏰', v.answered ? 'Not quite' : "Time's up!", lines, 'result bad'));
     },
 
+    // Who Said It? (Phase 7d): pick the speaker (portraits), the quote, true or false, the odd one out or
+    // the listener; in the clue round answer as soon as you know. After a right answer, name who it was
+    // said to for +250 (before halfway). Power-ups as in Trivia.
+    whosaid(v) {
+      if (v.phase === 'intro') return screen(msg('🗣️', 'Who Said It?', `Get ready… (${esc(v.version)})`));
+      if (v.phase === 'stake') {
+        if (v.stake != null) return screen(msg('🎯', `Points set: ${v.stake}`, 'Final quote coming up…'), timerHtml(v));
+        const steps = [0, Math.round(v.max / 4), Math.round(v.max / 2), v.max];
+        screen(`<h2>Confidence Round!</h2>
+          <div class="muted">You have ${v.score} points. Put up to ${v.max} on the final quote: right adds them, wrong takes them away.</div>
+          <div class="stake"><input type="range" id="wr" min="0" max="${v.max}" step="10" value="${steps[2]}"><b id="wn">${steps[2]}</b></div>
+          <div class="row wq">${steps.map((n, i) => `<button class="btn ghost" data-w="${n}">${i === 3 ? 'All in' : n}</button>`).join('')}</div>
+          <button class="btn primary" id="wb">Confirm my points</button>`, timerHtml(v));
+        const r = $app.querySelector('#wr'), n = $app.querySelector('#wn');
+        r.oninput = () => { n.textContent = r.value; };
+        $app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { r.value = b.dataset.w; n.textContent = r.value; vib(10); });
+        $app.querySelector('#wb').onclick = () => { vib(30); act({ t: 'stake', n: +r.value }); };
+        return;
+      }
+      if (v.waiting) return screen(msg('📺', 'Look at the big screen!', 'Your quote is coming up.'));
+      const q = t => `“${esc(t)}”`;
+      if (v.phase === 'question') {
+        if (v.whom) {
+          return screen(`<h2>👂 Bonus: who was it said to?</h2><div class="muted">+250 if you're right</div>
+            <div class="pans">${v.whom.map((w, i) => `<button class="ans c${i}" data-whom="${i}"><span>${esc(w)}</span></button>`).join('')}</div>`, timerRow(v),
+            () => $app.querySelectorAll('[data-whom]').forEach(b => b.onclick = () => { vib(30); act({ t: 'whom', choice: +b.dataset.whom }); }));
+        }
+        if (v.answered) return screen(msg('🗣️', 'Locked in!', v.armed ? `${POWER[v.armed].icon} ${POWER[v.armed].name} on` : v.final ? `On the line: ${v.stake}` : 'Fingers crossed…'), timerRow(v));
+        const quotes = v.mode === 'quote' || v.mode === 'odd';
+        const ask = {
+          who: () => `<h2 class="vtext">${q(v.prompt)}</h2><div class="muted">Who said it?</div>`,
+          quote: () => `<div class="wsclaim">${FJ.portrait(v.claim.sid, v.claim.text, 'md')}<h2>Which one did ${esc(v.claim.text)} say?</h2></div>`,
+          tf: () => `<h2 class="vtext">${q(v.prompt)}</h2><div class="wsclaim">${FJ.portrait(v.claim.sid, v.claim.text, 'md')}<b>Did ${esc(v.claim.text)} say this?</b></div>`,
+          odd: () => `<div class="wsclaim">${FJ.portrait(v.claim.sid, v.claim.text, 'md')}<h2>Three were said by ${esc(v.claim.text)}. Which one wasn’t?</h2></div>`,
+          whom: () => `<h2 class="vtext">${q(v.prompt)}</h2><div class="muted">${esc(v.claim.text)} said this. To whom?</div>`,
+          clue: () => `<div class="muted">Clue ${v.clues.length} of 4 · answer now for ${[1000, 750, 500, 250][v.clues.length - 1]}</div><ol class="wsclues">${v.clues.map(t => `<li>${q(t)}</li>`).join('')}</ol><div class="muted">Who is speaking?</div>`,
+        }[v.mode]();
+        const opt = (o, i) => v.hidden.includes(i) ? ''
+          : quotes ? `<button class="ans wsq c${i}" data-ans="${i}"><span class="shape">${FJ.SHAPES[i]}</span><span>${q(o.text)}</span></button>`
+          : `<button class="ans c${i}" data-ans="${i}">${o.sid ? FJ.portrait(o.sid, o.text, 'sm') : `<span class="shape">${FJ.SHAPES[i]}</span>`}<span>${esc(o.text)}</span></button>`;
+        const powers = v.powers.length || v.armed ? `<div class="powers">${['fifty', 'double', 'swap'].map(k => {
+          const off = !v.powers.includes(k) || !!v.armed;
+          return `<button class="pw${v.armed === k ? ' on' : ''}" data-pw="${k}" ${off ? 'disabled' : ''}><span>${POWER[k].icon}</span>${POWER[k].name}</button>`;
+        }).join('')}</div>` : '';
+        const badge = v.final ? `<span class="pill">🎯 On the line: ${v.stake}</span>` : v.streak > 1 ? `<span class="pill">🔥 ${v.streak} in a row</span>` : '';
+        screen(`${badge}${ask}<div class="pans${v.options.length - v.hidden.length === 2 ? ' two' : ''}${quotes ? ' quotes' : ''}">${v.options.map(opt).join('')}</div>${powers}`, timerRow(v),
+          () => {
+            $app.querySelectorAll('[data-ans]').forEach(b => b.onclick = () => { vib(30); act({ t: 'answer', choice: +b.dataset.ans }); });
+            $app.querySelectorAll('[data-pw]:not([disabled])').forEach(b => b.onclick = () => { vib(20); act({ t: 'power', kind: b.dataset.pw }); });
+          });
+        return;
+      }
+      const lines = [
+        `<b>${esc(v.speaker.text)}</b>${v.to ? ` to ${esc(FJ.toWhom(v.to))}` : ''}`,
+        `<b>${esc(v.ref)}</b> · ${esc(v.version)}`, esc(v.context),
+        v.whomOk ? '👂 To-whom bonus +250' : '',
+        v.swap ? `🔄 Swapped with ${esc(v.swap.name)}: your ${v.swap.before} for their ${v.gained}` : '',
+      ].filter(Boolean).join('<br>');
+      if (v.final && v.gained < 0) return screen(msg('😬', `${v.gained} points`, lines, 'result bad'));
+      screen(v.correct ? msg('✅', `+${v.gained} points!`, lines, 'result good') : msg(v.answered ? '❌' : '⏰', v.answered ? 'Not quite' : "Time's up!", lines, 'result bad'));
+    },
+
     kart(v) { startGamepad(v); },
   };
 

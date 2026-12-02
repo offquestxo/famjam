@@ -80,6 +80,13 @@ const ETTE_BIBLE: HostLine[] = [
   { id: 'ETTEB-012', key: 'decoy.final', text: 'Final round! Everything counts triple.', when: 'Mystery Box / Spot the Real One: final round starts (Bible games)', was: 'owl_decoy_003' },
   { id: 'ETTEB-013', key: 'final.winner', text: 'We have a winner! Well played, everyone.', when: 'Final results (Bible games)', was: 'owl_final_001' },
   { id: 'ETTEB-014', key: 'final.teams', text: 'What a team effort! Well played, everyone.', when: 'Final results with teams (Bible games)', was: 'owl_final_002' },
+  // Who Said It? (Phase 7d, DRAFT wording for the owner).
+  { id: 'ETTEB-015', key: 'ws.quote', text: 'Here\'s a name. Which of these did they say?', when: 'Who Said It: speaker to quote round' },
+  { id: 'ETTEB-016', key: 'ws.tf', text: 'True or false: did they really say that?', when: 'Who Said It: true or false round' },
+  { id: 'ETTEB-017', key: 'ws.odd', text: 'Three of these have the same speaker. Find the one that doesn\'t belong!', when: 'Who Said It: odd one out round' },
+  { id: 'ETTEB-018', key: 'ws.whom', text: 'This time, tell me who it was said to!', when: 'Who Said It: said to whom round' },
+  { id: 'ETTEB-019', key: 'ws.clue', text: 'Clue round! The sooner you know who is talking, the more points you get.', when: 'Who Said It: clue round' },
+  { id: 'ETTEB-020', key: 'ws.whomBonus', text: 'Got it right? Pick who it was said to for a bonus!', when: 'Who Said It: first round, the to-whom bonus' },
 ];
 
 export const HOSTS: Record<string, VoiceHost> = {
@@ -136,14 +143,14 @@ export const questionLine = (contentId: string, h: VoiceHost = current) => `${h.
 export const liveLine = (h: VoiceHost = current) => `${h.file}_live`;
 
 /** The actor's script: fixed lines, then one row per question or prompt Ette reads. */
-export function voiceScriptCsv(questions: { id: string; text: string; game: string }[], h: VoiceHost = current): string {
+export function voiceScriptCsv(questions: { id: string; text: string; game: string; note?: string }[], h: VoiceHost = current): string {
   const q = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
   const rows = [
     ...h.lines.map(l => [lineFile(l.id, h) + '.wav', l.id, l.text, l.when, l.was ? l.was + '.wav' : '']),
     ...ANNOUNCER_LINES.map(l => [l.id + '.wav', l.id, l.text, `Announcer. ${l.when}`, '']),
     ...questions.map(x => {
       const f = questionLine(x.id, h);
-      return [f + '.wav', f, x.text, `${x.game}: read the question${BIBLE_GAMES.has(x.game) ? ' (Bible outfit)' : ''}`, `owl_q_${x.id.replace(/\//g, '_')}.wav`];
+      return [f + '.wav', f, x.text, `${x.game}: read the question${BIBLE_GAMES.has(x.game) ? ' (Bible outfit)' : ''}${x.note ? '. ' + x.note : ''}`, `owl_q_${x.id.replace(/\//g, '_')}.wav`];
     }),
   ];
   return ['file,line id,text,when,replaces (before Phase 6b)', ...rows.map(r => r.map(q).join(','))].join('\n') + '\n';

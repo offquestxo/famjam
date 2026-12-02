@@ -127,3 +127,6 @@ html.fj-unstick, html.fj-unstick body, html.fj-unstick .kp, html.fj-unstick .kp 
 .bcard .heart.on { background: rgba(255,80,120,.25); animation: pop .3s; }
 .bcard .heart[disabled]:not(.on) { opacity: .35; }
 .pill.knew { background: var(--good); color: #052e14; white-space: normal; line-height: 1.3; padding: 10px 14px; }
+/* Who Said It? portraits keep their circle inside the answer buttons. */
+.pans .ans .portrait { flex: 0 0 auto; width: 72px; height: 72px; min-height: 0; max-height: 72px; font-size: 34px; }
+.bigmsg .portrait { vertical-align: middle; }

@@ -4,14 +4,14 @@ import { writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname, basename } from 'node:path';
 import { manifestCsv, PHASE2_KEYS } from '../packages/ui/src/art/manifest.ts';
 import { voiceScriptCsv } from '../packages/ui/src/voice/lines.ts';
-import { LIBRARY, TRANSLATIONS } from '../packages/content/src/index.ts';
+import { LIBRARY, SPEAKERS, TRANSLATIONS } from '../packages/content/src/index.ts';
 
 const root = join(import.meta.dirname, '..', 'art');
 writeFileSync(join(root, 'MANIFEST.csv'), manifestCsv());
 
 // Ette's script for the voice actor: every fixed line (ETTE-###, ETTEB-###, announcer), then every
 // question or prompt Ette reads, with the pre-Phase 6b file each one replaces.
-const read = [
+const read: { id: string; text: string; game: string; note?: string }[] = [
   // Trivia: Kids questions only (Teens/Adults questions are never read aloud).
   ...[...LIBRARY.familyTrivia, ...LIBRARY.bibleTrivia].filter(x => x.ageTier === 'easy'),
   ...LIBRARY.mysteryBox, ...LIBRARY.spotReal,
@@ -24,6 +24,16 @@ for (const x of LIBRARY.verses.filter(v => v.ageTier === 'easy')) {
     const full = raw.replace(' | ', ' ').replace(new RegExp(`\\b${x.payload.blank![0]}\\b`, 'gi'), 'blank');
     const names = raw.includes('{DIVINE_NAME}') ? ['Jehovah', 'Yahweh'] : [null];
     for (const n of names) read.push({ id: `${x.id}/${t}${n ? '/' + n : ''}`, text: n ? full.split('{DIVINE_NAME}').join(n) : full, game: x.game });
+  }
+}
+// Who Said It?: the Kids quote in every Bible version, a character voice for people and the narrator for
+// God and Jesus (stand-in voice until recorded; never a real person's voice).
+for (const x of LIBRARY.whoSaid.filter(v => v.ageTier === 'easy')) {
+  const note = ['god', 'jesus'].includes(x.payload.speaker) ? 'Narrator voice' : `Character voice: ${SPEAKERS[x.payload.speaker].replace('{DIVINE_NAME}', 'God')}`;
+  for (const t of TRANSLATIONS) {
+    const raw = x.payload.quote[t]; if (!raw) continue;
+    const names = raw.includes('{DIVINE_NAME}') ? ['Jehovah', 'Yahweh'] : [null];
+    for (const n of names) read.push({ id: `${x.id}/${t}${n ? '/' + n : ''}`, text: n ? raw.split('{DIVINE_NAME}').join(n) : raw, game: x.game, note });
   }
 }
 writeFileSync(join(root, 'VOICE_LINES.csv'), voiceScriptCsv(read));
