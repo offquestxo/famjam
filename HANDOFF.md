@@ -137,6 +137,12 @@ Built in Phase 6b from the decisions below. The owner's full BRAND UPDATE block 
 - **Avatars (done in Phase 6 prep):** 16 animal friends, flat cartoon, one signature color each; files art/avatars/avatar.01.png to avatar.16.png. In order: Bramble 🐻 #E5484D, Pip 🐧 #2563EB, Maple 🦊 #FF8A3D, Clover 🐰 #2FA84F, Biscuit 🐶 #FFC53D, Juno 🦒 #14B8A6, Hazel 🐨 #9B5DE5, Rivet 🦝 #64748B, Sunny 🦁 #9BD93F, Poppy 🐘 #FFB38A, Wally 🐢 #4F46E5, Tempo 🐱 #C2255C, Bao 🐼 #6EE7B7, Marina 🦦 #38BDF8, Hazelnut 🦔 #8B5E3C, Flora 🦩 #F06EAA (packages/engine/src/constants.ts). The avatar's color is the player's color everywhere (picker ring, TV lobby, leaderboards, kart body and name tag). The picker shows each avatar's name as a label; players still type their own first name. Avatars aren't one per player: two players can pick the same animal and share its color (owner, Phase 6). Profiles are in the owner's FamJam Avatars doc.
 - **Landing page:** no tracking pixels and no analytics that track people.
 
+- **Phase 9 decisions (owner): V1 polish, built so far.**
+  - **Name:** the app is **Good Company** in everything players see (was FamJam, the working name). Code and package names stay famjam. Logo: `assets/logo_badge.png` in a pill at the lobby's top left; the horizontal lockup `assets/logo_lockup_h.png` (still to come) goes on the landing page and phone join screen.
+  - **Game tiles:** the owner's tile_<game>.png files live in `assets/tiles/` under their own names (slot mapping in SLOT_FILES, packages/ui/src/art/manifest.ts); untouched originals in `assets/_originals/`. `npm run art:strip-checker` removes a baked-in checkerboard (edge flood fill, outline as the wall) and snaps near-solid/near-clear alpha; it lists possible checkerboard pockets inside an outline to check by eye and never removes them. `npm run test:art` (part of `npm test`) fails if a tile's corners aren't transparent. Bible Trivia uses tile_whowrote.png, which is still the old Who Said It? picture.
+  - **Sunny Studio lobby:** Family and Bible modes from `<body data-mode>` (the tabs set it); tokens in packages/ui/src/theme.css for the phone to reuse later. Flat cartoon: 3px #111111 outlines, 18-22 px radius, 6px 6px 0 #111111 shadows, no gradients on cards; tile art on a solid picture well. Family: cream page with three flat corner circles, white cards, coral accent. Bible: parchment with two-tone sunrise rays and two olive hills (light only: no figures, crosses, halos, stained glass or symbols), #FFF8E6 cards, gold accent. Background fades over 400 ms (off under reduced motion). Open: gold #C98A1E with white text is 2.94:1, below AA.
+  - **Awards:** PartyKart's Sharpshooter is now Precision Expert. Family Trivia keeps Comeback Kid.
+
 ## 5. PartyKart
 
 | Area | Spec |
@@ -346,8 +352,9 @@ Launch libraries (~5,000 items; 1,810 Bible items need full owner review):
 6b. **Brand update** (owner, after Phase 6; built): Hoot → Ette rename through code, copy, voice IDs and audio slots; flat outlined art style in briefs and placeholders; coral home color and per-game bow-tie colors (packages/ui/src/brand.ts, DRAFT hexes); Etty hook (VoiceHost in packages/ui/src/voice/lines.ts); avatar stand-in swap; no-tracking test for every page we serve. Still to come: anything else in the full BRAND UPDATE block.
 7. **Most Likely To, Guesstimate, Finish the Verse, Who Said It?, Bible Timeline.**
 8. **PartyKart expansion**: 8a kart feel (split cam, rails, bumping, drift, new items; built), 8b: 4 more tracks, Balloon Pop arena, Coin rush, kart bodies, unlocks and lap records (built).
-9. **Accounts + Stripe host pass + content admin + Astro site.** Plus Etsy access codes: a code-redeem flow on the host account (no player accounts).
-10. **After launch**: auto 9:16 replay clips, AI-personalized prompts (family games only), camera/mic rounds, Spanish, church mode (50 players), Cast receiver.
+9. **V1 polish** (owner, after Phase 8): the owner's art, audio and soundtracks go in; no new features. Started: game tiles, logo badge, Sunny Studio lobby, Good Company name.
+10. **Accounts + Stripe host pass + content admin + Astro site.** Plus Etsy access codes: a code-redeem flow on the host account (no player accounts).
+11. **After launch**: auto 9:16 replay clips, AI-personalized prompts (family games only), camera/mic rounds, Spanish, church mode (50 players), Cast receiver.
 
 In parallel: Bible review sheet batches; asset manifest for the owner's art.
 
