@@ -7,6 +7,7 @@
 import * as famSample from './sample/family.ts';
 import * as bibleSample from './sample/bible.ts';
 import * as verseSample from './sample/verses.ts';
+import * as quoteSample from './sample/quotes.ts';
 import { lobby as lobbySample, lobbyNumbers as lobbyNumberSample } from './sample/lobby.ts';
 
 export type Status = 'draft' | 'approved' | 'fix' | 'cut';
@@ -56,6 +57,13 @@ export type VerseText = Partial<Record<Translation, string>>;
  * `blank` (Kids): a word in every version, and its stand-in emoji (picture slot pic.word.<word>).
  */
 export interface VerseItem { ref: string; book: string; text: VerseText; blank?: [string, string] }
+/**
+ * Who Said It? (Phase 7d). `speaker` and `wrong` are speaker ids (SPEAKERS: names players see; portrait slot
+ * bible.portrait.<id>). `to`/`toWrong`: who it was said to (the "to whom" bonus), when there is one listener.
+ * `quote`: the spoken words in each version. `context`: our own one-line setting for the reveal.
+ */
+export interface QuoteItem { ref: string; speaker: string; wrong: string[]; to?: string; toWrong?: string[]; context: string; quote: VerseText }
+export const SPEAKERS = quoteSample.SPEAKERS;
 export interface MemoryVerse { ref: string; text: VerseText; bonus: QuizItem }
 export interface DecoyItem {
   q: string; a: string; alt?: string[];
@@ -104,6 +112,11 @@ function wrap<P>(game: string, pack: string, ageTier: AgeTier, list: readonly P[
 const tiered = <P>(game: string, pack: string, t: Tiered<P>) =>
   [...wrap(game, pack, 'easy', t.easy), ...wrap(game, pack, 'medium', t.medium), ...wrap(game, pack, 'hard', t.hard)];
 
+const toQuote = (q: quoteSample.QuoteSample): QuoteItem => ({
+  ref: q.ref, speaker: q.speaker, wrong: [...q.wrong], ...(q.to ? { to: q.to, toWrong: [...q.toWrong!] } : {}), context: q.context,
+  quote: { FE: quoteSample.fe(q.WEB), ASV: q.ASV, WEB: q.WEB, KJV: q.KJV },
+});
+
 const toVerse = (v: verseSample.VerseSample): VerseItem => ({
   ref: v.ref, book: v.book, text: { FE: verseSample.fe(v.WEB), ASV: v.ASV, WEB: v.WEB, KJV: v.KJV }, ...(v.blank ? { blank: v.blank } : {}),
 });
@@ -122,7 +135,8 @@ export const LIBRARY = {
   verses: tiered<VerseItem>('finish-verse', 'sample', {
     easy: verseSample.easy.map(toVerse), medium: verseSample.medium.map(toVerse), hard: verseSample.hard.map(toVerse),
   }),
-  whoSaid: wrap<QuizItem>('who-said-it', 'sample', 'all', bibleSample.whoSaid),
+  /** Who Said It? (Phase 7d DRAFT): Kids, Teens and Adults quotes in Family Edition, ASV, WEB and KJV. */
+  whoSaid: tiered<QuoteItem>('who-said-it', 'sample', { easy: quoteSample.easy.map(toQuote), medium: quoteSample.medium.map(toQuote), hard: quoteSample.hard.map(toQuote) }),
   spotReal: wrap<DecoyItem>('spot-the-real-one', 'sample', 'all', bibleSample.spotReal),
   bibleSketch: wrap<SketchWord>('bible-sketch', 'sample', 'all', bibleSample.sketch),
   /** Story chains for Bible Sketch: none yet (the owner writes and approves them). */
@@ -169,7 +183,7 @@ export function loadContent(o: LoadOptions) {
     bible: {
       trivia: pickTiered(L.bibleTrivia, o),
       verses: pickTiered(L.verses, o),
-      whoSaid: pick(L.whoSaid, o),
+      whoSaid: pickTiered(L.whoSaid, o),
       decoy: pick(L.spotReal, o),
       sketch: pick(L.bibleSketch, o),
       chains: pick(L.bibleChains, o),

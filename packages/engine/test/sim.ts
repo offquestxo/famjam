@@ -64,7 +64,8 @@ export class Sim {
     if (!bot.view) return false;
     const v = bot.view.view;
     const key = [bot.view.gameKey, v.type, v.phase, v.round, v.qn, v.role].join('|');
-    const vkey = v.type === 'verse' ? `|${v.step}|${v.answered}|${!!v.books}` : ''; // speed-round steps and the book pick
+    const vkey = v.type === 'verse' ? `|${v.step}|${v.answered}|${!!v.books}` // speed-round steps and the book pick
+      : v.type === 'whosaid' ? `|${v.answered}|${!!v.whom}` : ''; // the "to whom" pick
     if (bot.acted === key + vkey) return false;
     const rnd = <T>(a: T[]) => a[Math.floor(this.rand() * a.length)];
     const act = (msg: any) => { bot.acted = key + vkey; this.send({ t: 'act', now: this.now, pid: bot.pid, msg }); return true; };
@@ -113,6 +114,13 @@ export class Sim {
         if (v.phase === 'question' && !v.waiting) {
           if (v.books) return act({ t: 'book', choice: Math.floor(this.rand() * v.books.length) });
           if (!v.answered) return act(v.tiles ? { t: 'tiles', order: v.tiles.map((_: unknown, i: number) => i) } : { t: 'answer', choice: Math.floor(this.rand() * v.options.length) });
+        }
+        break;
+      case 'whosaid':
+        if (v.phase === 'stake' && v.stake == null) return act({ t: 'stake', n: Math.floor(this.rand() * (v.max + 1)) });
+        if (v.phase === 'question' && !v.waiting) {
+          if (v.whom) return act({ t: 'whom', choice: Math.floor(this.rand() * v.whom.length) });
+          if (!v.answered) return act({ t: 'answer', choice: Math.floor(this.rand() * v.options.length) });
         }
         break;
       case 'guesstimate':

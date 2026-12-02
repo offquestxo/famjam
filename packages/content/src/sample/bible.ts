@@ -54,29 +54,7 @@ export const trivia = {
 
 // Finish the Verse samples live in verses.ts (Phase 7c: four versions per verse).
 
-// Who Said It? (KJV quotations)
-export const whoSaid = [
-  { q: '"Am I my brother\'s keeper?"', a: 'Cain', w: ['Abel', 'Esau', 'Joseph'], ref: 'Genesis 4:9' },
-  { q: '"Here am I; send me."', a: 'Isaiah', w: ['Jeremiah', 'Jonah', 'Moses'], ref: 'Isaiah 6:8' },
-  { q: '"Whither thou goest, I will go."', a: 'Ruth', w: ['Naomi', 'Esther', 'Rebekah'], ref: 'Ruth 1:16' },
-  { q: '"As for me and my house, we will serve the LORD."', a: 'Joshua', w: ['Moses', 'Caleb', 'David'], ref: 'Joshua 24:15' },
-  { q: '"Speak; for thy servant heareth."', a: 'Samuel', w: ['Eli', 'Elijah', 'Saul'], ref: '1 Samuel 3:10' },
-  { q: '"The LORD gave, and the LORD hath taken away; blessed be the name of the LORD."', a: 'Job', w: ['David', 'Solomon', 'Jeremiah'], ref: 'Job 1:21' },
-  { q: '"Who knoweth whether thou art come to the kingdom for such a time as this?"', a: 'Mordecai', w: ['Esther', 'Haman', 'Nehemiah'], ref: 'Esther 4:14' },
-  { q: '"If I perish, I perish."', a: 'Esther', w: ['Ruth', 'Deborah', 'Jonah'], ref: 'Esther 4:16' },
-  { q: '"Thou art the Christ, the Son of the living God."', a: 'Peter', w: ['John', 'Andrew', 'Thomas'], ref: 'Matthew 16:16' },
-  { q: '"Except I shall see in his hands the print of the nails… I will not believe."', a: 'Thomas', w: ['Peter', 'Philip', 'Judas'], ref: 'John 20:25' },
-  { q: '"What is truth?"', a: 'Pontius Pilate', w: ['Herod', 'Caiaphas', 'Nicodemus'], ref: 'John 18:38' },
-  { q: '"I have fought a good fight, I have finished my course, I have kept the faith."', a: 'Paul', w: ['Peter', 'Timothy', 'Stephen'], ref: '2 Timothy 4:7' },
-  { q: '"Behold the Lamb of God, which taketh away the sin of the world."', a: 'John the Baptist', w: ['Peter', 'Simeon', 'Isaiah'], ref: 'John 1:29' },
-  { q: '"Behold the handmaid of the Lord; be it unto me according to thy word."', a: 'Mary', w: ['Elisabeth', 'Hannah', 'Martha'], ref: 'Luke 1:38' },
-  { q: '"The serpent beguiled me, and I did eat."', a: 'Eve', w: ['Adam', 'Sarah', 'Lot\'s wife'], ref: 'Genesis 3:13' },
-  { q: '"Lord, I am not worthy that thou shouldest come under my roof."', a: 'A Roman centurion', w: ['Zacchaeus', 'Nicodemus', 'Jairus'], ref: 'Matthew 8:8' },
-  { q: '"Lord, remember me when thou comest into thy kingdom."', a: 'The thief on the cross', w: ['Peter', 'Joseph of Arimathea', 'Mary Magdalene'], ref: 'Luke 23:42' },
-  { q: '"Who is this uncircumcised Philistine, that he should defy the armies of the living God?"', a: 'David', w: ['Saul', 'Jonathan', 'Samuel'], ref: '1 Samuel 17:26' },
-  { q: '"Almost thou persuadest me to be a Christian."', a: 'King Agrippa', w: ['Felix', 'Festus', 'Pilate'], ref: 'Acts 26:28' },
-  { q: '"Lord, I believe; help thou mine unbelief."', a: 'A father whose son needed healing', w: ['Thomas', 'Peter', 'Nicodemus'], ref: 'Mark 9:24' },
-];
+// Who Said It? quotes moved to quotes.ts (Phase 7d: four versions, age groups, speakers).
 
 // Spot the Real One prompts. alt = other accepted forms of the true answer.
 export const spotReal = [

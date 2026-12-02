@@ -2,13 +2,13 @@
 // values for now; HANDOFF.md's per-game numbers arrive with each game's own phase.
 import { loadContent, packsOf, type Content } from '@famjam/content';
 import type { GameEngine } from './types.ts';
-import { makeQuiz } from './games/quiz.ts';
 import { makeTrivia, type TriviaCat } from './games/trivia.ts';
 import { makeDecoy } from './games/decoy.ts';
 import { makeDoodle } from './games/doodle.ts';
 import { makeSketch } from './games/sketch.ts';
 import { makeTimeline } from './games/timeline.ts';
 import { makeMostLikely } from './games/mostlikely.ts';
+import { makeWhoSaid } from './games/whosaid.ts';
 import { makeVerse } from './games/verse.ts';
 import { makeGuesstimate } from './games/guesstimate.ts';
 import { makeKart } from './games/kart.ts';
@@ -63,7 +63,12 @@ export const AWARDS: Record<string, AwardDef[]> = {
     { title: 'Faithful Servant', desc: 'Answered the most questions', stat: 'answered', best: 'max' },
   ],
   'finish-verse': [A.correct('Hidden in My Heart'), { title: 'Chapter & Verse', desc: 'Named the most books', stat: 'books', best: 'max' }, A.fast('Quick Draw Scribe')],
-  'who-said-it': [A.correct('Voice Recognizer'), A.fast('Swift Witness')],
+  'who-said-it': [
+    A.correct('Voice Recognizer'),
+    { title: 'Eyewitness', desc: 'Knew who it was said to most often', stat: 'whom', best: 'max' },
+    { title: 'Detective', desc: 'Best clue round', stat: 'clue', best: 'max' },
+    A.fast('Swift Witness'),
+  ],
   'spot-the-real-one': [
     { title: 'Discerning Spirit', desc: 'Found the truth most often', stat: 'found', best: 'max' },
     { title: 'Scholar', desc: 'Knew the real answer most often', stat: 'typedTruth', best: 'max' },
@@ -120,8 +125,8 @@ const ENTRIES: Entry[] = [
     make: (c, m) => has(c.bible.trivia.easy) && has(c.bible.trivia.medium) && has(c.bible.trivia.hard) ? makeTrivia({ ...m, cats: BIBLE_CATS, content: c.bible.trivia, memory: c.bible.memory }) : null },
   { key: 'finish-verse', name: 'Finish the Verse', emoji: '📜', category: 'Bible', minPlayers: 1, blurb: 'We start the verse, you finish it. Pick the ending, put the words in order, or name the book.',
     make: (c, m) => has(c.bible.verses.easy) || has(c.bible.verses.medium) || has(c.bible.verses.hard) ? makeVerse({ ...m, content: c.bible.verses }) : null },
-  { key: 'who-said-it', name: 'Who Said It?', emoji: '🗣️', category: 'Bible', minPlayers: 1, blurb: 'Famous Bible quotes. Pick who said them.',
-    make: (c, m) => has(c.bible.whoSaid) ? makeQuiz({ ...m, rounds: 8, time: 20000, content: c.bible.whoSaid }) : null },
+  { key: 'who-said-it', name: 'Who Said It?', emoji: '🗣️', category: 'Bible', minPlayers: 1, blurb: 'Famous Bible quotes. Who said it, to whom, and which one doesn\'t belong?',
+    make: (c, m) => has(c.bible.whoSaid.easy) || has(c.bible.whoSaid.medium) || has(c.bible.whoSaid.hard) ? makeWhoSaid({ ...m, content: c.bible.whoSaid }) : null },
   { key: 'spot-the-real-one', name: 'Spot the Real One', emoji: '🔍', category: 'Bible', minPlayers: 2, blurb: 'Real (and surprising) Bible details with a blank. Write a decoy, then spot the real one.',
     make: (c, m) => has(c.bible.decoy) ? makeDecoy({ ...m, rounds: 6, content: c.bible.decoy, lobbyPrefix: 'lobby/faith/' }) : null },
   { key: 'bible-sketch', name: 'Bible Sketch', emoji: '🕊️', category: 'Bible', minPlayers: 2, blurb: 'Draw Bible stories and objects. Your family guesses on their phones.',
