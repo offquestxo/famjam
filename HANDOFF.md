@@ -164,6 +164,15 @@ Built in Phase 6b from the decisions below. The owner's full BRAND UPDATE block 
   - **Phone:** item roulette spins through the track's items before landing; Triple boost shows ×3; the brake glows with drift sparks; a hint at the countdown explains shove and drift.
   - DRAFT for the owner: the item names per track (Meadow: Goose honk, Dandelion puff, Mushroom bumper; Beach: Conch honk, Sea bubble, Beach ball bumper; Spring, Triple boost / Triple wave, Rocket ride) and the tuning numbers above.
 
+- **Phase 8b decisions (owner approved, built): tracks, modes, customization.**
+  - **Tracks (6):** Meadow Loop (new shortcut), Coconut Cove (a crab walks across the road), Frosty Peaks (ice patches: half grip), Candy Lane (rolling gumdrops), Dusty Dunes (sand patches: slower), Star Loop (low gravity, two ramps and a shortcut with a ramp). Track names are DRAFT. CPUs take shortcuts and steer round patches and movers. The host picks the track in Settings, or **Random** (the default).
+  - **Modes** are a host setting on the single PartyKart tile: **Race** (3 laps), **Battle** (round arena per theme with pillars and item boxes; 3 balloons each, an item hit pops one, out at 0; last kart standing wins, otherwise most balloons at 3 minutes) and **Coin rush** (2 minutes on the track; coins respawn; a hit drops 3; most coins wins). Every mode scores by final place with the Race place table (1000, 800, 650 ...). Announcer: announcer_kart_005 "Two balloons left!", 006 "Last kart standing!", 007 "Thirty seconds of coins left!".
+  - **Garage:** before the start each phone picks a kart body (20 s, or until everyone is ready). 4 bodies with equal stat totals (speed / handling / acceleration): Buggy 3/3/3 and Zippy 2/3/4 open; Drifter 3/4/2 opens after 3 finished races; Rocket 4/2/3 after 1 win. Unlocks live on the phone (localStorage), no accounts. The avatar is the driver; the kart keeps the avatar colour. Art slots `kart.body.<name>` and `kart.body.<n>.card`, `kart.arena.<theme>`, `kart.item.<track>.<item>`.
+  - **Records:** the TV keeps the best lap per track (laps 2+, on that TV) and shows a new record on the podium.
+  - **Awards:** Comeback Kart (renamed from Comeback Kid), Balloon Buster (most pops), Coin Collector (most coins).
+  - **Item names:** trap, bonk and ink names for the new tracks are approved (Snow: Ice slick, Snowball bonk, Frost; Candy: Gum blob, Gumdrop bonk, Chocolate splat; Desert: Tumbleweed, Cactus bonk, Sand cloud; Space: Space goo, Meteor bonk, Nebula). DRAFT for the owner: the other item names per track (packages/kart/src/items.ts) and the tuning numbers (ice grip 0.5, sand 0.72, low gravity 1.7×).
+  - **Not in Phase 8:** music per track, slow-motion replay, WebRTC.
+
 ## 6. Family games
 
 ### Family Trivia
@@ -336,7 +345,7 @@ Launch libraries (~5,000 items; 1,810 Bible items need full owner review):
 6. **Drawing kit** → Doodle Duel, Sketch & Guess, Bible Sketch.
 6b. **Brand update** (owner, after Phase 6; built): Hoot → Ette rename through code, copy, voice IDs and audio slots; flat outlined art style in briefs and placeholders; coral home color and per-game bow-tie colors (packages/ui/src/brand.ts, DRAFT hexes); Etty hook (VoiceHost in packages/ui/src/voice/lines.ts); avatar stand-in swap; no-tracking test for every page we serve. Still to come: anything else in the full BRAND UPDATE block.
 7. **Most Likely To, Guesstimate, Finish the Verse, Who Said It?, Bible Timeline.**
-8. **PartyKart expansion**: 8a kart feel (split cam, rails, bumping, drift, new items; built), then 8b: 4 more tracks, Battle arena, Coin rush, customization, unlockables.
+8. **PartyKart expansion**: 8a kart feel (split cam, rails, bumping, drift, new items; built), 8b: 4 more tracks, Battle arena, Coin rush, kart bodies, unlocks and lap records (built).
 9. **Accounts + Stripe host pass + content admin + Astro site.** Plus Etsy access codes: a code-redeem flow on the host account (no player accounts).
 10. **After launch**: auto 9:16 replay clips, AI-personalized prompts (family games only), camera/mic rounds, Spanish, church mode (50 players), Cast receiver.
 
