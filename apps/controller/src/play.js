@@ -379,18 +379,69 @@ import { startGamepad as startKartPad } from './gamepad.ts';
       screen(resultMsg(v.gained, lines));
     },
 
+    // Guesstimate: a slider (kids: scaled to the answer) and, for Teens and Adults, the keypad.
     guesstimate(v) {
-      if (v.phase === 'intro') return screen(msg('🔢', 'Guesstimate', 'Closest guess wins!'));
-      if (v.phase === 'guess') {
-        if (v.guess != null) return screen(msg('🎯', `You guessed ${Number(v.guess).toLocaleString()}`, 'Waiting for others…'), timerRow(v));
-        screen(`<h2>${esc(v.q)}</h2><input class="field" id="gn" data-keep="num${v.round}" inputmode="numeric" pattern="[0-9]*" placeholder="Your guess" style="font-size:34px;text-align:center">
-          <button class="btn primary" id="gs">Submit guess</button>`, timerRow(v));
-        const send = () => { const n = $app.querySelector('#gn').value.trim(); if (n !== '' && !isNaN(n.replace(/,/g, ''))) act({ t: 'guess', n }); };
-        $app.querySelector('#gs').onclick = send;
-        $app.querySelector('#gn').onkeydown = e => { if (e.key === 'Enter') send(); };
+      const fmt = n => Number(n).toLocaleString();
+      const unit = v.unit ? ' ' + esc(v.unit) : '';
+      if (v.phase === 'intro') return screen(msg('🔢', 'Guesstimate', 'Closest guess scores most!'));
+      if (v.phase === 'stake') {
+        if (v.stake != null) return screen(msg('🎯', `Points set: ${v.stake}`, 'Final question coming up…'), timerHtml(v));
+        const steps = [0, Math.round(v.max / 4), Math.round(v.max / 2), v.max];
+        screen(`<h2>Confidence Round!</h2>
+          <div class="muted">You have ${v.score} points. Put up to ${v.max} on your final guess: within 10% adds them, further off takes them away.</div>
+          <div class="stake"><input type="range" id="wr" min="0" max="${v.max}" step="10" value="${steps[2]}"><b id="wn">${steps[2]}</b></div>
+          <div class="row wq">${steps.map((n, i) => `<button class="btn ghost" data-w="${n}">${i === 3 ? 'All in' : n}</button>`).join('')}</div>
+          <button class="btn primary" id="wb">Confirm my points</button>`, timerHtml(v));
+        const r = $app.querySelector('#wr'), n = $app.querySelector('#wn');
+        r.oninput = () => { n.textContent = r.value; };
+        $app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { r.value = b.dataset.w; n.textContent = r.value; vib(10); });
+        $app.querySelector('#wb').onclick = () => { vib(30); act({ t: 'stake', n: +r.value }); };
         return;
       }
-      screen(resultMsg(v.gained, `Answer: <b>${Number(v.answer).toLocaleString()} ${esc(v.unit)}</b>${v.place ? ` · you placed #${v.place}` : ''}`));
+      const kindPill = { range: '↔️ Range round', over: "⛔ Don't go over", confidence: `🎯 On the line: ${v.stake || 0}` }[v.kind];
+      const hint = v.hint ? `<div class="pill" style="align-self:flex-start">💡 Between ${fmt(v.hint.lo)} and ${fmt(v.hint.hi)}${unit}</div>` : '';
+      if (v.phase === 'guess') {
+        if (v.guess != null) return screen(msg('🎯', v.hi != null ? `Your range: ${fmt(v.guess)}–${fmt(v.hi)}` : `You guessed ${fmt(v.guess)}`, 'Waiting for others…'), timerRow(v));
+        const max = v.slider.max, step = Math.max(1, Math.pow(10, Math.floor(Math.log10(Math.max(1, max / 200)))));
+        const field = (id, label) => `<div class="gs-in">${label ? `<label>${label}</label>` : ''}
+          <input type="range" id="${id}r" data-keep="gsr${id}${v.round}" min="0" max="${max}" step="${step}" value="0">
+          ${v.keypad ? `<input class="field" id="${id}" data-keep="gsn${id}${v.round}" inputmode="numeric" pattern="[0-9]*" placeholder="Type a number" style="font-size:30px;text-align:center">`
+            : `<div class="gs-val" id="${id}v">0</div>`}</div>`;
+        const range = v.kind === 'range';
+        screen(`${kindPill ? `<span class="pill" style="align-self:flex-start">${kindPill}</span>` : ''}<h2>${esc(v.q)}</h2>${hint}
+          ${range ? field('gn', 'Low') + field('gh', 'High') : field('gn', '')}
+          <button class="btn primary" id="gs">${range ? 'Submit my range' : 'Submit guess'}</button>`, timerRow(v));
+        // Slider and keypad stay in step; kids move the slider, so nothing is sent until it moved.
+        const moved = {};
+        for (const id of range ? ['gn', 'gh'] : ['gn']) {
+          const r = $app.querySelector(`#${id}r`), n = $app.querySelector(`#${id}`), shown = $app.querySelector(`#${id}v`);
+          const sync = () => { if (n) n.value = r.value; if (shown) shown.textContent = fmt(r.value); };
+          r.oninput = () => { moved[id] = true; sync(); };
+          if (n) n.oninput = () => { moved[id] = true; const x = Number(n.value.replace(/[, ]/g, '')); if (Number.isFinite(x)) r.value = x; };
+          // render() puts saved values back after this runs: show them once it has.
+          setTimeout(() => { if (shown) shown.textContent = fmt(r.value); }, 0);
+        }
+        const val = id => { const n = $app.querySelector(`#${id}`); return n ? n.value.trim() : $app.querySelector(`#${id}r`).value; };
+        const send = () => {
+          const a = val('gn'), b = range ? val('gh') : null;
+          const ok = x => x !== '' && !isNaN(String(x).replace(/,/g, ''));
+          if (!ok(a) || (range && !ok(b))) return alertMsg(range ? 'Set a low and a high number.' : 'Set your guess first.');
+          const touched = id => moved[id] || $app.querySelector(`#${id}r`).value !== '0';
+          if (!v.keypad && (!touched('gn') || (range && !touched('gh')))) return alertMsg('Slide to your guess first.');
+          vib(30); act(range ? { t: 'guess', n: a, hi: b } : { t: 'guess', n: a });
+        };
+        $app.querySelector('#gs').onclick = send;
+        $app.querySelectorAll('input.field').forEach(i => { i.onkeydown = e => { if (e.key === 'Enter') send(); }; });
+        return;
+      }
+      const r = v.res;
+      const lines = [`Answer: <b>${fmt(v.answer)}${unit}</b>`];
+      if (r) {
+        lines.push(r.hi != null ? `Your range: ${fmt(r.n)}–${fmt(r.hi)} (${r.hit ? 'inside!' : 'missed'})` : `You guessed ${fmt(r.n)}${r.exact ? ' 🎯 exact!' : v.kind === 'over' && !r.hit ? ' (over!)' : ''}`);
+        if (v.kind === 'confidence') lines.push(r.stake > 0 ? `🎯 Within 10%: +${r.stake}` : r.stake < 0 ? `🎯 More than 10% off: ${r.stake}` : '');
+      } else lines.push('No guess this time');
+      if (v.note) lines.push(`💡 ${esc(v.note)}`);
+      screen(r && r.gained < 0 ? msg('😬', `${r.gained} points`, lines.filter(Boolean).join('<br>'), 'result bad') : resultMsg(v.gained, lines.filter(Boolean).join('<br>')));
     },
 
     kart(v) { startGamepad(v); },

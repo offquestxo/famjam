@@ -63,9 +63,11 @@ export async function edgeSuite(s: Server): Promise<[string, boolean][]> {
   const games = await (await fetch(s.url + '/api/games')).json();
   check('game list carries packs', games.every((g: any) => Array.isArray(g.packs)) && games.find((g: any) => g.key === 'mystery-box').packs.includes('sample'));
   const q = b.c.view.view.question;
-  const ans = await b.c.request('lobby', { t: 'answer', text: 'Pizza' });
+  // The first lobby question may be a number question (Guesstimate's room question).
+  const text = q?.num ? '7' : 'Pizza';
+  const ans = await b.c.request('lobby', { t: 'answer', text });
   await until(() => tv2.view.view.answered?.[b.c.pid!] === 1, 3000);
-  check('lobby question answered', !!q && ans.ok === true && tv2.view.view.answered[b.c.pid!] === 1 && !JSON.stringify(tv2.view).includes('Pizza'));
+  check('lobby question answered', !!q && ans.ok === true && tv2.view.view.answered[b.c.pid!] === 1 && !JSON.stringify(tv2.view).includes(text === 'Pizza' ? 'Pizza' : '"a":"7"'));
   let reaction: any = null;
   tv2.on('reaction', d => { reaction = d; });
   b.c.send('react', { e: 1 });

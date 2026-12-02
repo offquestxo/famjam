@@ -31,6 +31,7 @@ kart.track.{name},partykart,1280x720 thumb + glb,glb,6,"PartyKart tracks (Phase 
 pic.question.{content-id},family pictures,1600x900,webp,per item,Family Trivia picture questions,4,One per picture question,
 pic.answer.{content-id}.{1-4},kids picture answers,512x512,png,per item,"Kids picture answers (trivia, Finish the Verse)",4,One per answer option,
 snd.question.{content-id},sounds,"clip, under 10 s",mp3,per item,Trivia sound questions (replay button on TV and phones),4,One per sound question,
+snd.guesstimate.tension,sounds,"loop, 20–30 s",mp3,1,Guesstimate TV: ticking tension music under the guessing,7,A light ticking-clock tension loop that repeats cleanly; a soft synth tick stands in until it exists,
 ette_{nnn},ette voice,clip,wav,per item,"Ette's fixed lines ETTE-### on the TV (lobby and family games: intros, trivia, Mystery Box, final)",5,"One file per line, ETTE-001 is ette_001.wav; names and text in art/VOICE_LINES.csv. A stand-in text-to-speech voice reads any line without a file",
 ette_b{nnn},ette voice,clip,wav,per item,Ette's Bible-game lines ETTEB-### (Bible outfit),5,"One file per line, ETTEB-001 is ette_b001.wav; names and text in art/VOICE_LINES.csv. A stand-in text-to-speech voice reads any line without a file",
 announcer_kart_{n},announcer voice,clip,wav,per item,"PartyKart race announcer (countdown, final lap, winner, results)",5,"Same actor as Ette, separate files: announcer_kart_001.wav etc., named as in art/VOICE_LINES.csv. A stand-in text-to-speech voice reads any line without a file",

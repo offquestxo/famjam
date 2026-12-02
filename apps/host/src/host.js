@@ -92,6 +92,16 @@ import { startKart } from './kart3d.ts';
     const caps = (v.order || []).filter(o => o.caption && !o.hidden).map(o => [LIVE, `Number ${o.num}: ${o.caption}`]);
     if (caps.length) say(`doodle|${v.round}|vote`, caps);
   }
+  // Guesstimate: Ette reads every question (stand-in voice when the units changed it), announces the
+  // special rounds, and reacts on the reveal to an exact answer or a wild guess.
+  function guessVoice(v) {
+    if (v.phase === 'stake') return say(`guess|${v.round}|stake`, [line('guess.confidence')]);
+    if (v.phase === 'guess') {
+      const pre = v.kind === 'range' ? [line('guess.range')] : v.kind === 'over' ? [line('guess.over')] : v.room ? [line('guess.room')] : [];
+      return say(`guess|${v.round}|guess`, [...pre, v.voice && !v.room ? [FJ.questionLine(v.voice), v.q] : [LIVE, v.q]]);
+    }
+    if (v.phase === 'reveal') say(`guess|${v.round}|reveal`, v.exact ? [line('guess.exact')] : v.wild ? [line('guess.wild')] : []);
+  }
   function decoyVoice(v) {
     if (v.phase === 'write') return say(`decoy|${v.round}|write`, [...(v.final ? [line('decoy.final')] : []), ...(v.voice ? [[FJ.questionLine(v.voice), v.prompt.replace(/_+/g, 'blank')]] : [])]);
     if (v.phase === 'vote') return say(`decoy|${v.round}|vote`, [line('decoy.vote')]);
@@ -126,6 +136,7 @@ import { startKart } from './kart3d.ts';
     if (state.state !== 'game') { $header.innerHTML = ''; $main.innerHTML = ''; $footer.innerHTML = ''; return; }
     renderFooter(v);
     const r = R[v.type] || R.unknown;
+    FJ.__lastView = v; // read by test scripts
     r(v);
     introVoice(v);
   }
@@ -155,6 +166,46 @@ import { startKart } from './kart3d.ts';
   function introHtml(v, how) {
     return `<div class="intro center" style="gap:18px"><div class="ge">${esc(v.emoji)}</div><div class="huge">${esc(v.title)}</div>
       <div class="big muted" style="max-width:1100px;font-weight:500">${esc(v.blurb || '')}</div>${how ? `<div class="pill" style="font-size:22px;padding:10px 20px">${how}</div>` : ''}</div>`;
+  }
+
+  // Guesstimate helpers.
+  const GS_KIND = { range: '↔️ Range round', over: '⛔ Don\'t go over', confidence: '🎯 Confidence Round' };
+  let gsCheer = -1, gsTension = null;
+  /** Ticking tension under the guessing: the owner's loop (snd.guesstimate.tension) or a soft stand-in tick. */
+  function guessTension(v) {
+    const on = v.phase === 'guess';
+    if (on && !gsTension) {
+      const url = FJ.slotUrl && FJ.slotUrl('snd.guesstimate.tension');
+      if (url) { const a = new Audio(url); a.loop = true; a.volume = 0.5; if (!FJ.muted) a.play().catch(() => {}); gsTension = { stop: () => a.pause() }; }
+      else { const t = setInterval(() => FJ.sfx('tock'), 1000); gsTension = { stop: () => clearInterval(t) }; }
+    } else if (!on && gsTension) { gsTension.stop(); gsTension = null; }
+  }
+  /**
+   * The reveal's number line: from the lowest to the highest value shown (guesses beyond a fifth or
+   * 5× the answer sit at the edge with an arrow). Avatars drop in one by one, then the flag lands.
+   */
+  function numberLine(v) {
+    const a = v.answer, vals = [a];
+    for (const r of v.ranked) { vals.push(r.n); if (r.hi != null) vals.push(r.hi); }
+    const cap = x => (a > 0 ? Math.min(Math.max(x, a / 5), a * 5) : x);
+    let lo = Math.min(...vals.map(cap)), hi = Math.max(...vals.map(cap));
+    if (hi === lo) { lo -= 1; hi += 1; }
+    const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+    const at = x => Math.max(0, Math.min(100, (x - lo) / (hi - lo) * 100));
+    // Stack avatars that would overlap into rows.
+    const pins = v.ranked.map(r => ({ r, x: at(r.hi != null ? (r.n + r.hi) / 2 : r.n) })).sort((p, q) => p.x - q.x);
+    const lastX = [], gap = v.kind === 'range' ? 15 : 7; // range labels are wider
+    for (const p of pins) { let row = 0; while (lastX[row] != null && p.x - lastX[row] < gap) row++; lastX[row] = p.x; p.row = row; }
+    const fmt = n => Number(n).toLocaleString();
+    const pinHtml = pins.map((p, i) => {
+      const r = p.r, out = r.n > a * 5 || (a > 0 && r.n < a / 5) ? (r.n > a ? ' ▶' : '◀ ') : '';
+      const band = r.hi != null ? `<div class="gs-band" style="left:${at(r.n)}%;width:${Math.max(0.6, at(r.hi) - at(r.n))}%;bottom:${18 + p.row * 64}px;background:${esc(r.color)};animation-delay:${i * 0.15}s"></div>` : '';
+      return `${band}<div class="gs-pin" style="left:${p.x}%;bottom:${18 + p.row * 64}px;animation-delay:${i * 0.15}s">${avatar(r)}<b>${out && r.n < a ? out : ''}${fmt(r.n)}${r.hi != null ? '–' + fmt(r.hi) : ''}${out && r.n > a ? out : ''}</b></div>`;
+    }).join('');
+    const rows = Math.max(1, lastX.length);
+    return `<div class="gs-line" style="height:${70 + rows * 64}px">${pinHtml}<div class="gs-axis"></div>
+      <div class="gs-tick" style="left:0">${fmt(Math.round(lo))}</div><div class="gs-tick" style="left:100%">${fmt(Math.round(hi))}</div>
+      <div class="gs-flag" style="left:${at(a)}%;animation-delay:${pins.length * 0.15 + 0.3}s"><span>🚩</span></div></div>`;
   }
 
   // Most Likely To: the picked player(s) in the spotlight, wearing the prompt's themed accessory.
@@ -390,13 +441,36 @@ import { startKart } from './kart3d.ts';
     },
 
     guesstimate(v) {
-      header(v);
-      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '🔢 Type a number · 🎯 Closest gets 1000 · exact = +500 bonus'); return; }
+      header(v, v.kind && v.kind !== 'normal' && v.phase !== 'intro' ? `<span class="pill gs-kind">${esc(GS_KIND[v.kind])}</span>` : '');
+      guessVoice(v); guessTension(v);
+      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '🔢 Closest guess scores most · 🎯 exact = +500 bonus'); return; }
+      if (v.phase === 'stake') {
+        $main.innerHTML = `<div class="center grow" style="gap:26px"><div class="ge" style="font-size:110px">🎯</div><div class="huge">Confidence Round!</div>
+          <div class="big muted">Choose your points on your phone. Within 10% adds them, further off takes them away.</div>
+          <div class="donechips">${v.staking.map(p => avatar(p, p.done ? '' : 'no')).join('')}</div></div>`;
+        return;
+      }
+      const room = v.room ? `<div class="pill">🏠 About this room: from ${v.room} players' lobby answers</div>` : '';
       const q = `<div class="prompt">${esc(v.q)}</div>`;
-      if (v.phase === 'guess') { $main.innerHTML = `<div class="center grow" style="gap:30px">${q}<div class="big muted" style="font-size:26px">Enter your guess on your device</div>${doneChips(v)}</div>`; return; }
+      const fmt = n => Number(n).toLocaleString();
+      if (v.phase === 'guess') {
+        const how = { range: 'Give a low and a high number: a tighter range scores more', over: 'Closest without going over scores 1000', confidence: 'Within 10% wins your points' }[v.kind] || '';
+        $main.innerHTML = `<div class="center grow" style="gap:26px">${room}${q}${how ? `<div class="big muted" style="font-size:26px">${esc(how)}</div>` : ''}
+          ${v.hint ? `<div class="gs-hint">💡 Hint: between ${fmt(v.hint.lo)} and ${fmt(v.hint.hi)}${v.unit ? ' ' + esc(v.unit) : ''}</div>` : '<div class="big muted" style="font-size:24px">Guess on your phone</div>'}${doneChips(v)}</div>`;
+        return;
+      }
+      // Reveal: avatars drop onto a number line, then the answer flag lands.
       const gains = Object.fromEntries(v.ranked.map(r => [r.id, r.gained]));
-      $main.innerHTML = `<div class="split"><div class="center" style="gap:20px">${q}<div class="huge" style="color:var(--gold)">${Number(v.answer).toLocaleString()} <span style="font-size:.4em">${esc(v.unit)}</span></div>
-        <div class="bars">${v.ranked.map((r, i) => `<div class="brow" style="font-size:24px;animation:pop .3s ${i * 100}ms backwards"><span style="width:34px">${['🥇', '🥈', '🥉'][r.place] || r.place + 1}</span>${avatar(r)}<span>${esc(r.name)}</span><span class="grow"></span><span>${Number(r.n).toLocaleString()}</span>${r.gained ? `<span class="gain">+${r.gained}</span>` : ''}</div>`).join('')}</div></div>${boardHtml(v.board, 'Leaderboard', gains)}</div>`;
+      const rows = v.ranked.map((r, i) => {
+        const guess = r.hi != null ? `${fmt(r.n)}–${fmt(r.hi)}` : fmt(r.n);
+        const tag = r.exact ? '🎯 Exact!' : v.kind === 'over' && r.n > v.answer ? 'Over!' : v.kind === 'range' ? (r.hit ? 'Inside' : 'Missed') : '';
+        const stake = v.kind === 'confidence' && r.stake ? `<span class="${r.stake > 0 ? 'gain' : 'loss'}">${r.stake > 0 ? '+' : ''}${r.stake} 🎯</span>` : '';
+        return `<div class="brow" style="font-size:22px;animation:pop .3s ${1.6 + i * 0.1}s backwards">${avatar(r)}<span>${esc(r.name)}</span><span class="muted">${guess}</span>${tag ? `<span class="pill">${tag}</span>` : ''}<span class="grow"></span>${stake}<span class="gain">+${r.pts}</span></div>`;
+      }).join('');
+      $main.innerHTML = `<div class="split"><div class="center" style="gap:16px">${room}${q}
+        <div class="huge gs-answer">${fmt(v.answer)} <span style="font-size:.4em">${esc(v.unit)}</span></div>
+        ${numberLine(v)}${v.note ? `<div class="gs-note">💡 ${esc(v.note)}</div>` : ''}<div class="bars" style="width:100%">${rows}</div></div>${boardHtml(v.board, 'Leaderboard', gains)}</div>`;
+      if (v.exact && gsCheer !== v.round) { gsCheer = v.round; setTimeout(confetti, 1600); }
     },
 
     kart(v) {

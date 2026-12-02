@@ -257,3 +257,24 @@ input { font-family: inherit; }
 .mlpicked { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
 .mlnums { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 10px; }
 .mlnums button { height: 64px; border-radius: 14px; background: var(--card2); font-size: 28px; font-weight: 700; }
+
+/* Guesstimate (Phase 7b): number line on the TV, avatars drop in, the answer flag lands. */
+.gs-hint { font-size: 30px; font-weight: 700; padding: 12px 26px; border-radius: 999px; background: rgba(34,197,94,.18); border: 2px solid #22C55E; animation: pop .4s; }
+.gs-answer { color: var(--gold); animation: pop .4s 1.2s backwards; }
+.gs-note { font-size: 24px; opacity: .9; max-width: 900px; text-align: center; }
+.gs-line { position: relative; width: 92%; margin: 6px auto 0; }
+.gs-axis { position: absolute; left: 0; right: 0; bottom: 12px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.55); }
+.gs-tick { position: absolute; bottom: -18px; transform: translateX(-50%); font-size: 16px; opacity: .7; }
+.gs-pin { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; animation: gs-drop .55s cubic-bezier(.3,1.5,.6,1) backwards; }
+.gs-pin b { font-size: 15px; white-space: nowrap; background: rgba(0,0,0,.45); padding: 1px 6px; border-radius: 8px; }
+.gs-band { position: absolute; height: 8px; border-radius: 4px; opacity: .55; animation: pop .4s backwards; }
+.gs-flag { position: absolute; bottom: 6px; transform: translateX(-12%); display: flex; flex-direction: column; align-items: flex-start; z-index: 2; animation: gs-flag .6s cubic-bezier(.3,1.6,.6,1) backwards; }
+.gs-flag span { font-size: 64px; line-height: 1; }
+.gs-flag b { font-size: 20px; color: var(--gold); }
+@keyframes gs-drop { from { transform: translateX(-50%) translateY(-260px); opacity: 0; } }
+@keyframes gs-flag { from { transform: translateX(-12%) translateY(-320px) rotate(-20deg); opacity: 0; } }
+.loss { color: #f87171; font-weight: 700; }
+.gs-in { display: flex; flex-direction: column; gap: 10px; }
+.gs-in label { font-weight: 700; opacity: .85; }
+.gs-in input[type=range] { width: 100%; }
+.gs-val { font-size: 40px; font-weight: 800; text-align: center; }

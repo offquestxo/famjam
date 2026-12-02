@@ -57,6 +57,13 @@ const ETTE_FAMILY: HostLine[] = [
   { id: 'ETTE-015', key: 'decoy.final', text: 'Final round! Everything counts triple.', when: 'Mystery Box / Spot the Real One: final round starts', was: 'owl_decoy_003' },
   { id: 'ETTE-016', key: 'final.winner', text: 'We have a winner! Well played, everyone.', when: 'Final results', was: 'owl_final_001' },
   { id: 'ETTE-017', key: 'final.teams', text: 'What a team effort! Well played, everyone.', when: 'Final results with teams', was: 'owl_final_002' },
+  // Phase 7b: Guesstimate (DRAFT wording for the owner).
+  { id: 'ETTE-018', key: 'guess.range', text: 'Range round! Give a low and a high number. The tighter your range, the more points.', when: 'Guesstimate: range round starts' },
+  { id: 'ETTE-019', key: 'guess.over', text: 'Careful now: don\'t go over! Get as close as you can without going above.', when: 'Guesstimate: don\'t go over round starts' },
+  { id: 'ETTE-020', key: 'guess.room', text: 'This one is all about the people in this room!', when: 'Guesstimate: the question about the room (from lobby answers)' },
+  { id: 'ETTE-021', key: 'guess.exact', text: 'Spot on! That is exactly right!', when: 'Guesstimate: someone guessed the exact answer' },
+  { id: 'ETTE-022', key: 'guess.wild', text: 'Whoa! Somebody\'s guess was out of this world!', when: 'Guesstimate: a wild guess (over 5 times or under a fifth of the answer)' },
+  { id: 'ETTE-023', key: 'guess.confidence', text: 'Confidence Round! How many points will you put on your final guess?', when: 'Guesstimate: Confidence Round' },
 ];
 const ETTE_BIBLE: HostLine[] = [
   { id: 'ETTEB-001', key: 'intro.bible-trivia', text: 'Let\'s play Bible Trivia!', when: 'Bible Trivia intro', was: 'owl_intro_bible-trivia_001' },

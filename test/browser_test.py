@@ -40,6 +40,8 @@ async def phone_bot(page, name, stop):
                 await page.fill('#gt', random.choice(['cat', 'house', 'tree'])); await page.click('#gs'); await asyncio.sleep(0.8)
             elif await page.locator('.mlnums [data-n]').count():  # Most Likely To: predict your votes
                 await page.locator('.mlnums [data-n]').nth(random.randrange(await page.locator('.mlnums [data-n]').count())).click()
+            elif await page.locator('#wb').count():  # Confidence Round (Trivia, Guesstimate): choose points
+                await page.click('#wb')
             elif await page.locator('[data-w]').count():  # Most Likely To: Who wrote this?
                 await page.locator('[data-w]').first.click()
             elif await page.locator('[data-p]:not([disabled])').count():
@@ -48,8 +50,15 @@ async def phone_bot(page, name, stop):
                 await page.locator('.tlbtn[data-id]:not(.on)').first.click()
             elif await page.locator('#ts:not([disabled])').count():
                 await page.click('#ts')
-            elif await page.locator('#gn').count():
-                await page.fill('#gn', str(random.randrange(5, 3000))); await page.click('#gs')
+            elif await page.locator('#gs').count() and await page.locator('#gnr').count():  # Guesstimate
+                if await page.locator('#gn').count():
+                    n = random.randrange(5, 3000); await page.fill('#gn', str(n))
+                    if await page.locator('#gh').count(): await page.fill('#gh', str(n + random.randrange(1, 900)))
+                else:  # kids: slide
+                    for sel, lo, hi in [('#gnr', 1, 50), ('#ghr', 50, 100)]:
+                        if await page.locator(sel).count():
+                            await page.eval_on_selector(sel, "(r, x) => { r.value = Math.round(r.max * x / 100); r.dispatchEvent(new Event('input')); }", random.randrange(lo, hi))
+                await page.click('#gs')
             elif await page.locator('.kp').count():
                 await asyncio.sleep(1)  # PartyKart: the TV runs with ?autopilot=1, idle karts drive themselves (test/kart_test.py covers the gamepad)
         except Exception as e:

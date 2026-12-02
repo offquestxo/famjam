@@ -41,7 +41,7 @@
   FJ.unlockAudio = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { /* no audio */ } };
   FJ.sfx = (kind) => {
     if (!ac || FJ.muted) return;
-    const notes = { tick: [[880, 0.05]], ding: [[660, 0.12], [990, 0.25]], join: [[520, 0.08], [780, 0.12]], go: [[440, .15], [660, .15], [880, .3]], buzz: [[160, 0.3]], win: [[523, .15], [659, .15], [784, .15], [1046, .4]] }[kind] || [];
+    const notes = { tick: [[880, 0.05]], ding: [[660, 0.12], [990, 0.25]], join: [[520, 0.08], [780, 0.12]], go: [[440, .15], [660, .15], [880, .3]], buzz: [[160, 0.3]], tock: [[330, 0.03]], win: [[523, .15], [659, .15], [784, .15], [1046, .4]] }[kind] || [];
     let t = ac.currentTime;
     for (const [f, d] of notes) {
       const o = ac.createOscillator(), g = ac.createGain();
