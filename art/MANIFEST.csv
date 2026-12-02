@@ -1,5 +1,6 @@
 key,group,size,format,count,usedIn,phase,brief,prompt
-logo,brand,1200x400,png,1,"TV lobby, phone join screen",2,"FamJam wordmark (working name), transparent background",
+logo,brand,1200x400,png,1,"Landing page, phone join screen",2,"Good Company horizontal logo lockup (file: logo_lockup_h.png), transparent background",
+logo.badge,brand,1024x1024,png,1,TV lobby top left,9,"Good Company round badge with Ette (file: logo_badge.png), transparent background",
 bg.family.light,backgrounds,1920x1080,webp,1,TV menus and lobby (family light theme),2,"Soft lavender ground, a few big flat cartoon shapes, lots of calm space for white cards",
 bg.family.stage,backgrounds,1920x1080,webp,1,TV in-game (family stage theme),2,"Deep purple/blue stage, flat cartoon spotlights and shapes, room for answer cards",
 bg.bible,backgrounds,1920x1080,webp,1,TV menus and games (Bible theme),2,"Warm parchment, flat cartoon shapes with a thick #111111 outline",
@@ -22,7 +23,7 @@ ette.bible.gasp,ette,1024x1024,png,1,Bible games,2,"Ette in his Bible outfit, ga
 ette.bible.sad,ette,1024x1024,png,1,Bible games,2,"Ette in his Bible outfit, sad pose, flat cartoon, thick #111111 outline, coral bow tie #F4533F (the game recolours it), transparent background",
 ette.bible.point,ette,1024x1024,png,1,Bible games,2,"Ette in his Bible outfit, point pose, flat cartoon, thick #111111 outline, coral bow tie #F4533F (the game recolours it), transparent background",
 avatar.{01-16},avatars,512x512,png,16,"Phone avatar picker, TV lobby, leaderboards, awards; PartyKart drivers",2,"Animal friend, flat cartoon, thick #111111 outline, head and shoulders, transparent background",see FamJam Avatars doc
-game.{game-key},menus,640x400,webp,13,"TV game picker, phone leader picker",2,"Game tile art, flat cartoon, thick #111111 outline. Keys: party-kart, family-trivia, mystery-box, doodle-duel, sketch-guess, most-likely, guesstimate, bible-trivia, finish-verse, who-said-it, spot-the-real-one, bible-sketch, bible-timeline",
+game.{game-key},menus,1024x1024,png,13,TV game picker,2,"Game tile art, flat cartoon, thick #111111 outline, transparent background. Files: assets/tiles/tile_<game>.png (see SLOT_FILES). Keys: party-kart, family-trivia, mystery-box, doodle-duel, sketch-guess, most-likely, guesstimate, bible-trivia, finish-verse, who-said-it, spot-the-real-one, bible-sketch, bible-timeline",
 award.badge,awards,512x512,png,1,Final screen award cards,2,"Trophy/ribbon badge, flat cartoon, thick #111111 outline, transparent background",
 award.badge.bible,awards,512x512,png,1,Final screen award cards (Bible games),2,"Laurel/scroll badge in gold, flat cartoon, thick #111111 outline, transparent background",
 kart.body.{name},partykart,"model, ~5k tris",glb,5,"PartyKart karts: kart.body.1 Buggy, .2 Zippy, .3 Drifter, .4 Rocket (Phase 8b), kart.body.default for any body without its own",8,"Kart body, stylized 3D (stays 3D for now), nose toward +Z, ~4.5 m long; meshes named *paint* take the racer colour. The driver is the player avatar. Stand-in shapes until these exist",

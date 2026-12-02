@@ -75,7 +75,8 @@ export const GAME_KEYS = [
 
 export const MANIFEST: ArtSlot[] = [
   // Brand and backgrounds
-  s('logo', 'brand', '1200x400', 'png', 1, 'TV lobby, phone join screen', 2, 'FamJam wordmark (working name), transparent background'),
+  s('logo', 'brand', '1200x400', 'png', 1, 'Landing page, phone join screen', 2, 'Good Company horizontal logo lockup (file: logo_lockup_h.png), transparent background'),
+  s('logo.badge', 'brand', '1024x1024', 'png', 1, 'TV lobby top left', 9, 'Good Company round badge with Ette (file: logo_badge.png), transparent background'),
   s('bg.family.light', 'backgrounds', '1920x1080', 'webp', 1, 'TV menus and lobby (family light theme)', 2, 'Soft lavender ground, a few big flat cartoon shapes, lots of calm space for white cards'),
   s('bg.family.stage', 'backgrounds', '1920x1080', 'webp', 1, 'TV in-game (family stage theme)', 2, 'Deep purple/blue stage, flat cartoon spotlights and shapes, room for answer cards'),
   s('bg.bible', 'backgrounds', '1920x1080', 'webp', 1, 'TV menus and games (Bible theme)', 2, 'Warm parchment, flat cartoon shapes with a thick #111111 outline'),
@@ -90,7 +91,7 @@ export const MANIFEST: ArtSlot[] = [
   { ...s('avatar.{01-16}', 'avatars', '512x512', 'png', AVATAR_SLOTS, 'Phone avatar picker, TV lobby, leaderboards, awards; PartyKart drivers', 2, 'Animal friend, flat cartoon, thick #111111 outline, head and shoulders, transparent background'), prompt: 'see FamJam Avatars doc' },
 
   // Menus and awards
-  s('game.{game-key}', 'menus', '640x400', 'webp', GAME_KEYS.length, 'TV game picker, phone leader picker', 2, `Game tile art, flat cartoon, thick #111111 outline. Keys: ${GAME_KEYS.join(', ')}`),
+  s('game.{game-key}', 'menus', '1024x1024', 'png', GAME_KEYS.length, 'TV game picker', 2, `Game tile art, flat cartoon, thick #111111 outline, transparent background. Files: assets/tiles/tile_<game>.png (see SLOT_FILES). Keys: ${GAME_KEYS.join(', ')}`),
   s('award.badge', 'awards', '512x512', 'png', 1, 'Final screen award cards', 2, 'Trophy/ribbon badge, flat cartoon, thick #111111 outline, transparent background'),
   s('award.badge.bible', 'awards', '512x512', 'png', 1, 'Final screen award cards (Bible games)', 2, 'Laurel/scroll badge in gold, flat cartoon, thick #111111 outline, transparent background'),
 
@@ -121,6 +122,29 @@ export const MANIFEST: ArtSlot[] = [
   s('bible.scene.{content-id}', 'scenes', '1600x900', 'webp', 0, 'Who Said It? / Spot the Real One reveals', 7, 'Scene illustration, flat cartoon, thick #111111 outline'),
   s('bible.timeline.{content-id}.{n}', 'timeline cards', '600x400', 'webp', 0, 'Bible Timeline event cards', 7, 'Event card, flat cartoon, thick #111111 outline'),
 ];
+
+/**
+ * Slots whose file keeps the owner's own name instead of the slot key (owner, Phase 9: "keep the file
+ * names as they are"). The file can live in art/ or assets/ (any subfolder); the slot key still wins
+ * if a file named by key exists.
+ */
+export const SLOT_FILES: Record<string, string> = {
+  'game.family-trivia': 'tile_trivia',
+  'game.mystery-box': 'tile_mysterybox',
+  'game.doodle-duel': 'tile_doodleduel',
+  'game.sketch-guess': 'tile_sketch',
+  'game.most-likely': 'tile_mostlikely',
+  'game.guesstimate': 'tile_guesstimate',
+  'game.party-kart': 'tile_partykart',
+  'game.bible-trivia': 'tile_whowrote',
+  'game.finish-verse': 'tile_finishverse',
+  'game.who-said-it': 'tile_whosaid',
+  'game.spot-the-real-one': 'tile_spotreal',
+  'game.bible-sketch': 'tile_biblesketch',
+  'game.bible-timeline': 'tile_timeline',
+  logo: 'logo_lockup_h',
+  'logo.badge': 'logo_badge',
+};
 
 /** Every concrete key the Phase 2 screens ask for (used by the placeholder check). */
 export const PHASE2_KEYS = [
