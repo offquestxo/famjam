@@ -33,8 +33,8 @@ export interface Pose { x: number; z: number; tx: number; tz: number; nx: number
 export const ROAD_W = 14;
 /** Curb outer edge: past this the kart is on grass and slows down. */
 export const CURB = ROAD_W / 2 + 1.3;
-/** Invisible wall: karts bounce off here. */
-export const WALL = ROAD_W / 2 + 4.5;
+/** Rails (owner, Phase 8a): visible, about 1 m past the curb. Karts slide along them. */
+export const WALL = CURB + 1.0;
 export const BOX_LANES = [-4.5, 0, 4.5];
 export const PAD_HALF = 2.5;
 

@@ -10,7 +10,7 @@
 // step() mutates the state it is given (it runs 60 times a second on the TV) and
 // appends what happened to state.events; the caller drains them.
 import { getTrack, gap, pose, BOX_LANES, CURB, PAD_HALF, WALL, type Track, type TrackId } from './track.ts';
-import { rollItem, type ItemKind } from './items.ts';
+import { ITEM_CHARGES, rollItem, type ItemKind } from './items.ts';
 
 export const DT = 1 / 60;
 export const COUNTDOWN = 3;
@@ -22,6 +22,15 @@ export const AIR_T = 0.75;
 const SPIN_T = 1.2, INVULN_T = 1.6, SHIELD_T = 8, INK_T = 4, ROLL_T = 1.0, BOX_RESPAWN = 2.5;
 const TRAP_LIFE = 45, MAX_TRAPS = 14, SHOT_SPEED = VMAX * 1.55, SHOT_LIFE = 6;
 const FINISH_GRACE = 15, MAX_RACE = 240, KART_LEN = 2.8, KART_W = 2.3;
+// Phase 8a (owner approved): rails, unstick, bumping, shove, drift and the new items.
+/** Rail scrape keeps this much speed; a kart crawling with gas held this long gets put back on the road. */
+const RAIL_KEEP = 0.9, STUCK_V = 3, STUCK_T = 1.5;
+/** Side-shove: a quick double tap left or right. Sideways speed, how long it hits harder, cooldown. */
+export const SHOVE_V = 9, SHOVE_T = 0.35, SHOVE_CD = 2;
+/** Drift: hold brake while steering at speed. Spark levels and their mini-boosts. */
+export const DRIFT_V = 14, DRIFT_L1 = 0.8, DRIFT_L2 = 1.6, MINI_1 = 0.5, MINI_2 = 0.9;
+const HONK_R = 10, HONK_KICK = 12, BUBBLE_T = 1.0, BUBBLE_LIFE = 25, BUMPER_LIFE = 20, BUMPER_KICK = 14;
+export const SPRING_T = 1.3, ROCKET_T = 3, ROCKET_X = 1.6;
 
 export interface RacerIn { id: string; name: string; color: string }
 export interface RaceOpts {
@@ -35,7 +44,11 @@ export interface RaceOpts {
   autopilot?: boolean;
 }
 
-export interface Input { steer: number; gas: boolean; brake: boolean; /** Press counter: an item is used when it goes up. */ use: number }
+export interface Input {
+  steer: number; gas: boolean; brake: boolean;
+  /** Press counter: an item is used when it goes up. */ use: number;
+  /** Press counter for the side-shove, and its direction (-1 left, 1 right). */ shove?: number; shoveDir?: number;
+}
 
 export interface Kart {
   id: string; name: string; color: string; cpu: boolean;
@@ -47,9 +60,15 @@ export interface Kart {
   /** CPU: speed factor, target lane, when to use its item. */
   skill: number; laneT: number; useAt: number;
   hits: number; taken: number; lowPlace: number;
+  /** Uses left of the held item (Triple boost). */ charges: number;
+  /** Sideways speed from bumps, shoves and honks (m/s, decays). */ kick: number;
+  shoveT: number; shoveCd: number; shoveSeq: number; bumpCd: number; stuck: number;
+  /** Drift charge (s) and direction; 0 when not drifting. */ drift: number; driftDir: number;
+  /** Floating in a bubble (s); Rocket ride (s). */ float: number; rocket: number;
+  bumps: number;
 }
 
-export interface Trap { id: number; kind: 'banana'; s: number; d: number; owner: string; age: number }
+export interface Trap { id: number; kind: 'banana' | 'bubble' | 'bumper'; s: number; d: number; owner: string; age: number }
 export interface Bonk { id: number; s: number; d: number; owner: string; target: string | null; age: number }
 
 export type RaceEvent =
@@ -67,7 +86,13 @@ export type RaceEvent =
   | { t: 'inked'; id: string; by: string }
   | { t: 'boost'; id: string; pad: boolean }
   | { t: 'jump'; id: string }
-  | { t: 'bump'; id: string }
+  | { t: 'bump'; id: string; with?: string; power?: number }
+  | { t: 'shove'; id: string; dir: number }
+  | { t: 'unstick'; id: string }
+  | { t: 'honked'; id: string; by: string }
+  | { t: 'bubbled'; id: string; by: string }
+  | { t: 'miniBoost'; id: string; level: number }
+  | { t: 'popped'; id: string }
   | { t: 'end' };
 
 export interface RaceState {
@@ -129,6 +154,7 @@ export function createRace(o: RaceOpts): RaceState {
       input: noInput(), lastInput: -99,
       skill: cpu ? 0.86 + rand(st) * 0.08 : 1, laneT: i % 2 ? 3.2 : -3.2, useAt: 0,
       hits: 0, taken: 0, lowPlace: i + 1,
+      charges: 0, kick: 0, shoveT: 0, shoveCd: 0, shoveSeq: 0, bumpCd: 0, stuck: 0, drift: 0, driftDir: 0, float: 0, rocket: 0, bumps: 0,
     });
   });
   return st;
@@ -142,6 +168,8 @@ export function setInput(st: RaceState, id: string, inp: Partial<Input>) {
     steer: clamp(Number(inp.steer) || 0, -1, 1),
     gas: !!inp.gas, brake: !!inp.brake,
     use: Math.max(k.input.use, Math.floor(Number(inp.use) || 0)),
+    shove: Math.max(k.input.shove || 0, Math.floor(Number(inp.shove) || 0)),
+    shoveDir: Number(inp.shoveDir) < 0 ? -1 : 1,
   };
   if (k.input.steer || k.input.gas || k.input.brake) k.lastInput = st.t;
 }
@@ -186,16 +214,18 @@ export function runToEnd(st: RaceState, maxSteps = 60 * 400) {
 
 function controls(st: RaceState, tr: Track, k: Kart): Input {
   const idle = st.autopilot && !k.cpu && st.t - k.lastInput > 2;
+  if (k.rocket > 0) return { ...cpuInput(st, tr, k), gas: true, brake: false, use: k.input.use, shove: k.input.shove };
   return k.cpu || idle ? cpuInput(st, tr, k) : k.input;
 }
 
 function driveKart(st: RaceState, tr: Track, k: Kart, dt: number) {
-  for (const key of ['boost', 'shield', 'spin', 'ink', 'air', 'invuln'] as const) if (k[key] > 0) k[key] = Math.max(0, k[key] - dt);
+  for (const key of ['boost', 'shield', 'spin', 'ink', 'air', 'invuln', 'shoveT', 'shoveCd', 'bumpCd', 'float', 'rocket'] as const) if (k[key] > 0) k[key] = Math.max(0, k[key] - dt);
   if (k.roll > 0) {
     k.roll -= dt;
     if (k.roll <= 0) {
       k.roll = 0;
       k.item = rollItem(k.place, st.karts.length, rand(st));
+      k.charges = ITEM_CHARGES[k.item] ?? 1;
       if (k.cpu || st.autopilot) k.useAt = st.t + 1 + rand(st) * 4;
       st.events.push({ t: 'item', id: k.id, item: k.item });
     }
@@ -208,23 +238,51 @@ function driveKart(st: RaceState, tr: Track, k: Kart, dt: number) {
     if (auto ? st.t >= k.useAt && cpuWantsUse(st, tr, k) : inp.use > k.usedSeq) useItem(st, tr, k);
   }
   if (!k.cpu) k.usedSeq = Math.max(k.usedSeq, k.input.use);
+  // Side-shove on a new double tap (humans) or when a CPU has someone right beside it.
+  if (!finished && st.phase === 'race') {
+    const auto = k.cpu || (st.autopilot && st.t - k.lastInput > 2);
+    let dir = 0;
+    if (auto) {
+      if (k.shoveCd <= 0 && rand(st) < dt * 0.5) {
+        const near = st.karts.find(o => o !== k && o.done === null && Math.abs(gap(tr, k.s, o.s)) < KART_LEN && Math.abs(o.d - k.d) < 4.5);
+        if (near) dir = near.d >= k.d ? 1 : -1;
+      }
+    } else if ((k.input.shove || 0) > k.shoveSeq) { k.shoveSeq = k.input.shove || 0; dir = k.input.shoveDir || 1; }
+    if (dir && k.shoveCd <= 0 && k.air <= 0 && k.spin <= 0 && k.float <= 0) {
+      k.kick = dir * SHOVE_V; k.shoveT = SHOVE_T; k.shoveCd = SHOVE_CD;
+      st.events.push({ t: 'shove', id: k.id, dir });
+    }
+  }
 
   const p = pose(tr, k.s, k.d);
   const spinning = k.spin > 0;
   const want = spinning ? 0 : clamp(inp.steer, -1, 1);
   k.steer += clamp(want - k.steer, -STEER_RATE * dt, STEER_RATE * dt);
   const ink = k.cpu && k.ink > 0 ? 0.9 : 1;
-  const max = VMAX * (finished ? 0.6 : 1) * (k.offroad && k.air <= 0 ? GRASS : 1) * (k.boost > 0 ? BOOST_X : 1) * ink;
+  const max = VMAX * (finished ? 0.6 : 1) * (k.offroad && k.air <= 0 && k.rocket <= 0 ? GRASS : 1) * (k.rocket > 0 ? ROCKET_X : k.boost > 0 ? BOOST_X : 1)
+    * (k.float > 0 ? 0.7 : 1) * ink;
+  // Drift: brake + steer at speed. It keeps the speed, turns tighter and charges a mini-boost.
+  const auto = k.cpu || k.rocket > 0 || (st.autopilot && st.t - k.lastInput > 2);
+  const drifting = !auto && !finished && inp.brake && Math.abs(inp.steer) > 0.5 && k.v > DRIFT_V && k.air <= 0 && !spinning && k.float <= 0;
+  if (drifting) {
+    if (!k.drift) k.driftDir = Math.sign(inp.steer);
+    k.drift += dt;
+  } else if (k.drift) {
+    const level = k.drift >= DRIFT_L2 ? 2 : k.drift >= DRIFT_L1 ? 1 : 0;
+    if (level && st.phase === 'race') { k.boost = Math.max(k.boost, level === 2 ? MINI_2 : MINI_1); st.events.push({ t: 'miniBoost', id: k.id, level }); }
+    k.drift = 0; k.driftDir = 0;
+  }
   if (spinning) k.v *= Math.exp(-2.2 * dt);
-  else if (k.boost > 0) k.v += ACC * 1.6 * dt;
+  else if (k.boost > 0 || k.rocket > 0) k.v += ACC * 1.6 * dt;
+  else if (drifting) k.v -= 1.5 * dt;
   else if (inp.brake) k.v -= BRAKE * dt;
   else if (inp.gas) k.v += ACC * (1 - k.v / max) * dt;
   else k.v -= COAST * dt;
   if (k.v > max) k.v -= (k.v - max) * Math.min(1, 3 * dt);
   k.v = Math.max(0, k.v);
 
-  const steerable = k.air <= 0 && !spinning;
-  const yaw = steerable ? k.steer * TURN * Math.min(1, k.v / 8) : 0;
+  const steerable = k.air <= 0 && k.float <= 0 && !spinning;
+  const yaw = steerable ? k.steer * TURN * Math.min(1, k.v / 8) * (drifting ? 1.3 : 1) : 0;
   const denom = Math.max(0.35, 1 - p.k * k.d);
   const ds = (k.v * Math.cos(k.a)) / denom;
   k.a += (yaw - p.k * ds - (steerable ? k.a * ASSIST : 0)) * dt;
@@ -232,13 +290,29 @@ function driveKart(st: RaceState, tr: Track, k: Kart, dt: number) {
   k.a = clamp(k.a, -MAX_A, MAX_A);
   const s0 = k.s;
   k.s += ds * dt;
-  k.d += k.v * Math.sin(k.a) * dt;
+  k.d += (k.v * Math.sin(k.a) + k.kick) * dt;
+  k.kick *= Math.exp(-5 * dt);
+  if (Math.abs(k.kick) < 0.05) k.kick = 0;
+  // Rails: slide along them, nose turned gently back to the road; one small speed loss per impact.
   if (Math.abs(k.d) > WALL) {
-    k.d = Math.sign(k.d) * WALL;
-    if (Math.sign(k.a) === Math.sign(k.d)) k.a *= -0.3;
-    if (k.v > 6) { k.v *= 0.8; st.events.push({ t: 'bump', id: k.id }); }
+    const side = Math.sign(k.d);
+    k.d = side * WALL;
+    if (Math.sign(k.kick) === side) k.kick *= -0.3;
+    if (Math.sign(k.a) === side) {
+      const hard = Math.abs(k.a) > 0.12;
+      k.a = -side * 0.06;
+      if (hard && k.v > 6) { k.v *= RAIL_KEEP; st.events.push({ t: 'bump', id: k.id }); }
+    }
   }
   k.offroad = Math.abs(k.d) > CURB;
+  // Unstick: gas held but crawling for a while: a gentle push back onto the road.
+  if (st.phase === 'race' && !finished && inp.gas && k.v < STUCK_V && !spinning && k.air <= 0 && k.float <= 0) {
+    k.stuck += dt;
+    if (k.stuck > STUCK_T) {
+      k.stuck = 0; k.a = Math.abs(k.d) > 2 ? -Math.sign(k.d) * 0.3 : 0; k.v = 8; k.kick = Math.abs(k.d) > 2 ? -Math.sign(k.d) * 4 : 0;
+      st.events.push({ t: 'unstick', id: k.id });
+    }
+  } else k.stuck = 0;
 
   if (st.phase !== 'race') return;
   // Pads and ramps: crossed this step, near the middle of the road.
@@ -274,13 +348,30 @@ function crossed(tr: Track, s0: number, s1: number, at: number) {
 
 function useItem(st: RaceState, tr: Track, k: Kart) {
   const item = k.item!;
-  k.item = null;
+  k.charges = Math.max(0, k.charges - 1);
+  if (k.charges > 0) { if (k.cpu || st.autopilot) k.useAt = st.t + 1.2; } else k.item = null;
   st.events.push({ t: 'use', id: k.id, item });
-  if (item === 'boost') { k.boost = Math.max(k.boost, BOOST_T); st.events.push({ t: 'boost', id: k.id, pad: false }); }
-  else if (item === 'shield') k.shield = SHIELD_T;
-  else if (item === 'banana') {
-    st.traps.push({ id: st.nextId++, kind: 'banana', s: k.s - 3.2, d: k.d, owner: k.id, age: 0 });
+  const drop = (kind: Trap['kind'], s: number) => {
+    st.traps.push({ id: st.nextId++, kind, s, d: k.d, owner: k.id, age: 0 });
     if (st.traps.length > MAX_TRAPS) st.traps.shift();
+  };
+  if (item === 'boost' || item === 'boost3') { k.boost = Math.max(k.boost, BOOST_T); st.events.push({ t: 'boost', id: k.id, pad: false }); }
+  else if (item === 'shield') k.shield = SHIELD_T;
+  else if (item === 'banana') drop('banana', k.s - 3.2);
+  else if (item === 'bubble') drop('bubble', k.s + 22);
+  else if (item === 'bumper') drop('bumper', k.s - 4);
+  else if (item === 'spring') { k.air = SPRING_T; k.boost = Math.max(k.boost, 0.6); st.events.push({ t: 'jump', id: k.id }); }
+  else if (item === 'rocket') { k.rocket = ROCKET_T; k.invuln = Math.max(k.invuln, ROCKET_T); k.spin = 0; }
+  else if (item === 'honk') {
+    for (const o of st.karts) {
+      if (o === k || o.done !== null || o.air > 0) continue;
+      const g = gap(tr, k.s, o.s), dd = o.d - k.d;
+      if (Math.hypot(g, dd) > HONK_R) continue;
+      if (o.shield > 0) { st.events.push({ t: 'blocked', id: o.id }); continue; }
+      o.kick = (dd === 0 ? (rand(st) < 0.5 ? -1 : 1) : Math.sign(dd)) * HONK_KICK; o.v *= 0.85; o.drift = 0;
+      st.events.push({ t: 'honked', id: o.id, by: k.id });
+    }
+    st.traps = st.traps.filter(tp => Math.hypot(gap(tr, k.s, tp.s), tp.d - k.d) > HONK_R + 4);
   } else if (item === 'bonk') {
     const ahead = standings(st).filter(x => x.done === null);
     const i = ahead.indexOf(k);
@@ -299,8 +390,12 @@ function useItem(st: RaceState, tr: Track, k: Kart) {
 /** A kart runs into a trap or a bonk. Shields and the short safety window after a hit block it. */
 function hitKart(st: RaceState, k: Kart, by: string | null, item: 'banana' | 'bonk') {
   if (k.invuln > 0 || k.done !== null) return false;
-  if (k.shield > 0) { k.shield = 0; k.invuln = 0.5; st.events.push({ t: 'blocked', id: k.id }); return true; }
-  k.spin = SPIN_T; k.invuln = INVULN_T; k.taken++;
+  if (k.shield > 0) {
+    // A shield pops traps you drive into and stays up; a bonk uses it.
+    if (item === 'bonk') { k.shield = 0; k.invuln = 0.5; }
+    st.events.push({ t: item === 'banana' ? 'popped' : 'blocked', id: k.id }); return true;
+  }
+  k.spin = SPIN_T; k.invuln = INVULN_T; k.taken++; k.drift = 0;
   const owner = by ? st.karts.find(x => x.id === by) : null;
   if (owner && owner !== k) owner.hits++;
   st.events.push({ t: 'hit', id: k.id, by, item });
@@ -309,30 +404,58 @@ function hitKart(st: RaceState, k: Kart, by: string | null, item: 'banana' | 'bo
 
 function collideKarts(st: RaceState, tr: Track) {
   const ks = st.karts;
+  // Heavier when boosting, shoving, on a Rocket ride or shielded, and a little with speed: the heavier kart wins.
+  const mass = (k: Kart) => 1 + (k.boost > 0 ? 1.5 : 0) + (k.shoveT > 0 ? 1.5 : 0) + (k.rocket > 0 ? 3 : 0) + (k.shield > 0 ? 0.5 : 0) + (k.v / VMAX) * 0.5;
   for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
     const a = ks[i], b = ks[j];
-    if (a.air > 0 || b.air > 0) continue;
+    if (a.air > 0 || b.air > 0 || a.float > 0 || b.float > 0) continue;
     const g = gap(tr, a.s, b.s), dd = b.d - a.d;
     if (Math.abs(g) > KART_LEN || Math.abs(dd) > KART_W) continue;
-    // Push apart sideways; the kart behind loses a little speed.
-    const push = (KART_W - Math.abs(dd)) / 2 + 0.05, dir = dd >= 0 ? 1 : -1;
-    const wa = a.boost > 0 || a.shield > 0 ? 0.3 : 1, wb = b.boost > 0 || b.shield > 0 ? 0.3 : 1;
+    const ma = mass(a), mb = mass(b), wa = mb / (ma + mb), wb = ma / (ma + mb);
+    const dir = dd !== 0 ? Math.sign(dd) : (a.id < b.id ? 1 : -1);
+    // Push apart so they never overlap.
+    const push = (KART_W - Math.abs(dd)) + 0.1;
     a.d -= dir * push * wa; b.d += dir * push * wb;
+    // Bounce: the harder the hit (sideways closing speed, shoves, rear-ends), the bigger the knock.
+    const side = (a.v * Math.sin(a.a) + a.kick) - (b.v * Math.sin(b.a) + b.kick);
+    const rear = Math.abs(a.v * Math.cos(a.a) - b.v * Math.cos(b.a));
+    const power = 3 + Math.max(0, side * dir) * 0.6 + rear * 0.25 + (a.shoveT > 0 || b.shoveT > 0 ? 6 : 0);
+    const ka = -dir * power * wa * 2, kb = dir * power * wb * 2;
+    if (Math.sign(a.kick) !== Math.sign(ka) || Math.abs(a.kick) < Math.abs(ka)) a.kick = ka;
+    if (Math.sign(b.kick) !== Math.sign(kb) || Math.abs(b.kick) < Math.abs(kb)) b.kick = kb;
     const back = g > 0 ? a : b;
-    back.v *= 0.97;
+    back.v *= 0.96;
+    if (a.bumpCd <= 0 && b.bumpCd <= 0) {
+      a.bumpCd = b.bumpCd = 0.3;
+      if (a.shoveT > 0) a.bumps++; if (b.shoveT > 0) b.bumps++;
+      st.events.push({ t: 'bump', id: a.id, with: b.id, power: Math.round(power * 10) / 10 });
+    }
   }
 }
 
 function updateTraps(st: RaceState, tr: Track, dt: number) {
   st.traps = st.traps.filter(tp => {
     tp.age += dt;
-    if (tp.age > TRAP_LIFE) return false;
+    if (tp.age > (tp.kind === 'bubble' ? BUBBLE_LIFE : tp.kind === 'bumper' ? BUMPER_LIFE : TRAP_LIFE)) return false;
+    const r = tp.kind === 'bumper' ? 2.4 : tp.kind === 'bubble' ? 1.9 : 1.6;
     for (const k of st.karts) {
-      if (k.air > 0 || (k.id === tp.owner && tp.age < 1)) continue;
-      if (Math.abs(gap(tr, k.s, tp.s)) < 1.6 && Math.abs(k.d - tp.d) < 1.7) {
-        hitKart(st, k, tp.owner, 'banana');
-        return false; // a trap is used up even when a shield blocks it
+      if (k.air > 0 || k.float > 0 || k.done !== null || (k.id === tp.owner && tp.age < 1)) continue;
+      if (Math.abs(gap(tr, k.s, tp.s)) >= r || Math.abs(k.d - tp.d) >= r + 0.1) continue;
+      if (tp.kind === 'bumper') {
+        // A pinball bumper: knocks karts sideways and stays.
+        if (k.bumpCd > 0) continue;
+        const side = k.d === tp.d ? (k.d >= 0 ? -1 : 1) : Math.sign(k.d - tp.d);
+        k.kick = side * BUMPER_KICK; k.v *= 0.8; k.bumpCd = 0.4; k.drift = 0;
+        st.events.push({ t: 'bump', id: k.id, with: 'bumper', power: BUMPER_KICK });
+        continue;
       }
+      if (tp.kind === 'bubble') {
+        if (k.shield > 0) st.events.push({ t: 'popped', id: k.id });
+        else if (k.invuln <= 0) { k.float = BUBBLE_T; k.v *= 0.8; k.drift = 0; st.events.push({ t: 'bubbled', id: k.id, by: tp.owner }); }
+        return false;
+      }
+      hitKart(st, k, tp.owner, 'banana');
+      return false; // a trap is used up even when a shield pops it
     }
     return true;
   });
@@ -369,7 +492,7 @@ function updateBoxes(st: RaceState, tr: Track, dt: number) {
     if (st.boxes[i] > 0) { st.boxes[i] = Math.max(0, st.boxes[i] - dt); continue; }
     const at = tr.boxes[Math.floor(i / BOX_LANES.length)] * tr.L, lane = BOX_LANES[i % BOX_LANES.length];
     for (const k of st.karts) {
-      if (k.done !== null || k.air > 0) continue;
+      if (k.done !== null || k.air > 0 || k.float > 0) continue;
       if (Math.abs(gap(tr, k.s, at)) < 1.8 && Math.abs(k.d - lane) < 2) {
         st.boxes[i] = BOX_RESPAWN;
         if (!k.item && k.roll <= 0) { k.roll = ROLL_T; st.events.push({ t: 'box', id: k.id }); }
@@ -419,6 +542,8 @@ function cpuInput(st: RaceState, tr: Track, k: Kart): Input {
 }
 
 function cpuWantsUse(st: RaceState, tr: Track, k: Kart): boolean {
+  if (k.item === 'honk') return st.karts.some(o => o !== k && o.done === null && Math.hypot(gap(tr, k.s, o.s), o.d - k.d) < HONK_R - 2);
+  if (k.item === 'boost3') return Math.abs(pose(tr, k.s + 20).k) < 0.016;
   if (k.item === 'bonk') return st.karts.some(o => o !== k && o.done === null && o.s > k.s && o.s - k.s < 80);
   if (k.item === 'boost') return Math.abs(pose(tr, k.s + 20).k) < 0.012;
   return true;
