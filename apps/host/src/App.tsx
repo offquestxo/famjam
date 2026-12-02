@@ -1,6 +1,7 @@
 // The TV shell: lobby (join, players, teams, game picker), settings, and the final screen
 // with awards. While a game runs, the legacy game screen (host.js) takes the stage.
 import { useEffect, useMemo, useState } from 'react';
+import { TRANSLATIONS, TRANSLATION_LABEL } from '@famjam/content';
 import { Art, Avatar, Ette, Reactions, useToast, ette, lineId } from '@famjam/ui/react';
 import { CUSTOM_KINDS } from '@famjam/engine/constants';
 import { socket } from './setup.ts';
@@ -186,8 +187,21 @@ function Final({ state, games, run }: { state: View; games: GameInfo[]; run: (m:
               {teams.map(t => <div key={t.id} className="fj-row"><b style={{ color: t.color }}>{t.name}</b><span className="fj-grow" /><span className="fj-muted">avg per player</span><b>{t.score}</b></div>)}
             </div>
           )}
-          <h2>🏅 Awards</h2>
-          {v.awards.length ? v.awards.map((a: any) => (
+          {v.yearbook && (
+            <>
+              <h2>📒 Yearbook</h2>
+              <div className="tv-yearbook">
+                {v.yearbook.map((y: any) => (
+                  <div key={y.player.id} className="fj-card tv-yb" style={{ borderColor: y.player.color }}>
+                    <div className="fj-row"><Avatar p={y.player} size={52} /><b className="tv-yb-name">{y.player.name}</b></div>
+                    {y.titles.length ? <ul>{y.titles.map((t: string, i: number) => <li key={i}>{t}</li>)}</ul> : <span className="fj-muted">No titles this time</span>}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+          {!(v.yearbook && !v.awards.length) && <h2>🏅 Awards</h2>}
+          {v.yearbook && !v.awards.length ? null : v.awards.length ? v.awards.map((a: any) => (
             <div key={a.title} className="fj-card tv-award">
               <Art k={bible ? 'award.badge.bible' : 'award.badge'} glyph="🏅" width={72} height={72} />
               <div className="fj-col" style={{ gap: 2 }}><b className="tv-award-title">{a.title}</b><span className="fj-muted">{a.desc}</span></div>
@@ -238,11 +252,11 @@ function Settings({ state, games, run, close }: { state: View; games: GameInfo[]
             <SEG value={s.doodleTime} onChange={v => set({ doodleTime: v })} options={[[60, '60 s'], [80, '80 s'], [0, 'Until all submit']]} />
             <div className="fj-label">Units</div>
             <SEG value={s.units} onChange={v => set({ units: v })} options={[['imperial', 'Miles, feet, pounds'], ['metric', 'Kilometres, metres, kilos']]} />
-            <div className="fj-label">Bible translation</div>
-            <SEG value={s.translation} onChange={v => set({ translation: v })} options={[['KJV', 'KJV'], ['WEB', 'WEB']]} />
+            <div className="fj-label">Bible version</div>
+            <SEG value={s.translation} onChange={v => set({ translation: v })} options={TRANSLATIONS.map(t => [t, TRANSLATION_LABEL[t]])} />
             <div className="fj-label">Divine name</div>
             <SEG value={s.divineName} onChange={v => set({ divineName: v })} options={[['Jehovah', 'Jehovah'], ['Yahweh', 'Yahweh']]} />
-            <p className="fj-muted tv-note">Units, translation and divine name are saved now and used by the games that need them as each one is rebuilt.</p>
+            <p className="fj-muted tv-note">The divine name fills the Family Edition only; ASV, WEB and KJV show exactly as published. A verse without the chosen version shows its reference only.</p>
           </div>
         )}
 

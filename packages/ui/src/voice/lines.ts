@@ -1,6 +1,6 @@
 // Ette's lines: every line the host says is a numbered slot (owner, Phase 6b).
 //   ETTE-###   family games and the lobby          → art/voice/ette_###.wav
-//   ETTEB-###  Bible games (Ette in her Bible outfit) → art/voice/ette_b###.wav
+//   ETTEB-###  Bible games (Ette in his Bible outfit) → art/voice/ette_b###.wav
 // A real actor take drops in by file name, with no code change. Until a file exists, a stand-in
 // text-to-speech voice reads the text (see ette.ts). Code asks for a line by its key
 // (`lineId('trivia.vote', gameKey)`), so a Bible game gets the ETTEB take of the same moment.
@@ -57,6 +57,13 @@ const ETTE_FAMILY: HostLine[] = [
   { id: 'ETTE-015', key: 'decoy.final', text: 'Final round! Everything counts triple.', when: 'Mystery Box / Spot the Real One: final round starts', was: 'owl_decoy_003' },
   { id: 'ETTE-016', key: 'final.winner', text: 'We have a winner! Well played, everyone.', when: 'Final results', was: 'owl_final_001' },
   { id: 'ETTE-017', key: 'final.teams', text: 'What a team effort! Well played, everyone.', when: 'Final results with teams', was: 'owl_final_002' },
+  // Phase 7b: Guesstimate (DRAFT wording for the owner).
+  { id: 'ETTE-018', key: 'guess.range', text: 'Range round! Give a low and a high number. The tighter your range, the more points.', when: 'Guesstimate: range round starts' },
+  { id: 'ETTE-019', key: 'guess.over', text: 'Careful now: don\'t go over! Get as close as you can without going above.', when: 'Guesstimate: don\'t go over round starts' },
+  { id: 'ETTE-020', key: 'guess.room', text: 'This one is all about the people in this room!', when: 'Guesstimate: the question about the room (from lobby answers)' },
+  { id: 'ETTE-021', key: 'guess.exact', text: 'Spot on! That is exactly right!', when: 'Guesstimate: someone guessed the exact answer' },
+  { id: 'ETTE-022', key: 'guess.wild', text: 'Whoa! Somebody\'s guess was out of this world!', when: 'Guesstimate: a wild guess (over 5 times or under a fifth of the answer)' },
+  { id: 'ETTE-023', key: 'guess.confidence', text: 'Confidence Round! How many points will you put on your final guess?', when: 'Guesstimate: Confidence Round' },
 ];
 const ETTE_BIBLE: HostLine[] = [
   { id: 'ETTEB-001', key: 'intro.bible-trivia', text: 'Let\'s play Bible Trivia!', when: 'Bible Trivia intro', was: 'owl_intro_bible-trivia_001' },
@@ -73,6 +80,19 @@ const ETTE_BIBLE: HostLine[] = [
   { id: 'ETTEB-012', key: 'decoy.final', text: 'Final round! Everything counts triple.', when: 'Mystery Box / Spot the Real One: final round starts (Bible games)', was: 'owl_decoy_003' },
   { id: 'ETTEB-013', key: 'final.winner', text: 'We have a winner! Well played, everyone.', when: 'Final results (Bible games)', was: 'owl_final_001' },
   { id: 'ETTEB-014', key: 'final.teams', text: 'What a team effort! Well played, everyone.', when: 'Final results with teams (Bible games)', was: 'owl_final_002' },
+  // Who Said It? (Phase 7d, DRAFT wording for the owner).
+  { id: 'ETTEB-015', key: 'ws.quote', text: 'Here\'s a name. Which of these did they say?', when: 'Who Said It: speaker to quote round' },
+  { id: 'ETTEB-016', key: 'ws.tf', text: 'True or false: did they really say that?', when: 'Who Said It: true or false round' },
+  { id: 'ETTEB-017', key: 'ws.odd', text: 'Three of these have the same speaker. Find the one that doesn\'t belong!', when: 'Who Said It: odd one out round' },
+  { id: 'ETTEB-018', key: 'ws.whom', text: 'This time, tell me who it was said to!', when: 'Who Said It: said to whom round' },
+  { id: 'ETTEB-019', key: 'ws.clue', text: 'Clue round! The sooner you know who is talking, the more points you get.', when: 'Who Said It: clue round' },
+  { id: 'ETTEB-020', key: 'ws.whomBonus', text: 'Got it right? Pick who it was said to for a bonus!', when: 'Who Said It: first round, the to-whom bonus' },
+  // Bible Timeline (Phase 7e, DRAFT wording for the owner).
+  { id: 'ETTEB-021', key: 'tl.story', text: 'One story, start to finish. What happened first?', when: 'Bible Timeline: within one story' },
+  { id: 'ETTEB-022', key: 'tl.life', text: 'Follow one life from beginning to end. Put it in order!', when: 'Bible Timeline: one person\'s life' },
+  { id: 'ETTEB-023', key: 'tl.bible', text: 'Now across the whole Bible! Which came first?', when: 'Bible Timeline: across the whole Bible' },
+  { id: 'ETTEB-024', key: 'tl.books', text: 'Books of the Bible! Put them in the order they appear.', when: 'Bible Timeline: order of books' },
+  { id: 'ETTEB-025', key: 'tl.grand', text: 'The Grand Timeline! More cards, and every point counts double.', when: 'Bible Timeline: Grand Timeline finale' },
 ];
 
 export const HOSTS: Record<string, VoiceHost> = {
@@ -129,14 +149,14 @@ export const questionLine = (contentId: string, h: VoiceHost = current) => `${h.
 export const liveLine = (h: VoiceHost = current) => `${h.file}_live`;
 
 /** The actor's script: fixed lines, then one row per question or prompt Ette reads. */
-export function voiceScriptCsv(questions: { id: string; text: string; game: string }[], h: VoiceHost = current): string {
+export function voiceScriptCsv(questions: { id: string; text: string; game: string; note?: string }[], h: VoiceHost = current): string {
   const q = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
   const rows = [
     ...h.lines.map(l => [lineFile(l.id, h) + '.wav', l.id, l.text, l.when, l.was ? l.was + '.wav' : '']),
     ...ANNOUNCER_LINES.map(l => [l.id + '.wav', l.id, l.text, `Announcer. ${l.when}`, '']),
     ...questions.map(x => {
       const f = questionLine(x.id, h);
-      return [f + '.wav', f, x.text, `${x.game}: read the question${BIBLE_GAMES.has(x.game) ? ' (Bible outfit)' : ''}`, `owl_q_${x.id.replace(/\//g, '_')}.wav`];
+      return [f + '.wav', f, x.text, `${x.game}: read the question${BIBLE_GAMES.has(x.game) ? ' (Bible outfit)' : ''}${x.note ? '. ' + x.note : ''}`, `owl_q_${x.id.replace(/\//g, '_')}.wav`];
     }),
   ];
   return ['file,line id,text,when,replaces (before Phase 6b)', ...rows.map(r => r.map(q).join(','))].join('\n') + '\n';

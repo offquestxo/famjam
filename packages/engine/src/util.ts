@@ -88,9 +88,14 @@ export function drawItems<T extends Pick<Served<unknown>, 'id' | 'pack'>>(
  */
 export const DIVINE_TOKEN = '{DIVINE_NAME}';
 const PUBLISHED = new Set(['verse', 'quote']);
+function fillFE<T>(x: T, name: string): T {
+  if (!x || typeof x !== 'object' || !('FE' in (x as object))) return x;
+  return { ...x, FE: fillDivine((x as unknown as { FE: unknown }).FE, name) } as T;
+}
 export function fillDivine<T>(v: T, name: string): T {
   if (typeof v === 'string') return (v.includes(DIVINE_TOKEN) ? v.split(DIVINE_TOKEN).join(name) : v) as T;
   if (Array.isArray(v)) return v.map(x => fillDivine(x, name)) as T;
-  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, PUBLISHED.has(k) ? x : fillDivine(x, name)])) as T;
+  // Published Bible text (verse, quote) is never changed; only the Family Edition (FE) may hold the placeholder.
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, PUBLISHED.has(k) ? fillFE(x, name) : fillDivine(x, name)])) as T;
   return v;
 }

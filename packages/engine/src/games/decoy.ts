@@ -226,7 +226,7 @@ export function makeDecoy(cfg: DecoyCfg): GameEngine<S> {
             }));
             v.hiddenCount = s.options.filter(o => o.hidden).length;
             v.why = c.why || null; v.ref = c.ref || null; v.recap = c.recap || null;
-            v.verse = c.verse ? c.verse[api.settings.translation] : null;
+            v.verse = c.verse?.[api.settings.translation] ?? null; // a version the item lacks is hidden
             v.gained = s.results;
             v.board = api.leaderboard().slice(0, 8);
           }

@@ -39,7 +39,7 @@ describe('all 13 games', () => {
   it('the host saw every phase type', () => {
     const sim = party();
     for (const g of GAMES) playGame(sim, g.key);
-    for (const k of ['quiz:question', 'quiz:reveal', 'decoy:write', 'decoy:vote', 'decoy:reveal', 'doodle:draw', 'doodle:vote',
+    for (const k of ['whosaid:question', 'whosaid:reveal', 'decoy:write', 'decoy:vote', 'decoy:reveal', 'doodle:draw', 'doodle:vote',
       'sketch:draw', 'sketch:reveal', 'timeline:order', 'mostlikely:vote', 'guesstimate:guess', 'kart:', 'final:',
       'kartIn', 'sketch', 'sketchSync', 'doodles']) expect(sim.seen, k).toContain(k);
   });

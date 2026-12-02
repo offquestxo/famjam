@@ -52,55 +52,9 @@ export const trivia = {
   ],
 };
 
-// Finish the Verse (KJV). q = the start of the verse, a = the true ending.
-export const verses = [
-  { q: 'In the beginning God created…', a: 'the heaven and the earth.', w: ['all things good.', 'the light and the dark.', 'man in his image.'], ref: 'Genesis 1:1' },
-  { q: 'The LORD is my shepherd;', a: 'I shall not want.', w: ['he leadeth me.', 'I will fear no evil.', 'my cup runneth over.'], ref: 'Psalm 23:1' },
-  { q: 'For God so loved the world, that he gave…', a: 'his only begotten Son', w: ['his holy law', 'his mercy forever', 'his angels charge'], ref: 'John 3:16' },
-  { q: 'I can do all things through Christ…', a: 'which strengtheneth me.', w: ['who loveth me.', 'by faith alone.', 'and his grace.'], ref: 'Philippians 4:13' },
-  { q: 'Jesus…', a: 'wept.', w: ['prayed.', 'rose.', 'spoke.'], ref: 'John 11:35' },
-  { q: 'Thy word is a lamp unto my feet,', a: 'and a light unto my path.', w: ['and a fire in my bones.', 'and a song in my heart.', 'and a rock beneath me.'], ref: 'Psalm 119:105' },
-  { q: 'Trust in the LORD with all thine heart;', a: 'and lean not unto thine own understanding.', w: ['and he shall give thee rest.', 'and fear not the morrow.', 'and walk in his statutes.'], ref: 'Proverbs 3:5' },
-  { q: 'Be still, and know…', a: 'that I am God', w: ['that I am with thee', 'the truth', 'that the LORD is good'], ref: 'Psalm 46:10' },
-  { q: 'For all have sinned,', a: 'and come short of the glory of God', w: ['and are forgiven by grace', 'and none is righteous', 'and must repent'], ref: 'Romans 3:23' },
-  { q: 'Ask, and it shall be given you; seek, and ye shall find;', a: 'knock, and it shall be opened unto you', w: ['pray, and ye shall be heard', 'believe, and ye shall be saved', 'give, and ye shall receive'], ref: 'Matthew 7:7' },
-  { q: 'This is the day which the LORD hath made;', a: 'we will rejoice and be glad in it.', w: ['let all the earth sing.', 'give thanks unto him.', 'his mercy endureth forever.'], ref: 'Psalm 118:24' },
-  { q: 'The fear of the LORD is…', a: 'the beginning of wisdom', w: ['the end of sorrow', 'a strong tower', 'the gift of peace'], ref: 'Proverbs 9:10' },
-  { q: 'I am the way, the truth, and the life:', a: 'no man cometh unto the Father, but by me.', w: ['he that believeth shall live.', 'follow me and ye shall find rest.', 'my sheep hear my voice.'], ref: 'John 14:6' },
-  { q: 'Charity suffereth long,', a: 'and is kind', w: ['and is patient', 'and never faileth', 'and beareth all'], ref: '1 Corinthians 13:4' },
-  { q: 'For the wages of sin is death;', a: 'but the gift of God is eternal life through Jesus Christ our Lord.', w: ['but the righteous shall live by faith.', 'but mercy triumpheth over judgment.', 'but the LORD is merciful and gracious.'], ref: 'Romans 6:23' },
-  { q: 'Let there be…', a: 'light', w: ['peace', 'life', 'water'], ref: 'Genesis 1:3' },
-  { q: 'Blessed are the meek:', a: 'for they shall inherit the earth.', w: ['for they shall see God.', 'for they shall be comforted.', 'for theirs is the kingdom of heaven.'], ref: 'Matthew 5:5' },
-  { q: 'Blessed are the peacemakers:', a: 'for they shall be called the children of God.', w: ['for they shall obtain mercy.', 'for they shall be filled.', 'for great is their reward.'], ref: 'Matthew 5:9' },
-  { q: 'Come unto me, all ye that labour and are heavy laden,', a: 'and I will give you rest.', w: ['and I will make you whole.', 'and ye shall find peace.', 'and I will carry you.'], ref: 'Matthew 11:28' },
-  { q: 'Create in me a clean heart, O God;', a: 'and renew a right spirit within me.', w: ['and wash away my sin.', 'and lead me in thy truth.', 'and restore my soul.'], ref: 'Psalm 51:10' },
-  { q: 'Be strong and of a good courage;', a: 'be not afraid, neither be thou dismayed', w: ['for the battle is the LORD\'s', 'wait upon the LORD', 'stand fast in the faith'], ref: 'Joshua 1:9' },
-  { q: 'Thou shalt love thy neighbour…', a: 'as thyself.', w: ['with all thy heart.', 'and forgive him.', 'seventy times seven.'], ref: 'Matthew 22:39' },
-];
+// Finish the Verse samples live in verses.ts (Phase 7c: four versions per verse).
 
-// Who Said It? (KJV quotations)
-export const whoSaid = [
-  { q: '"Am I my brother\'s keeper?"', a: 'Cain', w: ['Abel', 'Esau', 'Joseph'], ref: 'Genesis 4:9' },
-  { q: '"Here am I; send me."', a: 'Isaiah', w: ['Jeremiah', 'Jonah', 'Moses'], ref: 'Isaiah 6:8' },
-  { q: '"Whither thou goest, I will go."', a: 'Ruth', w: ['Naomi', 'Esther', 'Rebekah'], ref: 'Ruth 1:16' },
-  { q: '"As for me and my house, we will serve the LORD."', a: 'Joshua', w: ['Moses', 'Caleb', 'David'], ref: 'Joshua 24:15' },
-  { q: '"Speak; for thy servant heareth."', a: 'Samuel', w: ['Eli', 'Elijah', 'Saul'], ref: '1 Samuel 3:10' },
-  { q: '"The LORD gave, and the LORD hath taken away; blessed be the name of the LORD."', a: 'Job', w: ['David', 'Solomon', 'Jeremiah'], ref: 'Job 1:21' },
-  { q: '"Who knoweth whether thou art come to the kingdom for such a time as this?"', a: 'Mordecai', w: ['Esther', 'Haman', 'Nehemiah'], ref: 'Esther 4:14' },
-  { q: '"If I perish, I perish."', a: 'Esther', w: ['Ruth', 'Deborah', 'Jonah'], ref: 'Esther 4:16' },
-  { q: '"Thou art the Christ, the Son of the living God."', a: 'Peter', w: ['John', 'Andrew', 'Thomas'], ref: 'Matthew 16:16' },
-  { q: '"Except I shall see in his hands the print of the nails… I will not believe."', a: 'Thomas', w: ['Peter', 'Philip', 'Judas'], ref: 'John 20:25' },
-  { q: '"What is truth?"', a: 'Pontius Pilate', w: ['Herod', 'Caiaphas', 'Nicodemus'], ref: 'John 18:38' },
-  { q: '"I have fought a good fight, I have finished my course, I have kept the faith."', a: 'Paul', w: ['Peter', 'Timothy', 'Stephen'], ref: '2 Timothy 4:7' },
-  { q: '"Behold the Lamb of God, which taketh away the sin of the world."', a: 'John the Baptist', w: ['Peter', 'Simeon', 'Isaiah'], ref: 'John 1:29' },
-  { q: '"Behold the handmaid of the Lord; be it unto me according to thy word."', a: 'Mary', w: ['Elisabeth', 'Hannah', 'Martha'], ref: 'Luke 1:38' },
-  { q: '"The serpent beguiled me, and I did eat."', a: 'Eve', w: ['Adam', 'Sarah', 'Lot\'s wife'], ref: 'Genesis 3:13' },
-  { q: '"Lord, I am not worthy that thou shouldest come under my roof."', a: 'A Roman centurion', w: ['Zacchaeus', 'Nicodemus', 'Jairus'], ref: 'Matthew 8:8' },
-  { q: '"Lord, remember me when thou comest into thy kingdom."', a: 'The thief on the cross', w: ['Peter', 'Joseph of Arimathea', 'Mary Magdalene'], ref: 'Luke 23:42' },
-  { q: '"Who is this uncircumcised Philistine, that he should defy the armies of the living God?"', a: 'David', w: ['Saul', 'Jonathan', 'Samuel'], ref: '1 Samuel 17:26' },
-  { q: '"Almost thou persuadest me to be a Christian."', a: 'King Agrippa', w: ['Felix', 'Festus', 'Pilate'], ref: 'Acts 26:28' },
-  { q: '"Lord, I believe; help thou mine unbelief."', a: 'A father whose son needed healing', w: ['Thomas', 'Peter', 'Nicodemus'], ref: 'Mark 9:24' },
-];
+// Who Said It? quotes moved to quotes.ts (Phase 7d: four versions, age groups, speakers).
 
 // Spot the Real One prompts. alt = other accepted forms of the true answer.
 export const spotReal = [
@@ -140,15 +94,4 @@ export const sketch: import('../index.ts').SketchWord[] = [
   { w: 'Jonah', c: 'Bible', tier: 'medium', book: 'Jonah' }, { w: 'Samson', c: 'Bible', tier: 'hard', book: 'Judges' }, { w: 'lamb', c: 'Bible', tier: 'easy', book: 'Exodus' },
 ];
 
-export const timeline = [
-  { title: 'In the beginning', items: ['Creation', 'The Flood', 'Tower of Babel', 'God calls Abraham'] },
-  { title: 'Out of Egypt', items: ['Joseph sold into slavery', 'Moses and the burning bush', 'Parting of the Red Sea', 'The Ten Commandments given'] },
-  { title: 'The Promised Land', items: ['Walls of Jericho fall', 'Gideon\'s 300', 'Samuel anoints Saul', 'David defeats Goliath'] },
-  { title: 'Kings of Israel', items: ['David becomes king', 'Solomon builds the Temple', 'The kingdom splits in two', 'Elijah on Mount Carmel'] },
-  { title: 'Prophets & exile', items: ['Jonah goes to Nineveh', 'Jerusalem falls to Babylon', 'Daniel in the lions\' den', 'Nehemiah rebuilds the walls'] },
-  { title: 'Life of Jesus', items: ['Jesus is born', 'Jesus is baptized', 'Feeding of the 5,000', 'Triumphal entry into Jerusalem'] },
-  { title: 'Holy Week', items: ['The Last Supper', 'The Crucifixion', 'The Resurrection', 'The Ascension'] },
-  { title: 'The early church', items: ['Pentecost', 'Stephen is stoned', 'Saul on the road to Damascus', 'Paul shipwrecked on Malta'] },
-  { title: 'The patriarchs', items: ['Isaac is born', 'Jacob and Esau are born', 'Jacob\'s ladder dream', 'Joseph\'s coat of many colors'] },
-  { title: 'The big picture', items: ['Noah builds the ark', 'Moses parts the Red Sea', 'David defeats Goliath', 'Jesus is born'] },
-];
+// Bible Timeline sets moved to timeline.ts (Phase 7e: kinds, references, eras, book packs).

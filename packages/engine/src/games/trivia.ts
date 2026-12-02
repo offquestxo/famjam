@@ -9,7 +9,8 @@
 // +300); -100 for a wrong answer in round 3. Power-ups (one of each per player, one per
 // question): 50/50, Double points, Swap (your score on this question trades places with the leader's).
 // Q10 is the Confidence Round: put up to your score (or 500) on it; right adds it, wrong takes it away.
-import type { MemoryVerse, QuizItem, Served, Tiered } from '@famjam/content';
+import type { MemoryVerse, QuizItem, Served, Tiered, VerseText } from '@famjam/content';
+import { TRANSLATION_LABEL } from '@famjam/content';
 import type { Api, GameEngine, Player } from '../types.ts';
 import { shuffle, TIER_OF_AGE, TIER_LABEL, sub, size, fillDivine } from '../util.ts';
 import type { GameMeta } from './meta.ts';
@@ -45,7 +46,7 @@ interface Card {
   id: string | null;
   /** Kids picture answers: slot number (1-4) per option. */
   pics: number[] | null;
-  quote: { KJV: string; WEB: string } | null;
+  quote: VerseText | null;
 }
 interface Answer { choice: number; left: number }
 interface S {
@@ -276,7 +277,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
         type: 'trivia', title: cfg.name, emoji: cfg.emoji, bible: !!cfg.memory, phase: s.phase, qn: s.q, questions: QUESTIONS,
         round: round(), final: isConfidence() || s.phase === 'confidence', bonus: isBonus(), penalty: penaltyOn(), endsAt: s.endsAt, duration: s.duration, cat: catView(s.cat),
       });
-      const memoryView = () => (s.memory ? { ref: s.memory.ref, text: s.memory.text[tr()], translation: tr() } : null);
+      const memoryView = () => (s.memory?.text[tr()] ? { ref: s.memory.ref, text: s.memory.text[tr()], translation: TRANSLATION_LABEL[tr()] } : null);
 
       return {
         start() { setPhase('intro', api.T(s.memory ? 10000 : 4000)); api.timer(s.duration, 'next'); },
@@ -347,7 +348,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
             if (s.phase === 'reveal') {
               cv.answer = c.answer;
               cv.ref = c.ref;
-              cv.quote = c.quote ? c.quote[tr()] : null;
+              cv.quote = c.quote?.[tr()] ?? null;
               cv.counts = c.options.map((_, i) => players().filter(p => (shared || tierOf(p) === t) && s.answers[p.id]?.choice === i).length);
             }
             return cv;
@@ -378,7 +379,7 @@ export function makeTrivia(cfg: TriviaCfg): GameEngine<S> {
           });
           if (s.phase === 'reveal') {
             const r = s.results[pid];
-            Object.assign(v, { answer: c.answer, ref: c.ref, quote: c.quote ? c.quote[tr()] : null, gained: r ? r.gained : 0, correct: !!r?.correct, swap: r?.swap ? { name: api.player(r.swap.with)?.name || '?', before: r.swap.before } : null, rank: api.leaderboard().findIndex(x => x.id === pid) + 1 });
+            Object.assign(v, { answer: c.answer, ref: c.ref, quote: c.quote?.[tr()] ?? null, gained: r ? r.gained : 0, correct: !!r?.correct, swap: r?.swap ? { name: api.player(r.swap.with)?.name || '?', before: r.swap.before } : null, rank: api.leaderboard().findIndex(x => x.id === pid) + 1 });
           }
           return v;
         },

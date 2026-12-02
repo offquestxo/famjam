@@ -15,11 +15,12 @@ export const GAME_COLORS = {
   mostLikely: '#F97316',  // orange
   guesstimate: '#22C55E', // green
   partyKart: '#DC2626',   // red
+  timeline: '#F5BF12',    // spark yellow (owner, Phase 7e)
 } as const;
 
 /**
  * Tie colour by game key. Games not in the owner's list take the colour of the family game with the
- * same mechanic. Bible Timeline and Swap are the owner's to pick: until then they stay coral.
+ * same mechanic. Bible Timeline is spark yellow (owner, Phase 7e). Swap is the owner's to pick.
  */
 export const GAME_TIE: Record<string, string> = {
   'family-trivia': GAME_COLORS.trivia, 'bible-trivia': GAME_COLORS.trivia, 'finish-verse': GAME_COLORS.trivia, 'who-said-it': GAME_COLORS.trivia,
@@ -29,7 +30,8 @@ export const GAME_TIE: Record<string, string> = {
   'most-likely': GAME_COLORS.mostLikely,
   guesstimate: GAME_COLORS.guesstimate,
   'party-kart': GAME_COLORS.partyKart,
-  // 'bible-timeline': owner to pick (coral until then). Swap: owner to pick.
+  'bible-timeline': GAME_COLORS.timeline,
+  // Swap: owner to pick.
 };
 
 /** The bow-tie colour for a game, or coral outside a game. */

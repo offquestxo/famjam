@@ -2,13 +2,14 @@
 // values for now; HANDOFF.md's per-game numbers arrive with each game's own phase.
 import { loadContent, packsOf, type Content } from '@famjam/content';
 import type { GameEngine } from './types.ts';
-import { makeQuiz } from './games/quiz.ts';
 import { makeTrivia, type TriviaCat } from './games/trivia.ts';
 import { makeDecoy } from './games/decoy.ts';
 import { makeDoodle } from './games/doodle.ts';
 import { makeSketch } from './games/sketch.ts';
 import { makeTimeline } from './games/timeline.ts';
 import { makeMostLikely } from './games/mostlikely.ts';
+import { makeWhoSaid } from './games/whosaid.ts';
+import { makeVerse } from './games/verse.ts';
 import { makeGuesstimate } from './games/guesstimate.ts';
 import { makeKart } from './games/kart.ts';
 
@@ -61,8 +62,13 @@ export const AWARDS: Record<string, AwardDef[]> = {
     A.fast('Swift as an Eagle'),
     { title: 'Faithful Servant', desc: 'Answered the most questions', stat: 'answered', best: 'max' },
   ],
-  'finish-verse': [A.correct('Hidden in My Heart'), A.fast('Quick Draw Scribe')],
-  'who-said-it': [A.correct('Voice Recognizer'), A.fast('Swift Witness')],
+  'finish-verse': [A.correct('Hidden in My Heart'), { title: 'Chapter & Verse', desc: 'Named the most books', stat: 'books', best: 'max' }, A.fast('Quick Draw Scribe')],
+  'who-said-it': [
+    A.correct('Voice Recognizer'),
+    { title: 'Eyewitness', desc: 'Knew who it was said to most often', stat: 'whom', best: 'max' },
+    { title: 'Detective', desc: 'Best clue round', stat: 'clue', best: 'max' },
+    A.fast('Swift Witness'),
+  ],
   'spot-the-real-one': [
     { title: 'Discerning Spirit', desc: 'Found the truth most often', stat: 'found', best: 'max' },
     { title: 'Scholar', desc: 'Knew the real answer most often', stat: 'typedTruth', best: 'max' },
@@ -76,6 +82,7 @@ export const AWARDS: Record<string, AwardDef[]> = {
   ],
   'bible-timeline': [
     { title: 'Chronicler', desc: 'Most perfect timelines', stat: 'perfect', best: 'max' },
+    { title: 'Bold Believer', desc: 'Most points won with Lock it in', stat: 'lockWon', best: 'max' },
     { title: 'Swift Scribe', desc: 'Fastest perfect timeline', stat: 'perfectMs', best: 'min' },
   ],
 };
@@ -112,21 +119,21 @@ const ENTRIES: Entry[] = [
   { key: 'sketch-guess', name: 'Sketch & Guess', emoji: '✏️', category: 'Family', minPlayers: 2, blurb: 'One player draws live on the TV. Everyone else races to guess the word.',
     make: (c, m) => has(c.family.sketch) ? makeSketch({ ...m, content: c.family.sketch }) : null },
   { key: 'most-likely', name: 'Most Likely To', emoji: '👉', category: 'Family', minPlayers: 2, blurb: 'Who\'s most likely to… ? Vote with the majority to score.',
-    make: (c, m) => has(c.family.mostLikely) ? makeMostLikely({ ...m, rounds: 8, content: c.family.mostLikely }) : null },
+    make: (c, m) => has(c.family.mostLikely) ? makeMostLikely({ ...m, rounds: 10, content: c.family.mostLikely }) : null },
   { key: 'guesstimate', name: 'Guesstimate', emoji: '🔢', category: 'Family', minPlayers: 1, blurb: 'Nobody knows the exact number. Closest guess wins!',
-    make: (c, m) => has(c.family.guesstimate) ? makeGuesstimate({ ...m, rounds: 7, content: c.family.guesstimate }) : null },
+    make: (c, m) => has(c.family.guesstimate) ? makeGuesstimate({ ...m, content: c.family.guesstimate, roomQs: c.lobbyNumbers }) : null },
   { key: 'bible-trivia', name: 'Bible Trivia', emoji: '📖', category: 'Bible', minPlayers: 1, blurb: 'Bible questions matched to each player\'s age, from Sunday school to scholar.',
     make: (c, m) => has(c.bible.trivia.easy) && has(c.bible.trivia.medium) && has(c.bible.trivia.hard) ? makeTrivia({ ...m, cats: BIBLE_CATS, content: c.bible.trivia, memory: c.bible.memory }) : null },
-  { key: 'finish-verse', name: 'Finish the Verse', emoji: '📜', category: 'Bible', minPlayers: 1, blurb: 'We start the verse, you finish it. How well do you know your KJV?',
-    make: (c, m) => has(c.bible.verses) ? makeQuiz({ ...m, rounds: 8, time: 20000, content: c.bible.verses }) : null },
-  { key: 'who-said-it', name: 'Who Said It?', emoji: '🗣️', category: 'Bible', minPlayers: 1, blurb: 'Famous Bible quotes. Pick who said them.',
-    make: (c, m) => has(c.bible.whoSaid) ? makeQuiz({ ...m, rounds: 8, time: 20000, content: c.bible.whoSaid }) : null },
+  { key: 'finish-verse', name: 'Finish the Verse', emoji: '📜', category: 'Bible', minPlayers: 1, blurb: 'We start the verse, you finish it. Pick the ending, put the words in order, or name the book.',
+    make: (c, m) => has(c.bible.verses.easy) || has(c.bible.verses.medium) || has(c.bible.verses.hard) ? makeVerse({ ...m, content: c.bible.verses }) : null },
+  { key: 'who-said-it', name: 'Who Said It?', emoji: '🗣️', category: 'Bible', minPlayers: 1, blurb: 'Famous Bible quotes. Who said it, to whom, and which one doesn\'t belong?',
+    make: (c, m) => has(c.bible.whoSaid.easy) || has(c.bible.whoSaid.medium) || has(c.bible.whoSaid.hard) ? makeWhoSaid({ ...m, content: c.bible.whoSaid }) : null },
   { key: 'spot-the-real-one', name: 'Spot the Real One', emoji: '🔍', category: 'Bible', minPlayers: 2, blurb: 'Real (and surprising) Bible details with a blank. Write a decoy, then spot the real one.',
     make: (c, m) => has(c.bible.decoy) ? makeDecoy({ ...m, rounds: 6, content: c.bible.decoy, lobbyPrefix: 'lobby/faith/' }) : null },
   { key: 'bible-sketch', name: 'Bible Sketch', emoji: '🕊️', category: 'Bible', minPlayers: 2, blurb: 'Draw Bible stories and objects. Your family guesses on their phones.',
     make: (c, m) => has(c.bible.sketch) ? makeSketch({ ...m, content: c.bible.sketch, bible: true, chains: c.bible.chains }) : null },
-  { key: 'bible-timeline', name: 'Bible Timeline', emoji: '⏳', category: 'Bible', minPlayers: 1, blurb: 'Put four Bible events in the order they happened.',
-    make: (c, m) => has(c.bible.timeline) ? makeTimeline({ ...m, rounds: 5, content: c.bible.timeline }) : null },
+  { key: 'bible-timeline', name: 'Bible Timeline', emoji: '⏳', category: 'Bible', minPlayers: 1, blurb: 'Put Bible events in the order they happened. Sure of it? Lock it in!',
+    make: (c, m) => has(c.bible.timeline) ? makeTimeline({ ...m, content: c.bible.timeline }) : null },
 ];
 
 export const GAMES: GameInfo[] = ENTRIES.map(({ make: _m, ...info }) => info);
@@ -136,10 +143,15 @@ export function gameList(drafts: boolean): (GameInfo & { packs: string[] })[] {
   return GAMES.map(g => ({ ...g, packs: packsOf(g.key, { includeDrafts: drafts }) }));
 }
 
-const lobbyCache = new Map<boolean, Content['lobby']>();
-/** Lobby questions this room may ask. */
-export function lobbyQuestions(drafts: boolean): Content['lobby'] {
-  if (!lobbyCache.has(drafts)) lobbyCache.set(drafts, loadContent({ includeDrafts: drafts }).lobby);
+/** A lobby question: free text, or a number (`num` is the largest answer the phone accepts). */
+export interface LobbyQ { id: string; payload: string; num?: number }
+const lobbyCache = new Map<boolean, LobbyQ[]>();
+/** Lobby questions this room may ask: the free-text ones and the number ones (Guesstimate's room question). */
+export function lobbyQuestions(drafts: boolean): LobbyQ[] {
+  if (!lobbyCache.has(drafts)) {
+    const c = loadContent({ includeDrafts: drafts });
+    lobbyCache.set(drafts, [...c.lobby, ...c.lobbyNumbers.map(x => ({ id: x.id, payload: x.payload.ask, num: x.payload.max }))]);
+  }
   return lobbyCache.get(drafts)!;
 }
 

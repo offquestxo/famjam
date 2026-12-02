@@ -65,7 +65,7 @@ export function BowTie({ color, size = 48 }: { color: string; size?: number }) {
 }
 
 /**
- * Ette, the host. Bible games dress her in her Bible outfit. Her bow tie is coral at home and takes
+ * Ette, the host (he/him). Bible games dress him in his Bible outfit. His bow tie is coral at home and takes
  * the game's colour in a game (`game`): the art is drawn with a coral tie and repainted here.
  * Captions show in a speech bubble.
  */

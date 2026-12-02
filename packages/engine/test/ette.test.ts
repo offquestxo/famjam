@@ -1,5 +1,5 @@
 /// <reference types="node" />
-// Ette (owner, Phase 6b): Hoot is renamed Ette everywhere. Her lines are ETTE-### (family games and
+// Ette (owner, Phase 6b): Hoot is renamed Ette everywhere. His lines are ETTE-### (family games and
 // lobby) and ETTEB-### (Bible games); files are ette_*.wav. The old names must not come back.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -31,6 +31,7 @@ describe('Ette voice lines', () => {
     const fixed: Record<string, string> = {
       'ETTE-001': 'lobby.empty', 'ETTE-002': 'lobby.joined', 'ETTE-005': 'intro.mystery-box', 'ETTE-009': 'trivia.vote',
       'ETTE-013': 'decoy.vote', 'ETTE-016': 'final.winner', 'ETTE-017': 'final.teams',
+      'ETTE-018': 'guess.range', 'ETTE-021': 'guess.exact', 'ETTE-022': 'guess.wild', 'ETTE-023': 'guess.confidence', // Phase 7b
       'ETTEB-001': 'intro.bible-trivia', 'ETTEB-004': 'intro.spot-the-real-one', 'ETTEB-010': 'decoy.vote', 'ETTEB-014': 'final.teams',
     };
     for (const [id, key] of Object.entries(fixed)) expect(ETTE_LINES.find(l => l.id === id)?.key).toBe(key);

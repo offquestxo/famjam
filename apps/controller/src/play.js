@@ -12,7 +12,8 @@ import { startGamepad as startKartPad } from './gamepad.ts';
   // that is off screen after a render is dropped, so the next game's round 1 starts blank.
   const pads = {};
   const dropPads = () => { for (const k in pads) if (!pads[k].el.isConnected) delete pads[k]; };
-  let tlPick = []; let tlKey = '';
+  let tlPick = []; let tlKey = ''; let tlDrag = null; let tlPending = null;
+  let mlPick = null; let mlKey = ''; // Most Likely To: the player picked before the prediction
   // Sketch & Guess: the live drawing on a guesser's phone (strokes arrive from the server).
   const watch = { key: '', strokes: [], canvas: null, hidden: false };
   function watchCanvas() {
@@ -98,6 +99,7 @@ import { startGamepad as startKartPad } from './gamepad.ts';
   const roundLine = v => `<span class="pill">Round ${v.round}/${v.rounds}</span>`;
   const timerRow = v => `${roundLine(v)}${timerHtml(v)}`;
 
+  const vtiles = {}; // Finish the Verse: words placed so far, per round, kept across re-renders
   const V = {
     wait(v) { screen(msg('📺', 'Look at the big screen!', esc(v.msg || ''))); },
 
@@ -310,51 +312,304 @@ import { startGamepad as startKartPad } from './gamepad.ts';
       const f = $app.querySelector('#flag'); if (f) f.onclick = () => { if (confirm('Flag this drawing as not OK? If most players flag it, it is hidden.')) act({ t: 'flag' }); };
     },
 
+    // Bible Timeline (Phase 7e): drag the cards onto the timeline (earliest at the top), or tap them in
+    // order. Tap a placed card to take it back. Then "Submit order", or "Lock it in" (+500 if perfect,
+    // −500 if not; ×2 in the Grand Timeline).
     timeline(v) {
-      if (v.phase === 'intro') return screen(msg('⏳', 'Bible Timeline', 'Earliest event first!'));
+      if (v.phase === 'intro') return screen(msg('⏳', 'Bible Timeline', 'Earliest event at the top!'));
+      const kindPill = { story: '📖 One story', life: '👤 One person’s life', bible: '🌍 Across the Bible', books: '📚 Order of books', grand: '⭐ Grand Timeline ×2' }[v.kind] || '';
+      const art = c => { const url = FJ.slotUrl && FJ.slotUrl(`bible.timeline.${v.setId}.${c.n + 1}`); return url ? `<img class="tlart" src="${esc(url)}" alt="">` : `<span class="tlemoji">${c.e}</span>`; };
       if (v.phase === 'order') {
-        if (v.submitted) return screen(msg('📜', 'Order locked in!', ''), timerRow(v));
+        if (v.submitted) return screen(msg(v.locked ? '🔒' : '📜', v.locked ? 'Locked in!' : 'Order sent!', v.locked ? `+${v.lockPts} if it’s perfect, −${v.lockPts} if not` : 'Watch the TV for the real order.'), timerRow(v));
+        if (tlDrag) { tlPending = v; return; } // never redraw under a finger
         const key = v.round + v.items.map(i => i.id).join();
         if (tlKey !== key) { tlKey = key; tlPick = []; }
+        const byId = id => v.items.find(x => x.id === id), books = v.kind === 'books';
         const draw = () => {
-          screen(`<h2>${esc(v.setTitle)}</h2><div class="lbl">Tap from FIRST to LAST. Tap again to undo.</div>
-            <div class="vlist">${v.items.map(it => { const n = tlPick.indexOf(it.id); return `<button class="tlbtn ${n >= 0 ? 'on' : ''}" data-id="${it.id}"><b>${n >= 0 ? n + 1 : ''}</b>${esc(it.text)}</button>`; }).join('')}</div>
-            <button class="btn primary" id="ts" ${tlPick.length === v.items.length ? '' : 'disabled'}>Submit order</button>`, timerRow(v));
-          $app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
-            const id = b.dataset.id, n = tlPick.indexOf(id);
-            if (n >= 0) tlPick = tlPick.slice(0, n); else tlPick.push(id);
-            vib(15); draw();
-          });
-          $app.querySelector('#ts').onclick = () => act({ t: 'order', ids: tlPick });
+          const full = tlPick.length === v.items.length;
+          const slots = tlPick.map((id, k) => { const c = byId(id); return `<div class="tlcard on" data-card="${id}" data-from="line"><b>${k + 1}</b>${art(c)}<span>${esc(c.text)}</span></div>`; }).join('')
+            + Array.from({ length: v.items.length - tlPick.length }, (_, k) => `<div class="tlslot"><b>${tlPick.length + k + 1}</b></div>`).join('');
+          const tray = v.items.filter(c => !tlPick.includes(c.id)).map(c => `<div class="tlcard" data-card="${c.id}" data-from="tray">${art(c)}<span>${esc(c.text)}</span></div>`).join('');
+          screen(`<div class="row" style="gap:8px;flex-wrap:wrap"><span class="pill">${kindPill}</span></div><h2>${esc(v.setTitle)}</h2>
+            <div class="lbl">${books ? 'First book at the top.' : 'Earliest at the top.'} Drag the cards onto the timeline, or tap them in order.</div>
+            <div class="tlline" id="tline"><div class="tlend">${books ? '⬆ First' : '⬆ Earliest'}</div>${slots}<div class="tlend">${books ? '⬇ Last' : '⬇ Latest'}</div></div>
+            ${tray ? `<div class="tltray" id="ttray">${tray}</div>` : ''}
+            <div class="row" style="gap:10px"><button class="btn ghost" id="tclear" ${tlPick.length ? '' : 'disabled'}>Clear</button><button class="btn primary fj-grow" id="ts" ${full ? '' : 'disabled'}>Submit order</button></div>
+            <button class="btn lockbtn" id="tlock" ${full ? '' : 'disabled'}>🔒 Lock it in <small>+${v.lockPts} if perfect · −${v.lockPts} if not</small></button>`, timerRow(v));
+          $app.querySelectorAll('[data-card]').forEach(el => el.onpointerdown = e => startDrag(e, el));
+          $app.querySelector('#tclear').onclick = () => { tlPick = []; draw(); };
+          $app.querySelector('#ts').onclick = () => { vib(30); act({ t: 'order', ids: tlPick.slice() }); };
+          $app.querySelector('#tlock').onclick = () => { vib([30, 40, 30]); act({ t: 'order', ids: tlPick.slice(), lock: true }); };
+        };
+        // Tap = add to the end / take back. Drag = drop at a spot on the timeline (or back in the tray).
+        const startDrag = (e, el) => {
+          const id = el.dataset.card, from = el.dataset.from, x0 = e.clientX, y0 = e.clientY;
+          let ghost = null;
+          el.setPointerCapture && el.setPointerCapture(e.pointerId);
+          el.onpointermove = m => {
+            if (!ghost && Math.hypot(m.clientX - x0, m.clientY - y0) < 8) return;
+            if (!ghost) {
+              tlDrag = id; const r = el.getBoundingClientRect();
+              ghost = el.cloneNode(true); ghost.classList.add('tlghost'); ghost.style.width = r.width + 'px'; document.body.appendChild(ghost);
+              el.classList.add('tlgone');
+            }
+            ghost.style.left = (m.clientX - 30) + 'px'; ghost.style.top = (m.clientY - 24) + 'px';
+          };
+          el.onpointerup = el.onpointercancel = u => {
+            el.onpointermove = el.onpointerup = el.onpointercancel = null;
+            if (!ghost) { // a tap
+              if (from === 'tray') tlPick.push(id); else tlPick = tlPick.filter(x => x !== id);
+              vib(15);
+            } else {
+              ghost.remove(); tlDrag = null;
+              const line = $app.querySelector('#tline').getBoundingClientRect();
+              const rest = tlPick.filter(x => x !== id);
+              if (u.clientY >= line.top - 20 && u.clientY <= line.bottom + 20) {
+                const mids = [...$app.querySelectorAll('#tline [data-card]')].filter(n => n.dataset.card !== id).map(n => { const r = n.getBoundingClientRect(); return r.top + r.height / 2; });
+                const at = mids.filter(y => y < u.clientY).length;
+                rest.splice(at, 0, id); tlPick = rest; vib(20);
+              } else tlPick = rest; // dropped outside the timeline: back to the tray
+            }
+            if (tlPending) { const pv = tlPending; tlPending = null; return V.timeline(pv); }
+            draw();
+          };
         };
         return draw();
       }
-      screen(`${resultMsg(v.gained)}<div class="lbl">Correct order</div><div class="vlist">${v.correct.map((t, i) => `<div class="tlbtn on"><b>${i + 1}</b>${esc(t)}${v.mine[i] === t ? ' ✅' : ''}</div>`).join('')}</div>`);
+      // Reveal: the true order of your cards, with references, and how you did.
+      const head = v.perfect ? `🎯 Perfect order!` : `${v.right} of ${v.pairs} pairs in order`;
+      const lock = v.lockGained > 0 ? `<br>🔒 Lock it in: +${v.lockGained}` : v.lockGained < 0 ? `<br>🔒 Lock it in: ${v.lockGained}` : '';
+      const list = `<div class="lbl">The real order</div><div class="vlist">${v.correct.map((c, i) => `<div class="tlbtn on"><b>${i + 1}</b>${esc(c.text)}${v.mine[i] === c.text ? ' ✅' : ''}<small class="muted" style="margin-left:auto">${esc(c.ref)}</small></div>`).join('')}</div>`;
+      screen(`${v.gained > 0 ? msg('🎉', `+${v.gained} points!`, head + lock, 'result good') : msg(v.mine.length ? '😅' : '⏰', v.mine.length ? 'No points this time' : "Time's up!", head + lock, 'result bad')}${list}`);
     },
 
     mostlikely(v) {
-      if (v.phase === 'intro') return screen(msg('👉', 'Most Likely To', 'Be honest… 😏'));
+      if (v.phase === 'intro') return screen(msg('👉', 'Most Likely To', 'Vote for anyone, even yourself. Then guess how many votes you\'ll get!'));
+      const grid = (choices, attr) => `<div class="mlgrid">${choices.map(p => `<button ${attr}="${p.id}" style="--c:${esc(p.color)}">${avatar(p, 'big')}<span>${esc(p.name)}</span></button>`).join('')}</div>`;
       if (v.phase === 'vote') {
-        if (v.voted) return screen(msg('🗳️', 'Vote in!', ''), timerRow(v));
-        screen(`<h2>${esc(v.prompt)}…</h2><div class="vlist">${v.choices.map(p => `<button data-p="${p.id}">${avatar(p)} ${esc(p.name)}</button>`).join('')}</div>`, timerRow(v));
+        const key = 'ml' + v.round;
+        if (mlKey !== key) { mlKey = key; mlPick = null; }
+        if (v.voted && v.predict != null) return screen(msg('🗳️', 'Vote in!', `You guessed you'll get ${v.predict} ${v.predict === 1 ? 'vote' : 'votes'}`), timerRow(v));
+        const pick = v.voted || mlPick;
+        if (!pick) {
+          screen(`<h2>${esc(v.prompt)}</h2>${grid(v.choices, 'data-p')}`, timerRow(v));
+          $app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { vib(20); mlPick = b.dataset.p; render(true); });
+          return;
+        }
+        const who = v.choices.find(p => p.id === pick);
+        const n = Array.from({ length: v.maxPredict + 1 }, (_, i) => i);
+        screen(`<h2>${esc(v.prompt)}</h2><div class="mlpicked">${who ? avatar(who) + ' ' + esc(who.name) : ''}${v.voted ? '' : '<button class="btn ghost small" id="mlre">Change</button>'}</div>
+          <h3>🔮 How many votes will <u>you</u> get?</h3><div class="mlnums">${n.map(i => `<button data-n="${i}">${i}</button>`).join('')}</div>`, timerRow(v));
+        const re = $app.querySelector('#mlre'); if (re) re.onclick = () => { mlPick = null; render(true); };
+        $app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { vib(30); act({ t: 'vote', pid: pick, predict: +b.dataset.n }); });
+        return;
+      }
+      if (v.phase === 'runoff') {
+        if (v.voted) return screen(msg('🗳️', 'Runoff vote in!', ''), timerRow(v));
+        screen(`<h2>It's a tie! Pick one</h2><div class="muted">${esc(v.prompt)}</div>${grid(v.choices, 'data-p')}`, timerRow(v));
         $app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { vib(30); act({ t: 'vote', pid: b.dataset.p }); });
         return;
       }
-      screen(resultMsg(v.gained, v.top.length ? `The room picked <b>${v.top.map(esc).join(' & ')}</b>` : ''));
-    },
-
-    guesstimate(v) {
-      if (v.phase === 'intro') return screen(msg('🔢', 'Guesstimate', 'Closest guess wins!'));
-      if (v.phase === 'guess') {
-        if (v.guess != null) return screen(msg('🎯', `You guessed ${Number(v.guess).toLocaleString()}`, 'Waiting for others…'), timerRow(v));
-        screen(`<h2>${esc(v.q)}</h2><input class="field" id="gn" data-keep="num${v.round}" inputmode="numeric" pattern="[0-9]*" placeholder="Your guess" style="font-size:34px;text-align:center">
-          <button class="btn primary" id="gs">Submit guess</button>`, timerRow(v));
-        const send = () => { const n = $app.querySelector('#gn').value.trim(); if (n !== '' && !isNaN(n.replace(/,/g, ''))) act({ t: 'guess', n }); };
-        $app.querySelector('#gs').onclick = send;
-        $app.querySelector('#gn').onkeydown = e => { if (e.key === 'Enter') send(); };
+      if (v.phase === 'wrote') {
+        if (v.author) return screen(msg('🤫', 'You wrote this one!', 'Keep a straight face…'), timerRow(v));
+        if (v.voted) return screen(msg('✍️', 'Guess in!', ''), timerRow(v));
+        screen(`<span class="pill" style="align-self:flex-start">⭐ Bonus: Who wrote this?</span><h2>${esc(v.prompt)}</h2>${grid(v.choices, 'data-w')}`, timerRow(v));
+        $app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { vib(30); act({ t: 'wrote', pid: b.dataset.w }); });
         return;
       }
-      screen(resultMsg(v.gained, `Answer: <b>${Number(v.answer).toLocaleString()} ${esc(v.unit)}</b>${v.place ? ` · you placed #${v.place}` : ''}`));
+      if (v.phase === 'wroteReveal') return screen(v.author ? msg('✍️', 'Your prompt!', 'Now everyone knows 😄') : resultMsg(v.gained, `${esc(v.authorName)} wrote it`));
+      // Reveal and defend: your points, and how your prediction went. Counts only, never who voted.
+      const p = v.parts;
+      const lines = [
+        v.top.length ? `The room picked <b>${v.top.map(esc).join(' & ')}</b>` : '',
+        `You got ${v.myVotes} ${v.myVotes === 1 ? 'vote' : 'votes'}${v.predict != null ? ` (you guessed ${v.predict})` : ''}`,
+        p ? [p.match && `🤝 Matched the room +${p.match}`, p.predict && `🔮 Prediction +${p.predict}`, p.picked && `👉 Picked +${p.picked}`].filter(Boolean).join('<br>') : '',
+      ].filter(Boolean).join('<br>');
+      if (v.phase === 'defend' && v.picked) return screen(msg('🎤', 'Defend yourself!', `You're in the spotlight on the TV.<br>${lines}`, 'result good'), timerHtml(v));
+      screen(resultMsg(v.gained, lines));
+    },
+
+    // Guesstimate: a slider (kids: scaled to the answer) and, for Teens and Adults, the keypad.
+    guesstimate(v) {
+      const fmt = n => Number(n).toLocaleString();
+      const unit = v.unit ? ' ' + esc(v.unit) : '';
+      if (v.phase === 'intro') return screen(msg('🔢', 'Guesstimate', 'Closest guess scores most!'));
+      if (v.phase === 'stake') {
+        if (v.stake != null) return screen(msg('🎯', `Points set: ${v.stake}`, 'Final question coming up…'), timerHtml(v));
+        const steps = [0, Math.round(v.max / 4), Math.round(v.max / 2), v.max];
+        screen(`<h2>Confidence Round!</h2>
+          <div class="muted">You have ${v.score} points. Put up to ${v.max} on your final guess: within 10% adds them, further off takes them away.</div>
+          <div class="stake"><input type="range" id="wr" min="0" max="${v.max}" step="10" value="${steps[2]}"><b id="wn">${steps[2]}</b></div>
+          <div class="row wq">${steps.map((n, i) => `<button class="btn ghost" data-w="${n}">${i === 3 ? 'All in' : n}</button>`).join('')}</div>
+          <button class="btn primary" id="wb">Confirm my points</button>`, timerHtml(v));
+        const r = $app.querySelector('#wr'), n = $app.querySelector('#wn');
+        r.oninput = () => { n.textContent = r.value; };
+        $app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { r.value = b.dataset.w; n.textContent = r.value; vib(10); });
+        $app.querySelector('#wb').onclick = () => { vib(30); act({ t: 'stake', n: +r.value }); };
+        return;
+      }
+      const kindPill = { range: '↔️ Range round', over: "⛔ Don't go over", confidence: `🎯 On the line: ${v.stake || 0}` }[v.kind];
+      const hint = v.hint ? `<div class="pill" style="align-self:flex-start">💡 Between ${fmt(v.hint.lo)} and ${fmt(v.hint.hi)}${unit}</div>` : '';
+      if (v.phase === 'guess') {
+        if (v.guess != null) return screen(msg('🎯', v.hi != null ? `Your range: ${fmt(v.guess)}–${fmt(v.hi)}` : `You guessed ${fmt(v.guess)}`, 'Waiting for others…'), timerRow(v));
+        const max = v.slider.max, step = Math.max(1, Math.pow(10, Math.floor(Math.log10(Math.max(1, max / 200)))));
+        const field = (id, label) => `<div class="gs-in">${label ? `<label>${label}</label>` : ''}
+          <input type="range" id="${id}r" data-keep="gsr${id}${v.round}" min="0" max="${max}" step="${step}" value="0">
+          ${v.keypad ? `<input class="field" id="${id}" data-keep="gsn${id}${v.round}" inputmode="numeric" pattern="[0-9]*" placeholder="Type a number" style="font-size:30px;text-align:center">`
+            : `<div class="gs-val" id="${id}v">0</div>`}</div>`;
+        const range = v.kind === 'range';
+        screen(`${kindPill ? `<span class="pill" style="align-self:flex-start">${kindPill}</span>` : ''}<h2>${esc(v.q)}</h2>${hint}
+          ${range ? field('gn', 'Low') + field('gh', 'High') : field('gn', '')}
+          <button class="btn primary" id="gs">${range ? 'Submit my range' : 'Submit guess'}</button>`, timerRow(v));
+        // Slider and keypad stay in step; kids move the slider, so nothing is sent until it moved.
+        const moved = {};
+        for (const id of range ? ['gn', 'gh'] : ['gn']) {
+          const r = $app.querySelector(`#${id}r`), n = $app.querySelector(`#${id}`), shown = $app.querySelector(`#${id}v`);
+          const sync = () => { if (n) n.value = r.value; if (shown) shown.textContent = fmt(r.value); };
+          r.oninput = () => { moved[id] = true; sync(); };
+          if (n) n.oninput = () => { moved[id] = true; const x = Number(n.value.replace(/[, ]/g, '')); if (Number.isFinite(x)) r.value = x; };
+          // render() puts saved values back after this runs: show them once it has.
+          setTimeout(() => { if (shown) shown.textContent = fmt(r.value); }, 0);
+        }
+        const val = id => { const n = $app.querySelector(`#${id}`); return n ? n.value.trim() : $app.querySelector(`#${id}r`).value; };
+        const send = () => {
+          const a = val('gn'), b = range ? val('gh') : null;
+          const ok = x => x !== '' && !isNaN(String(x).replace(/,/g, ''));
+          if (!ok(a) || (range && !ok(b))) return alertMsg(range ? 'Set a low and a high number.' : 'Set your guess first.');
+          const touched = id => moved[id] || $app.querySelector(`#${id}r`).value !== '0';
+          if (!v.keypad && (!touched('gn') || (range && !touched('gh')))) return alertMsg('Slide to your guess first.');
+          vib(30); act(range ? { t: 'guess', n: a, hi: b } : { t: 'guess', n: a });
+        };
+        $app.querySelector('#gs').onclick = send;
+        $app.querySelectorAll('input.field').forEach(i => { i.onkeydown = e => { if (e.key === 'Enter') send(); }; });
+        return;
+      }
+      const r = v.res;
+      const lines = [`Answer: <b>${fmt(v.answer)}${unit}</b>`];
+      if (r) {
+        lines.push(r.hi != null ? `Your range: ${fmt(r.n)}–${fmt(r.hi)} (${r.hit ? 'inside!' : 'missed'})` : `You guessed ${fmt(r.n)}${r.exact ? ' 🎯 exact!' : v.kind === 'over' && !r.hit ? ' (over!)' : ''}`);
+        if (v.kind === 'confidence') lines.push(r.stake > 0 ? `🎯 Within 10%: +${r.stake}` : r.stake < 0 ? `🎯 More than 10% off: ${r.stake}` : '');
+      } else lines.push('No guess this time');
+      if (v.note) lines.push(`💡 ${esc(v.note)}`);
+      screen(r && r.gained < 0 ? msg('😬', `${r.gained} points`, lines.filter(Boolean).join('<br>'), 'result bad') : resultMsg(v.gained, lines.filter(Boolean).join('<br>')));
+    },
+
+    // Finish the Verse (Phase 7c): pick the ending / start, tap word tiles in order, or (Kids) pick the
+    // missing word's picture; then name the book for +250 if the reference isn't showing yet.
+    verse(v) {
+      if (v.phase === 'intro') return screen(msg('📜', 'Finish the Verse', `Get ready… (${esc(v.version)})`));
+      if (v.phase === 'stake') {
+        if (v.stake != null) return screen(msg('🎯', `Points set: ${v.stake}`, 'Final verse coming up…'), timerHtml(v));
+        const steps = [0, Math.round(v.max / 4), Math.round(v.max / 2), v.max];
+        screen(`<h2>Confidence Round!</h2>
+          <div class="muted">You have ${v.score} points. Put up to ${v.max} on the final verse: right adds them, wrong takes them away.</div>
+          <div class="stake"><input type="range" id="wr" min="0" max="${v.max}" step="10" value="${steps[2]}"><b id="wn">${steps[2]}</b></div>
+          <div class="row wq">${steps.map((n, i) => `<button class="btn ghost" data-w="${n}">${i === 3 ? 'All in' : n}</button>`).join('')}</div>
+          <button class="btn primary" id="wb">Confirm my points</button>`, timerHtml(v));
+        const r = $app.querySelector('#wr'), n = $app.querySelector('#wn');
+        r.oninput = () => { n.textContent = r.value; };
+        $app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { r.value = b.dataset.w; n.textContent = r.value; vib(10); });
+        $app.querySelector('#wb').onclick = () => { vib(30); act({ t: 'stake', n: +r.value }); };
+        return;
+      }
+      if (v.waiting) return screen(msg('📺', 'Look at the big screen!', 'Your verse is coming up.'));
+      const pill = { speed: `⚡ Speed round ${v.step}/${v.steps}`, review: '🔁 Review', confidence: `🎯 On the line: ${v.stake || 0}` }[v.kind];
+      const head = `${pill ? `<span class="pill" style="align-self:flex-start">${pill}</span>` : ''}${v.ref ? `<span class="pill" style="align-self:flex-start">📖 ${esc(v.ref)}</span>` : ''}`;
+      const fmt = t => esc(t).replace(/_{2,}/g, '<b class="v-blank">_____</b>');
+      if (v.phase === 'question') {
+        if (v.books) {
+          return screen(`<h2>📚 Bonus: which book is it in?</h2><div class="muted">+250 if you're right</div>
+            <div class="pans">${v.books.map((b, i) => `<button class="ans c${i}" data-book="${i}"><span>${esc(b)}</span></button>`).join('')}</div>`, timerRow(v),
+            () => $app.querySelectorAll('[data-book]').forEach(b => b.onclick = () => { vib(30); act({ t: 'book', choice: +b.dataset.book }); }));
+        }
+        if (v.answered) return screen(msg('📜', 'Locked in!', v.kind === 'confidence' ? `On the line: ${v.stake}` : 'Fingers crossed…'), timerRow(v));
+        if (v.tiles) {
+          // Tap the words in order; tap a placed word to take it back.
+          const placed = (vtiles[v.round + '|' + v.step] = vtiles[v.round + '|' + v.step] || []);
+          const draw = () => {
+            screen(`${head}<h2 class="vtext">${fmt(v.prompt)} …</h2>
+              <div class="vline">${placed.map((i, k) => `<button class="tile on" data-back="${k}">${esc(v.tiles[i])}</button>`).join('') || '<span class="muted">Tap the words in order</span>'}</div>
+              <div class="vtiles">${v.tiles.map((w, i) => placed.includes(i) ? '' : `<button class="tile" data-t="${i}">${esc(w)}</button>`).join('')}</div>
+              <div class="row" style="gap:10px"><button class="btn ghost" id="tclear">Clear</button><button class="btn primary fj-grow" id="tsub" ${placed.length === v.tiles.length ? '' : 'disabled'}>Submit</button></div>`, timerRow(v));
+            $app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { vib(10); placed.push(+b.dataset.t); draw(); });
+            $app.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { placed.splice(+b.dataset.back, 1); draw(); });
+            $app.querySelector('#tclear').onclick = () => { placed.length = 0; draw(); };
+            $app.querySelector('#tsub').onclick = () => { vib(30); act({ t: 'tiles', order: placed.slice() }); };
+          };
+          return draw();
+        }
+        const pic = (w, e) => { const url = FJ.slotUrl && FJ.slotUrl('pic.word.' + w); return url ? `<img class="pa" src="${esc(url)}" alt="${esc(w)}">` : `<span class="vemoji">${e}</span>`; };
+        const opts = v.options.map((o, i) => `<button class="ans c${i}" data-ans="${i}">${v.pics ? pic(v.pics[i].w, v.pics[i].e) : `<span class="shape">${FJ.SHAPES[i]}</span>`}<span>${esc(o)}</span></button>`).join('');
+        const q = v.mode === 'start' ? `… ${fmt(v.prompt)}` : v.mode === 'blank' ? fmt(v.prompt) : `${fmt(v.prompt)} …`;
+        screen(`${head}<h2 class="vtext">${q}</h2><div class="pans">${opts}</div>`, timerRow(v),
+          () => $app.querySelectorAll('[data-ans]').forEach(b => b.onclick = () => { vib(30); act({ t: 'answer', choice: +b.dataset.ans }); }));
+        return;
+      }
+      const lines = [`<i>“${esc(v.full)}”</i>`, `<b>${esc(v.ref)}</b> · ${esc(v.version)}`, v.bookOk ? '📚 Book bonus +250' : ''].filter(Boolean).join('<br>');
+      if (v.kind === 'confidence' && v.gained < 0) return screen(msg('😬', `${v.gained} points`, lines, 'result bad'));
+      screen(v.correct ? msg('✅', `+${v.gained} points!`, lines, 'result good') : msg(v.answered ? '❌' : '⏰', v.answered ? 'Not quite' : "Time's up!", lines, 'result bad'));
+    },
+
+    // Who Said It? (Phase 7d): pick the speaker (portraits), the quote, true or false, the odd one out or
+    // the listener; in the clue round answer as soon as you know. After a right answer, name who it was
+    // said to for +250 (before halfway). Power-ups as in Trivia.
+    whosaid(v) {
+      if (v.phase === 'intro') return screen(msg('🗣️', 'Who Said It?', `Get ready… (${esc(v.version)})`));
+      if (v.phase === 'stake') {
+        if (v.stake != null) return screen(msg('🎯', `Points set: ${v.stake}`, 'Final quote coming up…'), timerHtml(v));
+        const steps = [0, Math.round(v.max / 4), Math.round(v.max / 2), v.max];
+        screen(`<h2>Confidence Round!</h2>
+          <div class="muted">You have ${v.score} points. Put up to ${v.max} on the final quote: right adds them, wrong takes them away.</div>
+          <div class="stake"><input type="range" id="wr" min="0" max="${v.max}" step="10" value="${steps[2]}"><b id="wn">${steps[2]}</b></div>
+          <div class="row wq">${steps.map((n, i) => `<button class="btn ghost" data-w="${n}">${i === 3 ? 'All in' : n}</button>`).join('')}</div>
+          <button class="btn primary" id="wb">Confirm my points</button>`, timerHtml(v));
+        const r = $app.querySelector('#wr'), n = $app.querySelector('#wn');
+        r.oninput = () => { n.textContent = r.value; };
+        $app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { r.value = b.dataset.w; n.textContent = r.value; vib(10); });
+        $app.querySelector('#wb').onclick = () => { vib(30); act({ t: 'stake', n: +r.value }); };
+        return;
+      }
+      if (v.waiting) return screen(msg('📺', 'Look at the big screen!', 'Your quote is coming up.'));
+      const q = t => `“${esc(t)}”`;
+      if (v.phase === 'question') {
+        if (v.whom) {
+          return screen(`<h2>👂 Bonus: who was it said to?</h2><div class="muted">+250 if you're right</div>
+            <div class="pans">${v.whom.map((w, i) => `<button class="ans c${i}" data-whom="${i}"><span>${esc(w)}</span></button>`).join('')}</div>`, timerRow(v),
+            () => $app.querySelectorAll('[data-whom]').forEach(b => b.onclick = () => { vib(30); act({ t: 'whom', choice: +b.dataset.whom }); }));
+        }
+        if (v.answered) return screen(msg('🗣️', 'Locked in!', v.armed ? `${POWER[v.armed].icon} ${POWER[v.armed].name} on` : v.final ? `On the line: ${v.stake}` : 'Fingers crossed…'), timerRow(v));
+        const quotes = v.mode === 'quote' || v.mode === 'odd';
+        const ask = {
+          who: () => `<h2 class="vtext">${q(v.prompt)}</h2><div class="muted">Who said it?</div>`,
+          quote: () => `<div class="wsclaim">${FJ.portrait(v.claim.sid, v.claim.text, 'md')}<h2>Which one did ${esc(v.claim.text)} say?</h2></div>`,
+          tf: () => `<h2 class="vtext">${q(v.prompt)}</h2><div class="wsclaim">${FJ.portrait(v.claim.sid, v.claim.text, 'md')}<b>Did ${esc(v.claim.text)} say this?</b></div>`,
+          odd: () => `<div class="wsclaim">${FJ.portrait(v.claim.sid, v.claim.text, 'md')}<h2>Three were said by ${esc(v.claim.text)}. Which one wasn’t?</h2></div>`,
+          whom: () => `<h2 class="vtext">${q(v.prompt)}</h2><div class="muted">${esc(v.claim.text)} said this. To whom?</div>`,
+          clue: () => `<div class="muted">Clue ${v.clues.length} of 4 · answer now for ${[1000, 750, 500, 250][v.clues.length - 1]}</div><ol class="wsclues">${v.clues.map(t => `<li>${q(t)}</li>`).join('')}</ol><div class="muted">Who is speaking?</div>`,
+        }[v.mode]();
+        const opt = (o, i) => v.hidden.includes(i) ? ''
+          : quotes ? `<button class="ans wsq c${i}" data-ans="${i}"><span class="shape">${FJ.SHAPES[i]}</span><span>${q(o.text)}</span></button>`
+          : `<button class="ans c${i}" data-ans="${i}">${o.sid ? FJ.portrait(o.sid, o.text, 'sm') : `<span class="shape">${FJ.SHAPES[i]}</span>`}<span>${esc(o.text)}</span></button>`;
+        const powers = v.powers.length || v.armed ? `<div class="powers">${['fifty', 'double', 'swap'].map(k => {
+          const off = !v.powers.includes(k) || !!v.armed;
+          return `<button class="pw${v.armed === k ? ' on' : ''}" data-pw="${k}" ${off ? 'disabled' : ''}><span>${POWER[k].icon}</span>${POWER[k].name}</button>`;
+        }).join('')}</div>` : '';
+        const badge = v.final ? `<span class="pill">🎯 On the line: ${v.stake}</span>` : v.streak > 1 ? `<span class="pill">🔥 ${v.streak} in a row</span>` : '';
+        screen(`${badge}${ask}<div class="pans${v.options.length - v.hidden.length === 2 ? ' two' : ''}${quotes ? ' quotes' : ''}">${v.options.map(opt).join('')}</div>${powers}`, timerRow(v),
+          () => {
+            $app.querySelectorAll('[data-ans]').forEach(b => b.onclick = () => { vib(30); act({ t: 'answer', choice: +b.dataset.ans }); });
+            $app.querySelectorAll('[data-pw]:not([disabled])').forEach(b => b.onclick = () => { vib(20); act({ t: 'power', kind: b.dataset.pw }); });
+          });
+        return;
+      }
+      const lines = [
+        `<b>${esc(v.speaker.text)}</b>${v.to ? ` to ${esc(FJ.toWhom(v.to))}` : ''}`,
+        `<b>${esc(v.ref)}</b> · ${esc(v.version)}`, esc(v.context),
+        v.whomOk ? '👂 To-whom bonus +250' : '',
+        v.swap ? `🔄 Swapped with ${esc(v.swap.name)}: your ${v.swap.before} for their ${v.gained}` : '',
+      ].filter(Boolean).join('<br>');
+      if (v.final && v.gained < 0) return screen(msg('😬', `${v.gained} points`, lines, 'result bad'));
+      screen(v.correct ? msg('✅', `+${v.gained} points!`, lines, 'result good') : msg(v.answered ? '❌' : '⏰', v.answered ? 'Not quite' : "Time's up!", lines, 'result bad'));
     },
 
     kart(v) { startGamepad(v); },

@@ -41,7 +41,7 @@
   FJ.unlockAudio = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { /* no audio */ } };
   FJ.sfx = (kind) => {
     if (!ac || FJ.muted) return;
-    const notes = { tick: [[880, 0.05]], ding: [[660, 0.12], [990, 0.25]], join: [[520, 0.08], [780, 0.12]], go: [[440, .15], [660, .15], [880, .3]], buzz: [[160, 0.3]], win: [[523, .15], [659, .15], [784, .15], [1046, .4]] }[kind] || [];
+    const notes = { tick: [[880, 0.05]], ding: [[660, 0.12], [990, 0.25]], join: [[520, 0.08], [780, 0.12]], go: [[440, .15], [660, .15], [880, .3]], buzz: [[160, 0.3]], tock: [[330, 0.03]], win: [[523, .15], [659, .15], [784, .15], [1046, .4]] }[kind] || [];
     let t = ac.currentTime;
     for (const [f, d] of notes) {
       const o = ac.createOscillator(), g = ac.createGain();
@@ -59,6 +59,18 @@
   // or parchment) is the element's CSS background, so the eraser cuts back to the paper.
   FJ.PEN_KINDS = ['pen', 'erase'];
   FJ.SHAPE_KINDS = ['line', 'rect', 'oval'];
+
+  // Who Said It? portraits: slot bible.portrait.<speaker id>. Until the owner's art exists, a stand-in:
+  // symbols for God and Jesus (never a face), an emoji for the animals, otherwise the speaker's initial.
+  const PORTRAIT_STANDIN = { god: '✨', jesus: '🐑', serpent: '🐍', donkey: '🫏', satan: '🌑' };
+  // "to The sailors" reads "to the sailors" mid-sentence.
+  FJ.toWhom = t => String(t).replace(/^(The|His|Her|A|An) /, m => m.toLowerCase());
+  FJ.portrait = function (sid, name, cls) {
+    const url = sid && FJ.slotUrl && FJ.slotUrl('bible.portrait.' + sid);
+    if (url) return `<img class="portrait ${cls || ''}" src="${FJ.esc(url)}" alt="${FJ.esc(name || '')}">`;
+    const n = String(name || '?').replace(/^(King|Governor|A|The|Pontius)\s+/, '');
+    return `<span class="portrait ph ${cls || ''}" aria-hidden="true">${PORTRAIT_STANDIN[sid] || FJ.esc(n.charAt(0).toUpperCase())}</span>`;
+  };
 
   // Sticker art: slot keys come from the art manifest (FJ.stickers, set by each app). Until a
   // file exists the sticker draws its emoji stand-in. When art finishes loading, canvases redraw.

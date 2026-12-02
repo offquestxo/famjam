@@ -77,13 +77,13 @@ packages/ui      shared components, theme tokens (family + bible themes)
 | Custom content | Host/players add family facts, inside jokes, word lists, prompts |
 | Categories & packs | Players vote category each round (quiz games). Host picks packs, incl. book-by-book Bible packs |
 | Power-ups | 50/50, Double points, Swap (Trivia, Bible Trivia, Who Said It?) |
-| Confidence Round | Final question: choose how many points to put on it (Trivia, Bible Trivia, Finish the Verse, Who Said It?, Guesstimate). No betting language anywhere |
+| Confidence Round | Final question: choose how many points to put on it (Trivia, Bible Trivia, Finish the Verse, Who Said It?, Guesstimate). No betting language anywhere ("bet", "wager", "gamble": the wording test enforces it) |
 | Teams | Optional, host toggle (e.g. Kids vs Adults) |
 | Awards | End-of-game funny titles computed from tracked stats (per game, listed below) |
 | Reactions | Likes (bonus points) + floating emojis on TV |
 | Drawing kit | Undo, eraser, full color picker, shapes, kid stickers (Bible sticker set in Bible games), live stroke streaming, time-lapse replay, vote-to-flag + host instant hide |
 | No-repeat memory | Remember seen items per device until a pack is exhausted |
-| Host settings | Rounds/timers where adjustable, Bible translation (KJV or WEB), divine name (Jehovah or Yahweh; default Jehovah), units, packs, teams |
+| Host settings | Rounds/timers where adjustable, Bible version (Family Edition, ASV, WEB or KJV; default Family Edition), divine name (Jehovah or Yahweh; default Jehovah), units, packs, teams |
 
 ---
 
@@ -130,8 +130,9 @@ Rejected: bold flat 2D (family), classical oil and stained glass (Bible).
 Built in Phase 6b from the decisions below. The owner's full BRAND UPDATE block never arrived (the message had a placeholder); anything in it still to do lands when it does.
 
 - **Art style:** everything moves to flat cartoon with a thick black outline (#111111), to match Ette. This covers UI art, avatars, stickers, frames and the lobby, and replaces the "stylized 3D / glossy" notes above and in the art manifest briefs. PartyKart's in-game 3D scenes stay 3D for now; the owner decides their look later.
-- **Bow tie:** Ette's home color is coral-red #F4533F (replaces the lobby gold). In a game, the per-game color applies: Trivia blue, Mystery Box purple, Doodle pink, Sketch teal, Most Likely orange, Guesstimate green, PartyKart red. Games not on that list take the color of the family game with the same mechanic (Bible Trivia, Finish the Verse and Who Said It? are Trivia blue, Bible Sketch is Sketch teal, Spot the Real One is Mystery Box purple); Timeline and Swap colors are the owner's to pick later. Art is drawn with a coral tie and the code recolors it per game.
+- **Bow tie:** Ette's home color is coral-red #F4533F (replaces the lobby gold). In a game, the per-game color applies: Trivia blue, Mystery Box purple, Doodle pink, Sketch teal, Most Likely orange, Guesstimate green, PartyKart red. Games not on that list take the color of the family game with the same mechanic (Bible Trivia, Finish the Verse and Who Said It? are Trivia blue, Bible Sketch is Sketch teal, Spot the Real One is Mystery Box purple); Bible Timeline is spark yellow #F5BF12 (owner, Phase 7e); Swap's color is the owner's to pick later. Art is drawn with a coral tie and the code recolors it per game.
 - **Rename Hoot → Ette everywhere:** code, copy, voice line IDs and audio slots. Line IDs are ETTE-### (family games and lobby) and ETTEB-### (Bible games, Bible-outfit Ette); audio files are ette_*.wav. Today's stand-in lines are renumbered, with an old-to-new table in the voice script. Announcer files are announcer_kart_###.wav.
+- **Ette is male (he/him)** (owner, Phase 7b): in comments, copy, art briefs and line notes. The stand-in voice prefers a male system voice.
 - **Second host:** leave a clean hook for a second host and voice pack (Etty). Build nothing for her yet.
 - **Avatars (done in Phase 6 prep):** 16 animal friends, flat cartoon, one signature color each; files art/avatars/avatar.01.png to avatar.16.png. In order: Bramble 🐻 #E5484D, Pip 🐧 #2563EB, Maple 🦊 #FF8A3D, Clover 🐰 #2FA84F, Biscuit 🐶 #FFC53D, Juno 🦒 #14B8A6, Hazel 🐨 #9B5DE5, Rivet 🦝 #64748B, Sunny 🦁 #9BD93F, Poppy 🐘 #FFB38A, Wally 🐢 #4F46E5, Tempo 🐱 #C2255C, Bao 🐼 #6EE7B7, Marina 🦦 #38BDF8, Hazelnut 🦔 #8B5E3C, Flora 🦩 #F06EAA (packages/engine/src/constants.ts). The avatar's color is the player's color everywhere (picker ring, TV lobby, leaderboards, kart body and name tag). The picker shows each avatar's name as a label; players still type their own first name. Avatars aren't one per player: two players can pick the same animal and share its color (owner, Phase 6). Profiles are in the owner's FamJam Avatars doc.
 - **Landing page:** no tracking pixels and no analytics that track people.
@@ -216,6 +217,7 @@ Built in Phase 6b from the decisions below. The owner's full BRAND UPDATE block 
 - Picked player gets a 20-second "defend yourself" countdown on TV.
 - Bars race up, spotlight, themed accessory on winner's avatar (chef hat for "worst pie maker"). No host voice. Phone: big avatar grid.
 - Bonus "Who wrote this?" round. End screen: yearbook page with every title each player earned.
+- **Phase 7a decisions (owner, built):** majority match 500; predicting your own votes exactly +300, off by one +100; 50 per vote received. Everyone predicts after voting. After a runoff, matching means picking the runoff winner; being-picked points use the first vote. Player-written prompts are the family's own prompts (Add family content → Prompt); one written by a player in the room is held back for the bonus round, and who wrote it stays in the room (never in the TV's saved memory). Guessing who wrote it +300 (owner approved). Accessories (owner approved): chef hat, nightcap, shades, map, crown as the fallback, picked by prompt keywords (packages/ui/src/art/manifest.ts); emoji stand in until the owner's art arrives. The owner supplies the Classic and Friends prompts; no prompts are added in code.
 
 ### Guesstimate
 - 8 rounds, 25 s; slider + keypad. Types: how many/how big, years, percentages, room questions (from lobby info, e.g. combined ages).
@@ -224,6 +226,7 @@ Built in Phase 6b from the decisions below. The owner's full BRAND UPDATE block 
 - Avatars drop onto a number line, answer flag lands; one-line fun fact; Ette reads and reacts to wild guesses; ticking tension music.
 - 300 questions: World & science, Food & everyday, Bible numbers, Sports & records.
 - Awards: Human Calculator, Bullseye, Moonshot.
+- **Phase 7b decisions (owner, built):** each guess scores 1000 × (1 − percent off), never below 0; exact +500 with a celebration. Rounds: 1–3 normal, 4 range round, 5–6 normal, 7 don't go over, 8 Confidence Round. Range round: a range that holds the answer scores 1000 × answer ÷ (answer + range width), at least 100; outside scores 0. Don't go over: over scores 0, the closest guess not over 1000, other guesses under score percent off as usual. Confidence Round: stake up to your score (at least 500), set before the question; within 10% of the answer wins the stake, further off loses it, on top of the guess's points. Kids' slider runs from 0 to a random top of 1.5× to 3× the answer each round (owner fix, so its middle never gives the answer away), starts at 0 and must be moved before submitting (no keypad); Teens and Adults get 0 to 10× plus the keypad. The halfway hint is a round-number range from half to double the answer; for year questions (`year: true` in the content) it is a 100-year window (±50 years) starting on a decade, placed at random so the answer is not always in the middle. Confidence Round maximum: your current score, or 500 if your score is lower. Approved in Phase 7b: the room question rule (2+ players and half the room). Still DRAFT: ETTE-018 to ETTE-023 wording and the six lobby number questions. Fun facts: the owner fills them in later. Ette reads every question and reacts to an exact answer or a wild guess (over 5× or under a fifth of the answer): lines ETTE-018 to ETTE-023 (DRAFT wording). Units: metric converts our own questions in feet, miles, inches, pounds and °F. Room question: the lobby asks each player one number question first (DRAFT prompts in packages/content/src/sample/lobby.ts); when at least 2 players and at least half the room answered the same one, round 5 asks the room to guess the total (or the highest), and only that number is ever shown. Ticking tension: sound slot snd.guesstimate.tension, a soft synth tick until it exists.
 
 ## 7. Bible games
 
@@ -231,7 +234,7 @@ All: joyful and respectful tone, parchment/gold theme, 66-book Protestant canon,
 
 ### Bible Trivia
 - Same engine and rules as Family Trivia (10 Qs, 30 s, age groups, power-ups, Confidence Round, Ette).
-- Host picks KJV or WEB. Even OT/NT mix.
+- Host picks the Bible version: Family Edition (default), ASV, WEB or KJV. No NWT text. Even OT/NT mix.
 - Types: multiple choice, true/false, "which book is this in?", read-aloud audio. Kids: picture answers.
 - Categories: People & Places, Miracles & Parables, Books of the Bible, Numbers & Details.
 - Reveal: reference + short verse quote. Memory verse of the game shown at start, bonus question at end.
@@ -246,6 +249,7 @@ All: joyful and respectful tone, parchment/gold theme, 66-book Protestant canon,
 - Scroll unrolls; Ette reads the verse start; reveal shows full verse, reference, who got it.
 - 200 verses: Psalms & Proverbs, Words of Jesus, Prophecies, Bible Characters, Events. Wrong options are real phrases from other verses.
 - Awards: Hidden in My Heart, Chapter & Verse, Quick Draw Scribe.
+- **Phase 7c decisions (owner, built):** Bible text: the default is **Family Edition**, the owner's edited text: WEB word for word with `{DIVINE_NAME}` only where WEB prints "Yahweh", shown with its own label and never called "WEB". ASV, WEB and KJV are options with text exactly as published; no NWT text. The divine-name toggle fills placeholders only, so only Family Edition text changes. Content that lacks the chosen version hides its quote (older Bible content has KJV and WEB only until the owner adds the rest). Rounds: 1 choice, 2 tiles, 3 start the verse, 4 tiles, 5 choice, 6 speed round (5 verses × 10 s), 7 tiles, 8 choice, 9 review of the most-missed verse, 10 Confidence Round. Verses per age group like Trivia (DRAFT samples: 15 per group in packages/content/src/sample/verses.ts, to be checked word for word against the published texts). Kids: one missing word with 4 picture options (art slot `pic.word.<word>`, emoji until drawn). Tiles: at most the last 9 words; longer endings show the rest as part of the prompt. Points: right 500 + up to 500 for speed; tiles all or nothing; book +250, picked from 4, only before the hint, not in the speed round or the finale; speed round 250 + up to 250; review round scores normally; Confidence Round: up to your score (at least 500), right adds it, wrong takes it away. Ette reads the verse aloud only when a Kids player is in the room. Award built: Chapter & Verse (most books named).
 
 ### Who Said It?
 - 10 quotes, always 4 options, tiered by age. Includes God, Jesus, villains and surprising speakers (Pharaoh, Goliath, Satan, Balaam's donkey).
@@ -255,6 +259,7 @@ All: joyful and respectful tone, parchment/gold theme, 66-book Protestant canon,
 - Trivia scoring + streaks, power-ups, Confidence Round finale.
 - 200 quotes, 60 portraits, one shared art style.
 - Awards: Voice Recognizer, Eyewitness, Detective, Swift Witness.
+- **Phase 7d decisions (owner approved the plan, built):** 10 quotes, each age group its own quote (like Trivia): 1 who said it, 2 who said it, 3 speaker → quote, 4 who said it, 5 true or false, 6 odd one out (three from one speaker, find the other), 7 said to whom?, 8 clue round, 9 who said it, 10 Confidence Round. 20 s per quote (unchanged). Always 4 options except true or false (2; no 50/50 there). Scoring: right 500 + up to 500 for speed + streak +100 per right answer in a row after the first (max +300); wrong loses nothing; scores never go below 0. "To whom" bonus +250: after a right answer in a who-said-it round, pick the listener from 4, only before halfway, not in the finale. Clue round: up to 4 quotes from one speaker, a new one every 6 s; right on clue 1 = 1000, then 750, 500, 250; no speed or streak bonus; a wrong answer ends your round. Power-ups as in Trivia (50/50, Double, Swap; one each per game). Confidence Round: up to your score (at least 500), right adds it, wrong takes it away. Bible text follows the 7c rules (Family Edition default, ASV, WEB, KJV exactly as published, no NWT). God's speaker card shows the divine-name setting (Jehovah or Yahweh). Kids quotes are read aloud only with a Kids player in the room: character stand-in voice for people, narrator for God and Jesus (VOICE_LINES.csv notes which). Portraits: slot bible.portrait.<speaker id>; until art exists, a symbol for God (✨) and Jesus (🐑), an emoji for the serpent and Balaam's donkey, otherwise the speaker's initial. Awards: Voice Recognizer (most right), Eyewitness (most "to whom" bonuses), Detective (best clue round), Swift Witness (fastest). DRAFT for the owner: 49 sample quotes (packages/content/src/sample/quotes.ts, typed from memory, to be checked word for word), their context lines, and Ette lines ETTEB-015 to ETTEB-020. Choices Claude made where the owner had not answered (owner to confirm): the 20 s timer, true or false with 2 options, God's card showing the divine name, and read-aloud for Kids only.
 
 ### Spot the Real One (was Bible Bluff)
 - Mystery Box engine and rules: 6 rounds, Decoy for me (Bible-sounding decoys), likes + emojis, find 1000 / 500 per player who picks your decoy, final ×3, one-by-one reveal. Mixed OT/NT.
@@ -282,6 +287,7 @@ All: joyful and respectful tone, parchment/gold theme, 66-book Protestant canon,
 - Cards fly onto a scroll in true order showing each player's guess; references; Ette narrates; a big-picture timeline grows across rounds.
 - 60 sets, team mode, book packs.
 - Awards: Chronicler, Bold Believer, Swift Scribe.
+- **Phase 7e decisions (owner approved, built):** rounds 1 within one story, 2 one person's life, 3 across the whole Bible, 4 order of books, 5 within one story, 6 Grand Timeline. Everyone orders cards from the same set: Kids 3, Teens 4, Adults 5 (Grand Timeline: Kids 4, Teens 6, Adults 8), spread evenly through the set, always its first and last event; cards never arrive already in order. Scoring: 1000 shared across the neighbouring pairs (a pair scores when its first card really came first), plus up to +500 for speed on a perfect order. Lock it in (button next to "Submit order"): +500 for a perfect order, −500 otherwise, ×2 in the Grand Timeline (so is everything else); a loss never takes a score below 0; no betting words anywhere. Phone: drag cards onto the timeline or tap them in order (tap a placed card to take it back, Clear starts over). TV reveal: the cards fly onto a scroll in the true order with references, each player's order with ✓/✗ between neighbours and their Lock it in result. Ette reads the order on the reveal only when a Kids player is in the room (voice rows `<set id>/order` in VOICE_LINES.csv); otherwise it shows on screen only. The big-picture strip of 8 eras grows with every round's events (order-of-books rounds add nothing). Card art slot bible.timeline.<content-id>.<n> (emoji stand-in until art). Packs: Old Testament, New Testament, Whole Bible. Bow tie: spark yellow #F5BF12. DRAFT for the owner: 26 sample sets (packages/content/src/sample/timeline.ts: their events, order, references and era tags; book order follows the usual Protestant order), and Ette lines ETTEB-021 to ETTEB-025.
 
 ---
 
@@ -306,7 +312,7 @@ Launch libraries (~5,000 items; 1,810 Bible items need full owner review):
 
 - Every item has: `id, game, pack, ageTier, payload (question/answers/etc.), reference(s), notes, status: draft | approved | fix | cut, reviewedBy, reviewedAt`. **Only `approved` items are ever served.**
 - Owner wants all three workflows: (1) CSV/sheet export → owner marks Approved/Fix/Cut → import; (2) an admin page (in `apps/site`, owner login) to browse, edit and approve; (3) owner writes items directly, tooling validates + formats.
-- Owner will attach references from multiple Bible versions; in-game text uses KJV or WEB (both public domain).
+- Owner will attach references from multiple Bible versions; in-game text uses Family Edition, ASV, WEB or KJV (all public domain; Family Edition is the owner's edit of WEB).
 - Art: owner generates with AI. Provide the asset manifest + per-asset prompt slots (portraits ×60, scene illustrations, kids' picture answers, timeline cards, family picture questions, stickers, Ette poses, avatars, kart bodies, track art).
 
 ---
@@ -320,7 +326,7 @@ Launch libraries (~5,000 items; 1,810 Bible items need full owner review):
 5. **Mystery Box + Spot the Real One** (was Bible Bluff).
 5b. **Scope-change pass** (owner, after Phase 5): renames and decoy wording through built code, Swap rule, divine name, Most Likely To packs, kart item names, Kids-only read-aloud + announcer slots, content-filter report.
 6. **Drawing kit** → Doodle Duel, Sketch & Guess, Bible Sketch.
-6b. **Brand update** (owner, after Phase 6; built): Hoot → Ette rename through code, copy, voice IDs and audio slots; flat outlined art style in briefs and placeholders; coral home color and per-game bow-tie colors (packages/ui/src/brand.ts, DRAFT hexes); Etty hook (VoiceHost in packages/ui/src/voice/lines.ts); avatar stand-in swap; no-tracking test for every page we serve. Still to come: anything else in the full BRAND UPDATE block, Timeline and Swap tie colors.
+6b. **Brand update** (owner, after Phase 6; built): Hoot → Ette rename through code, copy, voice IDs and audio slots; flat outlined art style in briefs and placeholders; coral home color and per-game bow-tie colors (packages/ui/src/brand.ts, DRAFT hexes); Etty hook (VoiceHost in packages/ui/src/voice/lines.ts); avatar stand-in swap; no-tracking test for every page we serve. Still to come: anything else in the full BRAND UPDATE block, the Swap tie color.
 7. **Most Likely To, Guesstimate, Finish the Verse, Who Said It?, Bible Timeline.**
 8. **PartyKart expansion**: 4 more tracks, Battle arena, Coin rush, customization, unlockables.
 9. **Accounts + Stripe host pass + content admin + Astro site.** Plus Etsy access codes: a code-redeem flow on the host account (no player accounts).

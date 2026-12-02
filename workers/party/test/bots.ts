@@ -54,9 +54,27 @@ export async function botsSuite(s: Server): Promise<string[]> {
         if (v.phase === 'draw' && v.role === 'drawer') { sketchWord = v.word; go(() => c.send('fast', { t: 'stroke', s: { id: 'a', c: '#000', w: 4, p: [[0.1, 0.1], [0.5, 0.5]] } })); }
         if (v.phase === 'draw' && v.role === 'guesser' && !v.correct) go(() => { c.send('act', { t: 'guess', text: 'wronggg' }); setTimeout(() => sketchWord && c.send('act', { t: 'guess', text: sketchWord }), 30); }, 40);
         break;
-      case 'timeline': if (v.phase === 'order' && !v.submitted) go(() => c.send('act', { t: 'order', ids: v.items.map((x: any) => x.id).sort(() => Math.random() - 0.5) })); break;
-      case 'mostlikely': if (v.phase === 'vote' && !v.voted) go(() => c.send('act', { t: 'vote', pid: rnd<any>(v.choices).id })); break;
-      case 'guesstimate': if (v.phase === 'guess' && v.guess == null) go(() => c.send('act', { t: 'guess', n: String(Math.floor(Math.random() * 3000)) })); break;
+      case 'timeline': if (v.phase === 'order' && !v.submitted) go(() => c.send('act', { t: 'order', ids: v.items.map((x: any) => x.id).sort(() => Math.random() - 0.5), lock: Math.random() < 0.3 })); break;
+      case 'mostlikely':
+        if ((v.phase === 'vote' || v.phase === 'runoff') && !v.voted) go(() => c.send('act', { t: 'vote', pid: rnd<any>(v.choices).id, predict: v.phase === 'vote' ? Math.floor(Math.random() * (v.maxPredict + 1)) : undefined }));
+        if (v.phase === 'wrote' && !v.author && !v.voted && v.choices.length) go(() => c.send('act', { t: 'wrote', pid: rnd<any>(v.choices).id }));
+        break;
+      case 'verse':
+        if (v.phase === 'stake' && v.stake == null) go(() => c.send('act', { t: 'stake', n: Math.floor(Math.random() * (v.max + 1)) }));
+        else if (v.phase === 'question' && !v.waiting && v.books) go(() => c.send('act', { t: 'book', choice: Math.floor(Math.random() * v.books.length) }));
+        else if (v.phase === 'question' && !v.waiting && !v.answered) go(() => c.send('act', v.tiles ? { t: 'tiles', order: v.tiles.map((_: unknown, i: number) => i) } : { t: 'answer', choice: Math.floor(Math.random() * v.options.length) }));
+        break;
+      case 'whosaid':
+        if (v.phase === 'stake' && v.stake == null) go(() => c.send('act', { t: 'stake', n: Math.floor(Math.random() * (v.max + 1)) }));
+        else if (v.phase === 'question' && !v.waiting && !v.answered) {
+          const ok = v.options.map((_: unknown, i: number) => i).filter((i: number) => !v.hidden.includes(i));
+          go(() => c.send('act', { t: 'answer', choice: rnd<number>(ok) }));
+        }
+        break;
+      case 'guesstimate':
+        if (v.phase === 'stake' && v.stake == null) go(() => c.send('act', { t: 'stake', n: Math.floor(Math.random() * (v.max + 1)) }));
+        else if (v.phase === 'guess' && v.guess == null) { const n = Math.floor(Math.random() * 3000); go(() => c.send('act', { t: 'guess', n: String(n), hi: v.kind === 'range' ? String(n + 400) : undefined })); }
+        break;
       case 'kart': go(() => c.send('fast', { t: 'in', s: { steer: 1, gas: true, brake: false, use: 1 } })); break;
     }
   }

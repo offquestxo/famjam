@@ -1,3 +1,4 @@
+import type { Translation } from '@famjam/content';
 import type { Served } from '@famjam/content';
 
 // Room + game state types. Everything here is plain JSON: no Maps, Sets,
@@ -26,7 +27,7 @@ export interface Player {
   /** Secret lobby answers. Kept in the room only; later games use them for family rounds. */
   answers: LobbyAnswer[];
 }
-export interface LobbyAnswer { id: string; q: string; a: string }
+export interface LobbyAnswer { id: string; q: string; a: string; /** Number questions: the answer as a number. */ n?: number }
 export interface PlayerSub { id: string; name: string; avatar: number; emoji: string; color: string }
 export interface PlayerPub extends PlayerSub { age: Age; score: number; connected: boolean; team: number | null }
 
@@ -35,7 +36,8 @@ export interface Settings {
   /** Off, Kids vs Adults (teens join the kids), random, or players choose. */
   teams: TeamMode;
   units: 'imperial' | 'metric';
-  translation: 'KJV' | 'WEB';
+  /** Bible version (owner, Phase 7c): Family Edition (default), ASV, WEB or KJV. */
+  translation: Translation;
   divineName: 'Jehovah' | 'Yahweh';
   /** Doodle Duel draw time in seconds; 0 = until everyone submits. */
   doodleTime: 0 | 60 | 80;
@@ -45,7 +47,11 @@ export interface Settings {
 
 export type CustomKind = 'fact' | 'joke' | 'word' | 'prompt';
 /** Family custom content (facts, inside jokes, words, prompts). Saved on the TV device between rooms. */
-export interface CustomItem { id: string; kind: CustomKind; text: string; by: 'host' | 'player' }
+export interface CustomItem {
+  id: string; kind: CustomKind; text: string; by: 'host' | 'player';
+  /** The player who added it, for Most Likely To's Who wrote this? round. Room only: never saved on the TV. */
+  pid?: string;
+}
 
 export interface TeamScore { id: number; name: string; color: string; score: number; members: string[] }
 export interface AwardWon { title: string; desc: string; player: PlayerSub }
@@ -55,6 +61,8 @@ export interface Timer { at: number; key: string }
 export interface FinalInfo {
   game: string; key: string; emoji: string; category: 'Family' | 'Bible'; board: PlayerPub[];
   awards: AwardWon[]; teams: TeamScore[] | null;
+  /** Most Likely To: every title each player earned. */
+  yearbook?: { player: PlayerSub; titles: string[] }[];
 }
 
 export interface RoomState {
@@ -148,7 +156,8 @@ export interface Api {
   clearTimers(): void;
   toHost(evt: string, data: unknown): void;
   toPlayer(pid: string, evt: string, data: unknown): void;
-  end(): void;
+  /** End the game; `extra` adds game-specific parts to the final screen (e.g. Most Likely To's yearbook). */
+  end(extra?: Pick<FinalInfo, 'yearbook'>): void;
   blob<T>(key: string): T | undefined;
   setBlob(key: string, value: unknown): void;
   readonly settings: Settings;

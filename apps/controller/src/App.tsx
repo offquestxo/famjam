@@ -147,7 +147,8 @@ function Lobby({ state, send }: { state: any; send: (evt: 'lobby' | 'control', m
         {v.question ? (
           <>
             <div className="ph-q">{v.question.q}</div>
-            <input className="fj-field" id="secret" maxLength={80} value={answer} placeholder="Your answer (only the game sees it)" onChange={e => setAnswer(e.target.value)}
+            <input className="fj-field" id="secret" maxLength={80} value={answer} inputMode={v.question.num ? 'numeric' : undefined}
+              placeholder={v.question.num ? 'A number (only the game sees it)' : 'Your answer (only the game sees it)'} onChange={e => setAnswer(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && answer.trim()) send('lobby', { t: 'answer', text: answer }); }} />
             <div className="fj-row"><button className="fj-btn primary fj-grow" id="secret-send" disabled={!answer.trim()} onClick={() => send('lobby', { t: 'answer', text: answer })}>Send</button>
               <button className="fj-btn" onClick={() => send('lobby', { t: 'skipQ' })}>Skip</button></div>
@@ -188,6 +189,12 @@ function Final({ state }: { state: any }) {
       <div className="ph-medal">{medal}</div>
       <h2>You placed #{v.rank} of {v.total}</h2>
       <div className="fj-muted">{v.score} points in {v.game}</div>
+      {v.titles && v.titles.length > 0 && (
+        <div className="fj-card ph-award" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+          <b>📒 Your yearbook titles</b>
+          <ul style={{ margin: '4px 0 0', paddingLeft: 20, textAlign: 'left' }}>{v.titles.map((t: string, i: number) => <li key={i}>{t}</li>)}</ul>
+        </div>
+      )}
       {v.awards.map((a: any) => (
         <div key={a.title} className="fj-card ph-award">
           <Art k={bible ? 'award.badge.bible' : 'award.badge'} glyph="🏅" width={56} height={56} />

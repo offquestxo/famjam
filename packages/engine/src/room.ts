@@ -10,17 +10,18 @@ import type { Served } from '@famjam/content';
 import type {
   Api, AwardWon, CustomItem, CustomKind, Effect, GameHandlers, JoinData, Player, PlayerPub, Result, RoomEvent, RoomState,
   Settings, TeamScore,
+  FinalInfo,
 } from './types.ts';
 import { AWARDS, engineFor, GAMES, lobbyQuestions } from './registry.ts';
 import { drawItems, nextRandom, shuffle, sub, fillDivine } from './util.ts';
 import { AVATAR_COLORS, AVATAR_GLYPHS, CUSTOM_KINDS, MAX_CUSTOM, MAX_LOBBY_ANSWERS, REACT_GAP_MS, REACTIONS, teamNames } from './constants.ts';
-import { packsOf } from '@famjam/content';
+import { packsOf, TRANSLATIONS } from '@famjam/content';
 
 export const MAX_PLAYERS = 16;
 export const IDLE_MS = 2 * 3600e3;          // close a room idle for 2 hours…
 export const NO_HOST_IDLE_MS = 30 * 60e3;   // …or with no TV for 30 minutes
 const SEEN_CAP = 3000;
-export const DEFAULT_SETTINGS: Settings = { teams: 'off', units: 'imperial', translation: 'KJV', divineName: 'Jehovah', doodleTime: 80, packsOff: {} };
+export const DEFAULT_SETTINGS: Settings = { teams: 'off', units: 'imperial', translation: 'FE', divineName: 'Jehovah', doodleTime: 80, packsOff: {} };
 const TEAM_COLORS = ['#ff4d6d', '#4d96ff'];
 
 export function createRoom(o: { code: string; hostToken: string; seed: number; speed?: number; drafts?: boolean; now: number }): RoomState {
@@ -87,7 +88,7 @@ function makeApi(cx: Cx): Api {
     clearTimers() { room.timers = []; },
     toHost(evt, data) { cx.effects.push({ t: 'toHost', evt, data }); },
     toPlayer(pid, evt, data) { cx.effects.push({ t: 'toPlayer', pid, evt, data }); },
-    end() { endGame(cx); },
+    end(extra) { endGame(cx, extra); },
     blob: <T>(key: string) => room.blobs[key] as T | undefined,
     setBlob(key, value) {
       const next = { ...room.blobs };
@@ -154,7 +155,7 @@ function startGame(cx: Cx, key: unknown): string | null {
   return null;
 }
 
-function endGame(cx: Cx) {
+function endGame(cx: Cx, extra?: Pick<FinalInfo, 'yearbook'>) {
   const { room } = cx;
   room.timers = [];
   const info = GAMES.find(g => g.key === room.gameKey);
@@ -162,7 +163,7 @@ function endGame(cx: Cx) {
   board.forEach((p, i) => { room.totals[p.id] = (room.totals[p.id] || 0) + Math.max(0, 5 - i); });
   room.final = {
     game: info ? info.name : '', key: info ? info.key : '', emoji: info ? info.emoji : '', category: info ? info.category : 'Family',
-    board, awards: awards(room, board), teams: teamScores(room),
+    board, awards: awards(room, board), teams: teamScores(room), ...(extra?.yearbook ? { yearbook: extra.yearbook } : {}),
   };
   room.game = null;
   room.state = 'final';
@@ -234,7 +235,7 @@ function applySettings(cur: Settings, patch: any): Settings {
   if (!patch || typeof patch !== 'object') return n;
   if (oneOf(patch.teams, ['off', 'age', 'random', 'choose'] as const)) n.teams = patch.teams;
   if (oneOf(patch.units, ['imperial', 'metric'] as const)) n.units = patch.units;
-  if (oneOf(patch.translation, ['KJV', 'WEB'] as const)) n.translation = patch.translation;
+  if (oneOf(patch.translation, TRANSLATIONS)) n.translation = patch.translation;
   if (oneOf(patch.divineName, ['Jehovah', 'Yahweh'] as const)) n.divineName = patch.divineName;
   const dt = Number(patch.doodleTime);
   if (patch.doodleTime != null && oneOf(dt, [0, 60, 80] as const)) n.doodleTime = dt;
@@ -249,7 +250,7 @@ function applySettings(cur: Settings, patch: any): Settings {
 
 const cleanText = (s: unknown, max: number) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
-function addCustom(cx: Cx, kind: unknown, text: unknown, by: CustomItem['by']): string | null {
+function addCustom(cx: Cx, kind: unknown, text: unknown, by: CustomItem['by'], pid?: string): string | null {
   const { room } = cx;
   if (!oneOf(kind, CUSTOM_KINDS)) return 'Pick fact, joke, word or prompt.';
   const t = cleanText(text, kind === 'word' ? 30 : 120);
@@ -258,7 +259,7 @@ function addCustom(cx: Cx, kind: unknown, text: unknown, by: CustomItem['by']): 
   if (room.custom.length >= MAX_CUSTOM) return `The list is full (${MAX_CUSTOM}).`;
   let id: string;
   do { id = 'c' + Math.floor(rng(cx) * 36 ** 6).toString(36).padStart(6, '0'); } while (room.custom.some(c => c.id === id));
-  room.custom.push({ id, kind, text: t, by });
+  room.custom.push({ id, kind, text: t, by, ...(pid ? { pid } : {}) });
   return null;
 }
 
@@ -292,7 +293,10 @@ const memory = (r: RoomState) => JSON.stringify([r.settings, r.custom, r.seen]);
 function nextLobbyQ(cx: Cx, p: Player) {
   const qs = lobbyQuestions(cx.room.drafts);
   const done = new Set(p.answers.map(a => a.id));
-  const left = qs.filter(q => !done.has(q.id) && q.id !== p.lobbyQ);
+  let left = qs.filter(q => !done.has(q.id) && q.id !== p.lobbyQ);
+  // One number question first (Guesstimate's room question needs them), then any question.
+  const nums = left.filter(q => q.num);
+  if (nums.length && !p.answers.some(a => a.n != null)) left = nums;
   p.lobbyQ = p.answers.length >= MAX_LOBBY_ANSWERS || !left.length ? null : left[Math.floor(rng(cx) * left.length)].id;
 }
 
@@ -302,7 +306,11 @@ function lobbyAction(cx: Cx, p: Player, msg: any): unknown {
     const q = lobbyQuestions(room.drafts).find(x => x.id === p.lobbyQ);
     const a = cleanText(msg.text, 80);
     if (!q || !a) return { error: 'Type an answer first.' };
-    p.answers.push({ id: q.id, q: q.payload, a });
+    if (q.num) {
+      const n = Number(a.replace(/[, ]/g, ''));
+      if (!Number.isFinite(n) || n < 0 || n > q.num) return { error: `Type a number from 0 to ${q.num}.` };
+      p.answers.push({ id: q.id, q: q.payload, a: String(n), n });
+    } else p.answers.push({ id: q.id, q: q.payload, a });
     nextLobbyQ(cx, p);
     return { ok: true };
   }
@@ -316,7 +324,7 @@ function lobbyAction(cx: Cx, p: Player, msg: any): unknown {
   }
   if (msg.t === 'custom') {
     if (room.state === 'game') return { error: 'Add these between games.' };
-    const error = addCustom(cx, msg.kind, msg.text, 'player');
+    const error = addCustom(cx, msg.kind, msg.text, 'player', p.id);
     return error ? { error } : { ok: true };
   }
   return { error: 'Unknown action' };
@@ -535,7 +543,7 @@ export function reduce(state: RoomState, ev: RoomEvent): Result & { viewsFirst?:
   }
   // Settings, custom content and seen lists changed: the TV saves them on its device.
   if ((ev.t === 'control' || ev.t === 'lobby') && memory(room) !== memory(state)) {
-    cx.effects.push({ t: 'toHost', evt: 'memory', data: { settings: room.settings, custom: room.custom, seen: room.seen } });
+    cx.effects.push({ t: 'toHost', evt: 'memory', data: { settings: room.settings, custom: room.custom.map(({ pid: _pid, ...c }) => c), seen: room.seen } }); // who wrote what stays in the room
   }
   return { state: room, effects: cx.effects, broadcast, persist, reply, viewsFirst };
 }
@@ -573,11 +581,12 @@ export function views(room: RoomState, now: number): Views {
       const rank = r.final.board.findIndex(b => b.id === p.id) + 1;
       pv = {
         type: 'final', rank, score: p.score, total: r.final.board.length, game: r.final.game, key: r.final.key, category: r.final.category,
+        titles: r.final.yearbook?.find(y => y.player.id === p.id)?.titles ?? null,
         awards: r.final.awards.filter(a => a.player.id === p.id).map(a => ({ title: a.title, desc: a.desc })),
       };
     } else {
       const q = p.lobbyQ ? lobbyQuestions(r.drafts).find(x => x.id === p.lobbyQ) : undefined;
-      pv = { type: 'lobby', question: q ? { id: q.id, q: q.payload } : null, answered: p.answers.length, maxAnswers: MAX_LOBBY_ANSWERS };
+      pv = { type: 'lobby', question: q ? { id: q.id, q: q.payload, num: q.num || null } : null, answered: p.answers.length, maxAnswers: MAX_LOBBY_ANSWERS };
     }
     const me = { ...sub(p), age: p.age, score: p.score, team: p.team, isLeader: r.leaderId === p.id };
     players.push({ pid: p.id, conn: p.conn, msg: { ...base, me, view: pv } });

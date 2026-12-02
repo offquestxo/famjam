@@ -14,7 +14,8 @@ const SCAN = [
   'packages/ui/src', 'packages/engine/src', 'packages/content/src', 'packages/kart/src',
   'workers/party/src', 'art/VOICE_LINES.csv',
 ];
-const BANNED = /\b(jw|lie|lies|lied|lying|liar|liars|bluff\w*|fool|fools|fooled|fooling|pictionary)\b/i;
+// No betting words either (owner, Phase 7b): the Confidence Round is choosing points, never a bet.
+const BANNED = /\b(jw|lie|lies|lied|lying|liar|liars|bluff\w*|fool|fools|fooled|fooling|pictionary|bet|bets|betting|wager\w*|gambl\w*)\b/i;
 const TEXT = /\.(ts|tsx|js|html|css|csv|json)$/;
 
 function files(p: string): string[] {
@@ -36,7 +37,7 @@ describe('wording guard', () => {
   });
 
   it('the guard catches what it should', () => {
-    for (const w of ['JW', 'Lie for me', 'Master Liar', 'Bible Bluff', 'bluffing', 'you fooled 2', 'Pictionary teams']) expect(BANNED.test(w)).toBe(true);
-    for (const w of ['earlier', 'believe', 'reliable', 'Decoy for me', 'foolproof', 'jwt']) expect(BANNED.test(w)).toBe(false);
+    for (const w of ['JW', 'Lie for me', 'Master Liar', 'Bible Bluff', 'bluffing', 'you fooled 2', 'Pictionary teams', 'Place your bet', 'Wager', 'gambling']) expect(BANNED.test(w)).toBe(true);
+    for (const w of ['earlier', 'believe', 'reliable', 'Decoy for me', 'foolproof', 'jwt', 'alphabet', 'better', 'between']) expect(BANNED.test(w)).toBe(false);
   });
 });

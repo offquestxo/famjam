@@ -4,7 +4,7 @@ Needs a server with fast timers (at normal speed the sketch games outlast the ti
   cd workers/party && npx wrangler dev --port 8788 --var CONTENT_DRAFTS:1 --var SPEED:0.1 --persist-to /tmp/fj-test-state
 (--persist-to keeps it off the dev server's storage; two servers sharing it fail with SQLITE_BUSY.)
 Then: BASE_URL=http://127.0.0.1:8788 npm run test:browser. PartyKart races in real time (~90 s) whatever SPEED is."""
-import asyncio, os, sys, time, random
+import asyncio, os, re, sys, time, random
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,8 +20,16 @@ def check(name, ok, extra=''):
 async def phone_bot(page, name, stop):
     while not stop.is_set():
         try:
-            if await page.locator('[data-ans]').count():
-                await page.locator('[data-ans]').nth(random.randrange(4)).click()
+            if await page.locator('[data-book]').count():  # Finish the Verse: name the book
+                await page.locator('[data-book]').nth(random.randrange(4)).click()
+            elif await page.locator('#tsub:not([disabled])').count():  # Finish the Verse: submit the tiles
+                await page.click('#tsub')
+            elif await page.locator('[data-whom]').count():  # Who Said It?: the to-whom bonus
+                await page.locator('[data-whom]').nth(random.randrange(4)).click()
+            elif await page.locator('.vtiles [data-t]').count():  # Finish the Verse: tap a tile
+                await page.locator('.vtiles [data-t]').first.click()
+            elif await page.locator('[data-ans]').count():
+                await page.locator('[data-ans]').nth(random.randrange(await page.locator('[data-ans]').count())).click()
             elif await page.locator('#bt').count():
                 await page.fill('#bt', f'decoy from {name}'); await page.click('#bs')
             elif await page.locator('[data-v]').count():
@@ -38,14 +46,27 @@ async def phone_bot(page, name, stop):
                 await page.mouse.up(); await asyncio.sleep(1.5)
             elif await page.locator('#gt').count():
                 await page.fill('#gt', random.choice(['cat', 'house', 'tree'])); await page.click('#gs'); await asyncio.sleep(0.8)
+            elif await page.locator('.mlnums [data-n]').count():  # Most Likely To: predict your votes
+                await page.locator('.mlnums [data-n]').nth(random.randrange(await page.locator('.mlnums [data-n]').count())).click()
+            elif await page.locator('#wb').count():  # Confidence Round (Trivia, Guesstimate): choose points
+                await page.click('#wb')
+            elif await page.locator('[data-w]').count():  # Most Likely To: Who wrote this?
+                await page.locator('[data-w]').first.click()
             elif await page.locator('[data-p]:not([disabled])').count():
                 await page.locator('[data-p]:not([disabled])').first.click()
-            elif await page.locator('.tlbtn[data-id]:not(.on)').count():
-                await page.locator('.tlbtn[data-id]:not(.on)').first.click()
+            elif await page.locator('#ttray [data-card]').count():  # Bible Timeline: tap cards onto the timeline
+                await page.locator('#ttray [data-card]').first.click()
             elif await page.locator('#ts:not([disabled])').count():
                 await page.click('#ts')
-            elif await page.locator('#gn').count():
-                await page.fill('#gn', str(random.randrange(5, 3000))); await page.click('#gs')
+            elif await page.locator('#gs').count() and await page.locator('#gnr').count():  # Guesstimate
+                if await page.locator('#gn').count():
+                    n = random.randrange(5, 3000); await page.fill('#gn', str(n))
+                    if await page.locator('#gh').count(): await page.fill('#gh', str(n + random.randrange(1, 900)))
+                else:  # kids: slide
+                    for sel, lo, hi in [('#gnr', 1, 50), ('#ghr', 50, 100)]:
+                        if await page.locator(sel).count():
+                            await page.eval_on_selector(sel, "(r, x) => { r.value = Math.round(r.max * x / 100); r.dispatchEvent(new Event('input')); }", random.randrange(lo, hi))
+                await page.click('#gs')
             elif await page.locator('.kp').count():
                 await asyncio.sleep(1)  # PartyKart: the TV runs with ?autopilot=1, idle karts drive themselves (test/kart_test.py covers the gamepad)
         except Exception as e:
@@ -57,6 +78,8 @@ async def main():
         br = await p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None, args=['--no-sandbox'])
         host = await (await br.new_context(viewport={'width': 1600, 'height': 900})).new_page()
         host.on('pageerror', lambda e: errors.append('HOST: ' + str(e)))
+        # A screen that throws while rendering a socket message only shows up in the console.
+        host.on('console', lambda m: m.type == 'error' and re.search(r'(Type|Reference|Range|Syntax)Error', m.text) and errors.append('HOST console: ' + m.text[:300]))
         await host.goto(URL + '/host' + os.environ.get('HOSTQ', '?autopilot=1')); await host.wait_for_selector('.tv-code')
         code = (await host.inner_text('.tv-code')).strip()
         phones = []
@@ -64,13 +87,14 @@ async def main():
             ctx = await br.new_context(viewport=vp, has_touch=True)
             pg = await ctx.new_page()
             pg.on('pageerror', lambda e, n=name: errors.append(n + ': ' + str(e)))
+            pg.on('console', lambda m, n=name: m.type == 'error' and re.search(r'(Type|Reference|Range|Syntax)Error', m.text) and errors.append(n + ' console: ' + m.text[:300]))
             await pg.goto(f'{URL}/play?room={code}')
             await pg.wait_for_selector('#name'); await pg.fill('#name', name)
             await pg.click(f'[data-age="{age}"]'); await pg.click(f'[data-avatar="{len(phones) * 5}"]'); await pg.click('#go')
             phones.append(pg)
         await asyncio.sleep(1)
         # Phase 2 shared systems through the real UI.
-        await phones[0].fill('#secret', 'Broccoli'); await phones[0].click('#secret-send')
+        await phones[0].fill('#secret', '9' if await phones[0].get_attribute('#secret', 'inputmode') == 'numeric' else 'Broccoli'); await phones[0].click('#secret-send')
         await phones[1].click('button[aria-label^="React"] >> nth=0')
         await asyncio.sleep(0.3)
         check('lobby answer counted on TV', await host.locator('text=✍️1').count() == 1)

@@ -11,14 +11,14 @@ The TV (or laptop) shows the game. Everyone plays from their phone or iPad, with
 | 📦 | **Mystery Box** | Weird-but-true facts with a blank. Everyone writes a believable decoy (or taps **Decoy for me**), then votes for the real answer. 6 rounds, final ×3, likes (+100), family rounds 3 and 6 from lobby answers, one-by-one reveal. | 2+ |
 | 🎨 | **Doodle Duel** | Everyone draws the same silly prompt on their phone, adds a caption, then votes Funniest, Best Art and Most Creative. Round 2 has a twist, round 3 a player writes the prompt. | 2+ |
 | ✏️ | **Sketch & Guess** | The drawer picks 1 of 3 words (easy, medium, hard pay more) and draws it live on the TV and the guessers' phones. Everyone else races to type it; small typos count. Team mode: only the drawer's team guesses. | 2+ |
-| 👉 | **Most Likely To** | Vote for the player who fits the prompt. Match the majority to score. | 2+ |
-| 🔢 | **Guesstimate** | Guess a number. Closest wins, and an exact guess earns a bonus. | 1+ |
+| 👉 | **Most Likely To** | Vote for anyone (even yourself) and guess how many votes you'll get. Match the room to score; ties go to a runoff; the picked player defends themselves. Bonus round: who wrote this prompt? Yearbook at the end. | 2+ |
+| 🔢 | **Guesstimate** | 8 number guesses on a slider or keypad: the closer, the more points. A range round, a don't-go-over round, a question about the room and a Confidence Round. | 1+ |
 | 📖 | **Bible Trivia** | Same rules as Family Trivia, with Bible questions, plus a memory verse bonus when verses are approved. | 1+ |
-| 📜 | **Finish the Verse** | Pick the right ending to a KJV verse. | 1+ |
-| 🗣️ | **Who Said It?** | Famous Bible quotes: pick the speaker. | 1+ |
+| 📜 | **Finish the Verse** | Finish famous verses: endings, word tiles, a speed round and a book bonus (Family Edition, ASV, WEB or KJV). | 1+ |
+| 🗣️ | **Who Said It?** | Famous Bible quotes: who said it, to whom, the odd one out and a clue round (Family Edition, ASV, WEB or KJV). | 1+ |
 | 🔍 | **Spot the Real One** | Real (and odd) Bible details with a blank. Same rules as Mystery Box; decoys are labeled as decoys on reveal, and every round ends on the real verse, its reference and a 2-line recap. | 2+ |
 | 🕊️ | **Bible Sketch** | Sketch & Guess with Bible words on parchment: the book is the hint, the verse shows on the reveal, Kids pick from 4 options. | 2+ |
-| ⏳ | **Bible Timeline** | Tap four Bible events into the order they happened. | 1+ |
+| ⏳ | **Bible Timeline** | Drag Bible events into the order they happened, up to the Grand Timeline. Sure of it? Lock it in! | 1+ |
 
 Scripture is quoted from the King James Version, which is public domain.
 
@@ -63,7 +63,7 @@ npm run content:tags       # writes content/BIBLE_SKETCH_TAGS.md: the DRAFT diff
 
 Every picture in the apps is a named slot. Until its art exists, a slot shows a labelled placeholder with its key and size. To add art, save a file named by its key into `art/` (for example `art/owl/owl.wave.png`) and rebuild; no code changes. Sound works the same way: `snd.question.<id>` for sound questions (content ids with slashes use dots in the key).
 
-**Ette's voice.** Every line Ette says has an ID: ETTE-### in the lobby and family games, ETTEB-### in Bible games (her Bible outfit). Drop the take as `art/voice/ette_001.wav` (ETTE-001) or `art/voice/ette_b001.wav` (ETTEB-001) and rebuild; `art/VOICE_LINES.csv` is the full script with text, plus the old `owl_*` file each line replaces. Questions are `ette_q_<content id with / as _>.wav`: trivia is read aloud only when a Kids player is in the room, and then only the Kids question (Teens and Adults questions stay on screen, and only Kids questions are in the actor's script). The PartyKart announcer (same actor, separate files) is `announcer_kart_001.wav` and up. Until a file exists, a **stand-in** text-to-speech voice (the browser's own voices) reads the line; it's marked `STAND-IN VOICE` in `packages/ui/src/voice/ette.ts`. `npm run art:manifest` writes `art/MANIFEST.csv` (key, size, format, where used, prompt column) and lists which slots are still empty. See `art/README.md`.
+**Ette's voice.** Every line Ette says has an ID: ETTE-### in the lobby and family games, ETTEB-### in Bible games (his Bible outfit). Drop the take as `art/voice/ette_001.wav` (ETTE-001) or `art/voice/ette_b001.wav` (ETTEB-001) and rebuild; `art/VOICE_LINES.csv` is the full script with text, plus the old `owl_*` file each line replaces. Questions are `ette_q_<content id with / as _>.wav`: trivia is read aloud only when a Kids player is in the room, and then only the Kids question (Teens and Adults questions stay on screen, and only Kids questions are in the actor's script). The PartyKart announcer (same actor, separate files) is `announcer_kart_001.wav` and up. Until a file exists, a **stand-in** text-to-speech voice (the browser's own voices) reads the line; it's marked `STAND-IN VOICE` in `packages/ui/src/voice/ette.ts`. `npm run art:manifest` writes `art/MANIFEST.csv` (key, size, format, where used, prompt column) and lists which slots are still empty. See `art/README.md`.
 
 ## How it's built
 

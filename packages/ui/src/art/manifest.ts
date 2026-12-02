@@ -53,6 +53,21 @@ export const STICKERS: { family: Sticker[]; bible: Sticker[] } = {
     ['mountain', '⛰️'], ['water', '🌊'], ['lamp', '🪔'], ['scroll', '📜'], ['boat', '⛵'], ['person', '🧍']]),
 };
 
+/**
+ * Most Likely To: the themed accessory the picked player wears on the TV (chef hat for "best cook").
+ * Picked by keywords in the prompt; the first match wins, the crown is the fallback. DRAFT list for the
+ * owner (approved, Phase 7a). Each is an art slot accessory.<name>; until its file exists the emoji stands in.
+ */
+export interface Accessory { name: string; glyph: string; re: RegExp }
+export const ACCESSORIES: Accessory[] = [
+  { name: 'chef-hat', glyph: '🍳', re: /\b(cook\w*|bak\w*|toast|cookies?|pie|chef|kitchen|food|eat\w*|snack\w*|pizza)\b/i },
+  { name: 'nightcap', glyph: '😴', re: /\b(sleep\w*|asleep|nap\w*|pajamas?|bed|tired|late)\b/i },
+  { name: 'shades', glyph: '😎', re: /\b(famous|star|millionaire|danc\w*|sing\w*|cool|show)\b/i },
+  { name: 'map', glyph: '🧭', re: /\b(lost|gps|travel\w*|adventure\w*|explor\w*)\b/i },
+  { name: 'crown', glyph: '👑', re: /[\s\S]/ },
+];
+export const accessoryFor = (prompt: string): Accessory => ACCESSORIES.find(a => a.re.test(prompt)) || ACCESSORIES[ACCESSORIES.length - 1];
+
 export const GAME_KEYS = [
   'party-kart', 'family-trivia', 'mystery-box', 'doodle-duel', 'sketch-guess', 'most-likely', 'guesstimate',
   'bible-trivia', 'finish-verse', 'who-said-it', 'spot-the-real-one', 'bible-sketch', 'bible-timeline',
@@ -69,7 +84,7 @@ export const MANIFEST: ArtSlot[] = [
 
   // Host character
   ...ETTE_POSES.map(p => s(`ette.${p}`, 'ette', '1024x1024', 'png', 1, 'TV lobby, intros, reveals, final; phone final', 2, `Ette, ${p} pose, flat cartoon, thick #111111 outline, coral bow tie #F4533F (the game recolours it), transparent background`)),
-  ...ETTE_POSES.map(p => s(`ette.bible.${p}`, 'ette', '1024x1024', 'png', 1, 'Bible games', 2, `Ette in her Bible outfit, ${p} pose, flat cartoon, thick #111111 outline, coral bow tie #F4533F (the game recolours it), transparent background`)),
+  ...ETTE_POSES.map(p => s(`ette.bible.${p}`, 'ette', '1024x1024', 'png', 1, 'Bible games', 2, `Ette in his Bible outfit, ${p} pose, flat cartoon, thick #111111 outline, coral bow tie #F4533F (the game recolours it), transparent background`)),
 
   // Players
   { ...s('avatar.{01-16}', 'avatars', '512x512', 'png', AVATAR_SLOTS, 'Phone avatar picker, TV lobby, leaderboards, awards; PartyKart drivers', 2, 'Animal friend, flat cartoon, thick #111111 outline, head and shoulders, transparent background'), prompt: 'see FamJam Avatars doc' },
@@ -85,11 +100,14 @@ export const MANIFEST: ArtSlot[] = [
   s('kart.track.{name}', 'partykart', '1280x720 thumb + glb', 'glb', 6, 'PartyKart tracks (Phase 3: meadow, beach; later Snow, Candy, Desert, Space)', 3, 'Scenery model (stays 3D for now) around the road (the road itself is drawn from the race centre line), plus a menu thumbnail'),
   s('pic.question.{content-id}', 'family pictures', '1600x900', 'webp', 0, 'Family Trivia picture questions', 4, 'One per picture question'),
   s('pic.answer.{content-id}.{1-4}', 'kids picture answers', '512x512', 'png', 0, 'Kids picture answers (trivia, Finish the Verse)', 4, 'One per answer option'),
+  s('pic.word.{word}', 'kids picture answers', '512x512', 'png', 0, 'Finish the Verse: Kids pick the missing word by its picture (emoji stand in until the art exists)', 7, 'One per Kids blank word (e.g. pic.word.shepherd), flat cartoon, thick #111111 outline, transparent background; the word list is in packages/content/src/sample/verses.ts'),
   s('snd.question.{content-id}', 'sounds', 'clip, under 10 s', 'mp3', 0, 'Trivia sound questions (replay button on TV and phones)', 4, 'One per sound question'),
+  s('snd.guesstimate.tension', 'sounds', 'loop, 20–30 s', 'mp3', 1, 'Guesstimate TV: ticking tension music under the guessing', 7, 'A light ticking-clock tension loop that repeats cleanly; a soft synth tick stands in until it exists'),
   s('ette_{nnn}', 'ette voice', 'clip', 'wav', 0, "Ette's fixed lines ETTE-### on the TV (lobby and family games: intros, trivia, Mystery Box, final)", 5, "One file per line, ETTE-001 is ette_001.wav; names and text in art/VOICE_LINES.csv. A stand-in text-to-speech voice reads any line without a file"),
   s('ette_b{nnn}', 'ette voice', 'clip', 'wav', 0, "Ette's Bible-game lines ETTEB-### (Bible outfit)", 5, "One file per line, ETTEB-001 is ette_b001.wav; names and text in art/VOICE_LINES.csv. A stand-in text-to-speech voice reads any line without a file"),
   s('announcer_kart_{n}', 'announcer voice', 'clip', 'wav', 0, 'PartyKart race announcer (countdown, final lap, winner, results)', 5, "Same actor as Ette, separate files: announcer_kart_001.wav etc., named as in art/VOICE_LINES.csv. A stand-in text-to-speech voice reads any line without a file"),
   s('ette_q_{content-id}', 'ette voice', 'clip', 'wav', 0, 'Ette reads a question or prompt aloud (Kids trivia questions only, plus Mystery Box and Spot the Real One prompts)', 5, 'Content id with / as _, e.g. ette_q_family-trivia_sample_easy_3.wav; the full list with text is in art/VOICE_LINES.csv'),
+  s('accessory.{name}', 'most likely to', '512x512', 'png', ACCESSORIES.length, 'Most Likely To: worn by the picked player on the TV spotlight', 7, 'Accessory that sits on top of a round avatar, flat cartoon, thick #111111 outline, transparent background. Names: ' + ACCESSORIES.map(a => a.name).join(', ')),
   s('mystery.box.closed', 'mystery box', '1024x1024', 'png', 1, 'Mystery Box and Spot the Real One TV: shakes while players write and during the reveal', 5, 'A closed mystery box with a question mark, flat cartoon, thick #111111 outline, transparent background'),
   s('mystery.box.open', 'mystery box', '1024x1024', 'png', 1, 'Mystery Box and Spot the Real One TV: bursts open when the real answer is shown', 5, 'The same mystery box bursting open with sparkles, flat cartoon, thick #111111 outline, transparent background'),
   s('sticker.family.{name}', 'stickers', '256x256', 'png', 12, 'Drawing kit (family games)', 6, 'Kid sticker, flat cartoon, thick #111111 outline, transparent background. Names: ' + STICKERS.family.map(x => x.name).join(', ') + '. No magic, spirits, monsters, horror, violence, birthdays, holidays or celebrations'),

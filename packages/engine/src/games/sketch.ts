@@ -13,7 +13,7 @@
 //
 // Strokes live in the 'strokes' room blob so a TV or phone that reconnects (or a room that wakes
 // from hibernation) can redraw the picture so far.
-import type { SketchWord, StoryChain, Served, Tier } from '@famjam/content';
+import type { SketchWord, StoryChain, Served, Tier, VerseText } from '@famjam/content';
 import type { GameEngine, Player } from '../types.ts';
 import { shuffle, norm, sub, editDistance, typoAllowance } from '../util.ts';
 import type { GameMeta } from './meta.ts';
@@ -36,8 +36,8 @@ const MAX_STROKES = 4000;
 /** Total stored points per drawing, to keep the saved picture well under the storage value limit. */
 const MAX_POINTS = 80000;
 
-interface Word { w: string; alt?: string[]; c?: string; tier: Tier; book?: string; ref?: string; verse?: { KJV: string; WEB: string } }
-interface Chain { title: string; alt?: string[]; scenes: string[]; book?: string; ref?: string; verse?: { KJV: string; WEB: string }; drawers: string[]; step: number }
+interface Word { w: string; alt?: string[]; c?: string; tier: Tier; book?: string; ref?: string; verse?: VerseText }
+interface Chain { title: string; alt?: string[]; scenes: string[]; book?: string; ref?: string; verse?: VerseText; drawers: string[]; step: number }
 interface S {
   phase: 'intro' | 'pick' | 'draw' | 'reveal' | 'wall';
   round: number; rounds: number; endsAt: number; duration: number;
@@ -353,7 +353,7 @@ export function makeSketch(cfg: SketchCfg): GameEngine<S> {
           });
           if (s.phase === 'reveal') {
             const src = isChain() ? s.chain! : s.word;
-            Object.assign(v, { word: answerText(), ref: src?.ref || null, verse: src?.verse ? src.verse[api.settings.translation] : null, board: api.leaderboard().slice(0, 8) });
+            Object.assign(v, { word: answerText(), ref: src?.ref || null, verse: src?.verse?.[api.settings.translation] ?? null, board: api.leaderboard().slice(0, 8) });
           }
           return v;
         },

@@ -17,10 +17,10 @@ describe('bow-tie colours', () => {
     expect(tieColor('party-kart')).toBe(GAME_COLORS.partyKart);
   });
 
-  it('every game has a colour except Bible Timeline (owner to pick: coral until then)', () => {
+  it('every game has a colour; Bible Timeline is spark yellow (owner, Phase 7e)', () => {
     const missing = GAMES.map(g => g.key).filter(k => !GAME_TIE[k]);
-    expect(missing).toEqual(['bible-timeline']);
-    expect(tieColor('bible-timeline')).toBe(ETTE_CORAL);
+    expect(missing).toEqual([]);
+    expect(tieColor('bible-timeline')).toBe('#F5BF12');
   });
 
   it('repaints coral (and its shading) and leaves fur, outline and white alone', () => {
