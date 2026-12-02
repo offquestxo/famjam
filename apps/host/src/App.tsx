@@ -1,7 +1,7 @@
 // The TV shell: lobby (join, players, teams, game picker), settings, and the final screen
 // with awards. While a game runs, the legacy game screen (host.js) takes the stage.
 import { useEffect, useMemo, useState } from 'react';
-import { Art, Avatar, Owl, Reactions, useToast, hoot } from '@famjam/ui/react';
+import { Art, Avatar, Ette, Reactions, useToast, ette, lineId } from '@famjam/ui/react';
 import { CUSTOM_KINDS } from '@famjam/engine/constants';
 import { socket } from './setup.ts';
 import { loadMemory, saveMemory } from './memory.ts';
@@ -47,7 +47,7 @@ export function App() {
     <>
       {screen === 'shell' && (
         <div className="fj tv" data-theme={theme}>
-          {!state ? <div className="tv-loading"><Owl pose="think" caption="Setting up the room…" /></div>
+          {!state ? <div className="tv-loading"><Ette pose="think" caption="Setting up the room…" /></div>
             : state.state === 'final' ? <Final state={state} games={games} run={run} />
             : <Lobby state={state} games={games} tab={tab} setTab={setTab} run={run} openSettings={() => setSettingsOpen(true)} />}
           {settingsOpen && state && <Settings state={state} games={games} run={run} close={() => setSettingsOpen(false)} />}
@@ -74,9 +74,9 @@ function Lobby({ state, games, tab, setTab, run, openSettings }: { state: View; 
   const teams: any[] | null = state.teams;
   const answered = state.view.answered || {};
   const caption = players.length ? `${players.length} ${players.length === 1 ? 'player' : 'players'} in! Pick a game.` : 'Scan the code to join!';
-  // Hoot: welcome while the room is empty, then once when the first player is in.
+  // Ette: welcome while the room is empty, then once when the first player is in (lobby lines are ETTE-###).
   const someone = players.length > 0;
-  useEffect(() => { hoot(someone ? 'owl_lobby_002' : 'owl_lobby_001', null, { interrupt: true }); }, [someone]);
+  useEffect(() => { ette(lineId(someone ? 'lobby.joined' : 'lobby.empty'), null, { interrupt: true }); }, [someone]);
 
   return (
     <div className="tv-lobby">
@@ -93,7 +93,7 @@ function Lobby({ state, games, tab, setTab, run, openSettings }: { state: View; 
         <div className="fj-muted">and enter the code</div>
         <div className="tv-code">{state.code}</div>
         {qr ? <img className="tv-qr" src={qr} alt="QR code to join" /> : <div className="tv-qr" />}
-        <Owl pose={players.length ? 'cheer' : 'wave'} bible={bible} caption={caption} size={110} />
+        <Ette pose={players.length ? 'cheer' : 'wave'} bible={bible} caption={caption} size={110} />
       </section>
       <section className="tv-right">
         <div className="fj-card tv-players">
@@ -161,13 +161,13 @@ function Final({ state, games, run }: { state: View; games: GameInfo[]; run: (m:
   const teams: any[] | null = v.teams;
   const winTeam = teams && teams[0].score !== teams[1].score ? (teams[0].score > teams[1].score ? teams[0] : teams[1]) : null;
   const caption = winTeam ? `${winTeam.name} win!` : b[0] ? `${b[0].name} wins!` : 'Well played!';
-  useEffect(() => { hoot(teams ? 'owl_final_002' : 'owl_final_001', null, { interrupt: true }); }, []);
+  useEffect(() => { ette(lineId(teams ? 'final.teams' : 'final.winner', v.key), null, { interrupt: true }); }, []);
   return (
     <div className="tv-final">
       <header className="tv-top"><span className="tv-final-title">{v.emoji} {v.game} · Final results</span></header>
       <div className="tv-final-body">
         <div className="fj-col tv-final-left">
-          <Owl pose="cheer" bible={bible} caption={caption} size={150} />
+          <Ette pose="cheer" bible={bible} game={v.key} caption={caption} size={150} />
           <div className="tv-podium">
             {podium.map((p, i) => p ? (
               <div key={p.id} className={`tv-step s${[2, 1, 3][i]}`}>

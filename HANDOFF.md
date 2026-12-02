@@ -34,7 +34,7 @@ A working prototype, not the product. Keep it runnable while porting.
 | Apps | TypeScript, Vite. Two front-ends from one codebase: **host** (TV) and **controller** (phone). React for UI. Three.js for PartyKart and 3D flourishes |
 | Website | Astro static site on Cloudflare: landing, trailers, game list, pricing, parent/church FAQ, blog. Short join domain shown on TV (e.g. `xxx.tv/ABCD`) |
 | Data | D1: host accounts, purchases, content packs + review status, family custom content, device "seen" lists (or keep seen lists client-side). R2: art, audio, voice-over files |
-| Host voice | Pre-recorded voice-over files in R2. Until real takes exist: stand-in text-to-speech for Hoot's slots (see Owl voice below) |
+| Host voice | Pre-recorded voice-over files in R2. Until real takes exist: stand-in text-to-speech for Ette's slots (see Host voice below) |
 | Payments | Stripe Checkout → host pass entitlement on the host account. Players never pay or sign in |
 | TV delivery | Laptop/HDMI and smart-TV browser now; phone screen mirroring; later a Google Cast custom web receiver (true phone-first) and an Apple TV wrapper |
 
@@ -71,7 +71,7 @@ packages/ui      shared components, theme tokens (family + bible themes)
 | System | Spec |
 | --- | --- |
 | Age groups | Player picks Kid / Teen / Adult at join. Drives matched questions, words, slider ranges, picture answers, event counts |
-| Host character | **Hoot**, the owl mascot (owner provides art + animation). Reads prompts aloud (voice files). Bible games: same owl in a Bible-themed outfit. Character voices for human Bible speakers only; narrator voice for God and Jesus. Host voice is off in Most Likely To |
+| Host character | **Ette** (renamed from Hoot in Phase 6b; owner provides art + animation). Reads prompts aloud (voice files). Bible games: same Ette in a Bible-themed outfit. Character voices for human Bible speakers only; narrator voice for God and Jesus. Host voice is off in Most Likely To |
 | Avatars | Custom illustrated characters (owner provides), not emoji. Same characters double as PartyKart drivers |
 | Lobby questions | Players answer secret prompts while waiting ("Your worst food?"). Feeds Mystery Box / Spot the Real One family rounds, Most Likely To "Who wrote this?", Trivia "Know Your Family" |
 | Custom content | Host/players add family facts, inside jokes, word lists, prompts |
@@ -87,13 +87,13 @@ packages/ui      shared components, theme tokens (family + bible themes)
 
 ---
 
-### Owl voice (owner decision, Phase 5)
-- The owl is **Hoot**. Until real actor takes exist, a stand-in text-to-speech voice reads Hoot's lines (the browser's built-in voices; nothing recorded, licensed or shipped).
-- Every line is a file-named slot (e.g. `owl_lobby_001.wav`; questions `owl_q_<content id with / as _>.wav`). A real take drops in by matching file name in `art/voice/`, with no code change. `art/VOICE_LINES.csv` is the script.
-- Stand-in audio is marked `STAND-IN VOICE` in `packages/ui/src/voice/hoot.ts` so it's easy to find and replace.
+### Host voice (owner decision, Phase 5; renamed Hoot → Ette in Phase 6b)
+- The host is **Ette** (was Hoot). Until real actor takes exist, a stand-in text-to-speech voice reads Ette's lines (the browser's built-in voices; nothing recorded, licensed or shipped).
+- Every line has an ID: ETTE-### (lobby and family games) and ETTEB-### (Bible games, Bible-outfit Ette). Files are `ette_001.wav` for ETTE-001 and `ette_b001.wav` for ETTEB-001; questions are `ette_q_<content id with / as _>.wav`. A real take drops in by matching file name in `art/voice/`, with no code change. `art/VOICE_LINES.csv` is the script, with the old `owl_*` file each line replaces. IDs are never renumbered or reused.
+- Stand-in audio is marked `STAND-IN VOICE` in `packages/ui/src/voice/ette.ts` so it's easy to find and replace.
 - Don't record or license any real voice.
-- One actor will voice both Hoot and the announcer. Announcer lines are separate files, `announcer_kart_001.wav` etc., never `owl_*`.
-- Question read-aloud happens only when at least one Kids player is in the room: Hoot reads the **Kids** question in the actor's voice (`owl_q_*` slots exist for Kids-tier questions only). Teens/Adults questions stay on screen only, with no text-to-speech, and are not in the actor's script.
+- One actor will voice both Ette and the announcer. Announcer lines are separate files, `announcer_kart_001.wav` etc.
+- Question read-aloud happens only when at least one Kids player is in the room: Ette reads the **Kids** question in the actor's voice (`ette_q_*` slots exist for Kids-tier questions only). Teens/Adults questions stay on screen only, with no text-to-speech, and are not in the actor's script.
 
 ### Wording and content rules (owner decision, after Phase 5)
 - **No lying language anywhere.** Made-up answers are **decoys**. "Lie", "bluff", "fool/fooled" never appear in UI, voice lines, awards or any text players see.
@@ -127,7 +127,7 @@ Rejected: bold flat 2D (family), classical oil and stained glass (Bible).
 
 ### Brand update (owner, after Phase 6; built as Phase 6b)
 
-The owner's full BRAND UPDATE block is still to come (it wasn't in the message). These decisions sit on top of it:
+Built in Phase 6b from the decisions below. The owner's full BRAND UPDATE block never arrived (the message had a placeholder); anything in it still to do lands when it does.
 
 - **Art style:** everything moves to flat cartoon with a thick black outline (#111111), to match Ette. This covers UI art, avatars, stickers, frames and the lobby, and replaces the "stylized 3D / glossy" notes above and in the art manifest briefs. PartyKart's in-game 3D scenes stay 3D for now; the owner decides their look later.
 - **Bow tie:** Ette's home color is coral-red #F4533F (replaces the lobby gold). In a game, the per-game color applies: Trivia blue, Mystery Box purple, Doodle pink, Sketch teal, Most Likely orange, Guesstimate green, PartyKart red. Games not on that list take the color of the family game with the same mechanic (Bible Trivia, Finish the Verse and Who Said It? are Trivia blue, Bible Sketch is Sketch teal, Spot the Real One is Mystery Box purple); Timeline and Swap colors are the owner's to pick later. Art is drawn with a coral tie and the code recolors it per game.
@@ -162,7 +162,7 @@ The owner's full BRAND UPDATE block is still to come (it wasn't in the message).
 - Types: multiple choice, true/false, picture, sound (replay button on phone and TV).
 - Categories voted each round from: Animals/Nature/Science, Movies/TV/Music, Geography/History, Food/Sports/Holidays; plus a Know Your Family round from host-entered facts.
 - Scoring: correct + speed + streak bonus. Small wrong-answer penalty in the final round only. Power-ups; optional teams; Confidence Round finale.
-- Presentation: owl reads aloud; drumroll reveal with avatars jumping onto their pick; leaderboard beside every reveal; game-show music, countdown tension, crowd cheers, correct/wrong stings on phones.
+- Presentation: Ette reads aloud; drumroll reveal with avatars jumping onto their pick; leaderboard beside every reveal; game-show music, countdown tension, crowd cheers, correct/wrong stings on phones.
 - Content: 500+ per age group; no repeats per device.
 - Awards: Fastest Fingers, Streak Master, Category Champ, Comeback Kid.
 - Rules decided by the owner (Phase 4, also Bible Trivia):
@@ -172,7 +172,7 @@ The owner's full BRAND UPDATE block is still to come (it wasn't in the message).
   - Power-ups: every player gets 50/50, Double points and Swap, one use each, at most one per question. Swap (replaces Steal, owner's new rule): used before answering; your score on that question and the current leader's score on that question trade places. No points are taken.
   - Confidence Round (was Wager; same math, new words): put any amount up to your whole score on the final question; anyone under 500 can still put 500. Right: + that amount. Wrong: - that amount.
   - Know Your Family (Family Trivia): "Who said this?" questions from the lobby answers, with player names as options; whoever wrote it sits that one out. Offered as a 5th category when there are enough answers.
-  - Owl voice: superseded by the owner's voice decision below (stand-in text-to-speech).
+  - Host voice: superseded by the owner's voice decision below (stand-in text-to-speech).
 
 ### Mystery Box (decoys)
 - 6 rounds; writing ends when all submit. Weird-but-true kid-safe facts + family rounds from lobby questions.
@@ -180,7 +180,7 @@ The owner's full BRAND UPDATE block is still to come (it wasn't in the message).
 - Typing the truth: player sits out the vote. Duplicate decoys merge, shared credit. Anonymous until reveal.
 - Likes (bonus points) + floating emojis.
 - Scoring: find the real answer 1000, 500 for each player who picks your decoy; final round ×3; no cost for picking a decoy. Reveal wording: "2 picked your decoy".
-- Reveal one by one, truth last; Hoot reads the prompt and every answer in a dramatic voice (always "answers", never "lies"); animated box shakes while writing, bursts open at the truth; one-line explanation. Phones: big tappable answer cards with heart.
+- Reveal one by one, truth last; Ette reads the prompt and every answer in a dramatic voice (always "answers", never "lies"); animated box shakes while writing, bursts open at the truth; one-line explanation. Phones: big tappable answer cards with heart.
 - 300 facts. Awards: Best Decoy, Truth Detector, Crowd Favorite.
 - Rules decided by the owner (Phase 5, also Spot the Real One):
   - Decoy for me: suggests one of the owner-written decoys stored on each prompt. Until a prompt has them, it borrows a real answer from another prompt of the same game.
@@ -188,13 +188,13 @@ The owner's full BRAND UPDATE block is still to come (it wasn't in the message).
   - Family rounds: rounds 3 and 6 are built from lobby answers ("Ben's worst food is ___") when there are enough; the author sits that round out. Otherwise a normal prompt.
   - Typing the truth (both games): +500, then write a decoy, skip the vote.
   - Host can hide a decoy before voting in both games (kid-safety guard).
-  - Hoot reads the prompt (voice slot). Players' decoys can't have a file-named slot (how they're read aloud is an open question in the Phase 5b plan).
+  - Ette reads the prompt (voice slot). Players' decoys can't have a file-named slot (how they're read aloud is an open question in the Phase 5b plan).
 
 ### Doodle Duel
 - Same prompt for all, 3 rounds. Draw time host setting: 60 s, 80 s, or until all submit.
 - Drawing kit (undo, eraser, full colors, kid stickers); optional caption; drawings hidden until vote.
 - Vote separately for Funniest, Best Art, Most Creative. 500 per vote + round-winner bonus; +100 for voting with the winner.
-- Art-museum gold frames; fast time-lapse replay of each drawing; owl reads captions; winner spotlight + confetti. Drawings are not saved.
+- Art-museum gold frames; fast time-lapse replay of each drawing; Ette reads captions; winner spotlight + confetti. Drawings are not saved.
 - 200 built-in prompts + one player-written round. Twist rounds: opposite hand, finish the doodle (shared starting squiggle), draw a player.
 - Awards: Picasso, Mad Genius, Speed Sketcher.
 - **Phase 6 decisions (owner):** round-winner bonus +250 for the most total votes across the three categories. Rounds: 1 normal, 2 a random twist, 3 a player-written prompt. Picasso = most Best Art votes, Mad Genius = most Most Creative votes, Speed Sketcher = fastest submits. A majority flag or a host hide means no points for that drawing.
@@ -221,7 +221,7 @@ The owner's full BRAND UPDATE block is still to come (it wasn't in the message).
 - 8 rounds, 25 s; slider + keypad. Types: how many/how big, years, percentages, room questions (from lobby info, e.g. combined ages).
 - Same question; kids get a scaled slider. Range hint at halfway. Units: host setting.
 - Percent-off scoring for everyone; one range round (narrower correct range scores more); one "don't go over" round; exact = +500 + celebration; final Confidence Round.
-- Avatars drop onto a number line, answer flag lands; one-line fun fact; owl reads and reacts to wild guesses; ticking tension music.
+- Avatars drop onto a number line, answer flag lands; one-line fun fact; Ette reads and reacts to wild guesses; ticking tension music.
 - 300 questions: World & science, Food & everyday, Bible numbers, Sports & records.
 - Awards: Human Calculator, Bullseye, Moonshot.
 
@@ -230,7 +230,7 @@ The owner's full BRAND UPDATE block is still to come (it wasn't in the message).
 All: joyful and respectful tone, parchment/gold theme, 66-book Protestant canon, **only owner-approved content ships**. Use modern wording for words that read as curses today ("donkey", not "ass"). References on reveals. Soft background music for now (audio themes come later).
 
 ### Bible Trivia
-- Same engine and rules as Family Trivia (10 Qs, 30 s, age groups, power-ups, Confidence Round, Hoot).
+- Same engine and rules as Family Trivia (10 Qs, 30 s, age groups, power-ups, Confidence Round, Ette).
 - Host picks KJV or WEB. Even OT/NT mix.
 - Types: multiple choice, true/false, "which book is this in?", read-aloud audio. Kids: picture answers.
 - Categories: People & Places, Miracles & Parables, Books of the Bible, Numbers & Details.
@@ -243,7 +243,7 @@ All: joyful and respectful tone, parchment/gold theme, 66-book Protestant canon,
 - Kids: one missing word with picture options.
 - Hint: reference appears at halfway. Tiles: all or nothing. Bonus +250 for naming the book, only if answered before the hint. Speed scoring.
 - Occasional "start the verse" (given ending, pick beginning); 5-verse speed round (10 s each); review round of the most-missed verses; Confidence Round finale.
-- Scroll unrolls; owl reads the verse start; reveal shows full verse, reference, who got it.
+- Scroll unrolls; Ette reads the verse start; reveal shows full verse, reference, who got it.
 - 200 verses: Psalms & Proverbs, Words of Jesus, Prophecies, Bible Characters, Events. Wrong options are real phrases from other verses.
 - Awards: Hidden in My Heart, Chapter & Verse, Quick Draw Scribe.
 
@@ -260,7 +260,7 @@ All: joyful and respectful tone, parchment/gold theme, 66-book Protestant canon,
 - Mystery Box engine and rules: 6 rounds, Decoy for me (Bible-sounding decoys), likes + emojis, find 1000 / 500 per player who picks your decoy, final ×3, one-by-one reveal. Mixed OT/NT.
 - Prompt types: odd details, names & places, numbers, what happened next. No disputed details (e.g. number of wise men).
 - Typing the truth: +500, then write a decoy, skip the vote. Host can hide a decoy before voting. Same prompts for kids.
-- Same mystery box visual; Hoot reads the answers in a dramatic voice ("answers", never "lies"). Decoys are clearly labeled as decoys on reveal, and every round ends on the real verse + reference + 2-line recap.
+- Same mystery box visual; Ette reads the answers in a dramatic voice ("answers", never "lies"). Decoys are clearly labeled as decoys on reveal, and every round ends on the real verse + reference + 2-line recap.
 - 150 prompts, book packs, faith-life family round from lobby ("Grandpa's favorite hymn is ___").
 - Awards: Discerning Spirit, Scholar, Crowd Favorite.
 
@@ -279,7 +279,7 @@ All: joyful and respectful tone, parchment/gold theme, 66-book Protestant canon,
 - Order only, no dates. Only clear-cut orders; every set owner-approved. Illustrated cards.
 - Round types: within one story, across the whole Bible, one person's life, order of books.
 - Scoring: points per correctly ordered neighboring pair; speed bonus only for perfect orders; optional confidence bet on a perfect order, called **Lock it in** (the order submit button is "Submit order"). Finale: Grand Timeline, 8 events, double points.
-- Cards fly onto a scroll in true order showing each player's guess; references; owl narrates; a big-picture timeline grows across rounds.
+- Cards fly onto a scroll in true order showing each player's guess; references; Ette narrates; a big-picture timeline grows across rounds.
 - 60 sets, team mode, book packs.
 - Awards: Chronicler, Bold Believer, Swift Scribe.
 
@@ -307,7 +307,7 @@ Launch libraries (~5,000 items; 1,810 Bible items need full owner review):
 - Every item has: `id, game, pack, ageTier, payload (question/answers/etc.), reference(s), notes, status: draft | approved | fix | cut, reviewedBy, reviewedAt`. **Only `approved` items are ever served.**
 - Owner wants all three workflows: (1) CSV/sheet export → owner marks Approved/Fix/Cut → import; (2) an admin page (in `apps/site`, owner login) to browse, edit and approve; (3) owner writes items directly, tooling validates + formats.
 - Owner will attach references from multiple Bible versions; in-game text uses KJV or WEB (both public domain).
-- Art: owner generates with AI. Provide the asset manifest + per-asset prompt slots (portraits ×60, scene illustrations, kids' picture answers, timeline cards, family picture questions, stickers, owl poses, avatars, kart bodies, track art).
+- Art: owner generates with AI. Provide the asset manifest + per-asset prompt slots (portraits ×60, scene illustrations, kids' picture answers, timeline cards, family picture questions, stickers, Ette poses, avatars, kart bodies, track art).
 
 ---
 
@@ -316,11 +316,11 @@ Launch libraries (~5,000 items; 1,810 Bible items need full owner review):
 1. **Monorepo + DO room server + engine port.** Acceptance: existing 13 games run on `workers/party` locally (`wrangler dev`) with phones joining; bot test suite passes against it; room survives hibernation mid-game (persisted state + alarms).
 2. **Shared systems** (section 3) + host settings + both themes with placeholder art.
 3. **PartyKart 3D**: Race mode, 2 tracks, camera toggle + edge arrows + phone mini-map, items (themed), controller, CPU fill. Acceptance: 8 phones race smoothly on home Wi-Fi.
-4. **Family Trivia + Bible Trivia** (one engine): power-ups, Confidence Round, picture/sound questions, owl voice slots.
+4. **Family Trivia + Bible Trivia** (one engine): power-ups, Confidence Round, picture/sound questions, host voice slots.
 5. **Mystery Box + Spot the Real One** (was Bible Bluff).
 5b. **Scope-change pass** (owner, after Phase 5): renames and decoy wording through built code, Swap rule, divine name, Most Likely To packs, kart item names, Kids-only read-aloud + announcer slots, content-filter report.
 6. **Drawing kit** → Doodle Duel, Sketch & Guess, Bible Sketch.
-6b. **Brand update** (owner, after Phase 6): Hoot → Ette rename through code, copy, voice IDs and audio slots; flat outlined art style in briefs and placeholders; coral home color and per-game bow-tie colors; Etty hook; avatar stand-in swap; no-tracking rule for the landing page. Waits for the full BRAND UPDATE block.
+6b. **Brand update** (owner, after Phase 6; built): Hoot → Ette rename through code, copy, voice IDs and audio slots; flat outlined art style in briefs and placeholders; coral home color and per-game bow-tie colors (packages/ui/src/brand.ts, DRAFT hexes); Etty hook (VoiceHost in packages/ui/src/voice/lines.ts); avatar stand-in swap; no-tracking test for every page we serve. Still to come: anything else in the full BRAND UPDATE block, Timeline and Swap tie colors.
 7. **Most Likely To, Guesstimate, Finish the Verse, Who Said It?, Bible Timeline.**
 8. **PartyKart expansion**: 4 more tracks, Battle arena, Coin rush, customization, unlockables.
 9. **Accounts + Stripe host pass + content admin + Astro site.** Plus Etsy access codes: a code-redeem flow on the host account (no player accounts).
@@ -333,7 +333,7 @@ Keep tests green at every step: extend the bot test per game; add Playwright mul
 ## 10. Open items (owner to decide later)
 
 - Audio theme per game
-- Owl design + voice actor/voice
+- Ette design + voice actor/voice
 - Pricing and host-pass details
 - First 2 PartyKart tracks
 - Final product name and domain (FamJam is the working name)

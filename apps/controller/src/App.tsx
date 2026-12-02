@@ -2,7 +2,7 @@
 // content, leader's game picker), final (place + awards), and reactions. While a game runs,
 // the legacy game screen (play.js) takes over, with a small reactions button on top.
 import { useEffect, useRef, useState } from 'react';
-import { Art, Avatar, Owl, useToast } from '@famjam/ui/react';
+import { Art, Avatar, Ette, useToast } from '@famjam/ui/react';
 import { AVATAR_COLORS, AVATAR_GLYPHS, AVATAR_NAMES, CUSTOM_KINDS, REACTIONS } from '@famjam/engine/constants';
 import { socket } from './setup.ts';
 
@@ -194,7 +194,7 @@ function Final({ state }: { state: any }) {
           <div className="fj-col" style={{ gap: 2, textAlign: 'left' }}><b>{a.title}</b><span className="fj-muted">{a.desc}</span></div>
         </div>
       ))}
-      <Owl pose="cheer" bible={bible} size={90} caption={v.rank === 1 ? 'Champion!' : 'Great game!'} />
+      <Ette pose="cheer" bible={bible} game={v.key} size={90} caption={v.rank === 1 ? 'Champion!' : 'Great game!'} />
       <div className="fj-muted">Look at the TV for the next game.</div>
     </div>
   );

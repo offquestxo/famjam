@@ -113,7 +113,7 @@ async def main():
         stop.set(); await asyncio.gather(*bots)
         await shot(host, 'tv_final')
         reveal = await host.evaluate('window.__reveal')
-        said = [x['id'] for x in await host.evaluate('FJ.hootLog')]
+        said = [x['id'] for x in await host.evaluate('FJ.etteLog')]
 
         check('game reaches the podium', await host.locator('.tv-podium').count() > 0, f'{time.time() - t0:.0f}s')
         check('6 rounds on the TV', rounds == {1, 2, 3, 4, 5, 6}, str(sorted(rounds)))
@@ -127,8 +127,8 @@ async def main():
         check('TV hides a decoy: gone from TV and phones', hid == (0, 0), str(hid))
         by_round = {}
         for r in reveal: by_round.setdefault(r['round'], []).append(r['truth'])
-        want = ['owl_intro_mystery-box_001', 'owl_decoy_001', 'owl_decoy_002', 'owl_decoy_003', 'owl_final_001']
-        check("Hoot's lines play (stand-in voice)", all(w in said for w in want) and any(s.startswith('owl_q_mystery-box_') for s in said), str([w for w in want if w not in said]))
+        want = ['ETTE-005', 'ETTE-013', 'ETTE-014', 'ETTE-015', 'ETTE-016']  # intro, vote, real answer, final round, winner
+        check("Ette's lines play (stand-in voice)", all(w in said for w in want) and any(s.startswith('ette_q_mystery-box_') for s in said), str([w for w in want if w not in said]))
         votes = {(x[1], x[2]) for x in log if x[0] == 'vote'}
         missing = [(i, r) for r in range(1, 7) for i in range(3) if (i, r) not in votes and ('sitout', i, r) not in log and not any(x[0] == 'knew' and x[1] == i and x[2] == r for x in log)]
         check('every phone voted every round it could', not missing, f'missing {missing}; errors {[x for x in log if x[0] == "err"][:5]}')

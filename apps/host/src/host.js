@@ -57,46 +57,48 @@ import { startKart } from './kart3d.ts';
     lastSec = s;
   });
 
-  // Trivia: when a question opens, the owl reads it (voice slot) and a sound question plays
+  // Trivia: when a question opens, Ette reads it (voice slot) and a sound question plays
   // its clip, if those files exist. Silent until the owner adds them.
-  // Hoot speaks once per moment (key), and a new moment cuts off the last one.
-  let hootKey = '';
+  // Ette speaks once per moment (key), and a new moment cuts off the last one.
+  // line(k) is the ETTE-### take, or the ETTEB-### one (Bible outfit) in a Bible game.
+  let etteKey = '';
   function say(key, lines) {
-    if (key === hootKey) return;
-    hootKey = key;
-    lines.forEach(([id, text], i) => FJ.hoot(id, text, { interrupt: i === 0 }));
+    if (key === etteKey) return;
+    etteKey = key;
+    lines.forEach(([id, text], i) => FJ.ette(id, text, { interrupt: i === 0 }));
   }
-  const sndLine = k => [FJ.slotKey(k), '']; // sound questions play after Hoot, through the same queue
+  const line = k => [FJ.line(k, state.gameKey)];
+  const sndLine = k => [FJ.slotKey(k), '']; // sound questions play after Ette, through the same queue
   function introVoice(v) {
-    if (v.phase === 'intro' && state.gameKey !== 'most-likely') say(`intro|${state.gameKey}`, [[`owl_intro_${state.gameKey}_001`]]);
+    if (v.phase === 'intro' && state.gameKey !== 'most-likely') say(`intro|${state.gameKey}`, [line(`intro.${state.gameKey}`)]);
   }
   function triviaSound(v) {
     const k = `trivia|${v.qn}|${v.phase}`;
-    if (v.phase === 'vote') return say(k, [['owl_trivia_001']]);
-    if (v.phase === 'confidence') return say(k, [['owl_trivia_003']]);
+    if (v.phase === 'vote') return say(k, [line('trivia.vote')]);
+    if (v.phase === 'confidence') return say(k, [line('trivia.confidence')]);
     if (v.phase !== 'question') return;
-    // Read-aloud only when a Kids player is in the room: Hoot reads the Kids question (actor's voice,
+    // Read-aloud only when a Kids player is in the room: Ette reads the Kids question (actor's voice,
     // stand-in until the take exists). Teens/Adults questions stay on screen, no voice (owner decision).
     const cards = v.cards, c = cards[0], kids = cards.find(x => x.tier === 'easy');
-    const read = c.kind === 'kyf' ? [['owl_trivia_004']] : kids && kids.voice ? [[FJ.questionLine(kids.voice), kids.q]] : cards.length > 1 ? [['owl_trivia_002']] : [];
+    const read = c.kind === 'kyf' ? [line('trivia.kyf')] : kids && kids.voice ? [[FJ.questionLine(kids.voice), kids.q]] : cards.length > 1 ? [line('trivia.tiered')] : [];
     say(k, [...read, ...cards.map(x => x.snd).filter(Boolean).map(sndLine)]);
   }
-  // Players' answers can't have a recorded file, so Hoot's dramatic reading of them is always the
+  // Players' answers can't have a recorded file, so Ette's dramatic reading of them is always the
   // STAND-IN VOICE (text-to-speech). They are read as "answers", never anything else.
-  const LIVE = 'owl_live';
-  /** Doodle Duel: when voting starts, Hoot reads each caption (players' own words: stand-in voice). */
+  const LIVE = FJ.liveLine();
+  /** Doodle Duel: when voting starts, Ette reads each caption (players' own words: stand-in voice). */
   function doodleVoice(v) {
     if (v.phase !== 'vote') return;
     const caps = (v.order || []).filter(o => o.caption && !o.hidden).map(o => [LIVE, `Number ${o.num}: ${o.caption}`]);
     if (caps.length) say(`doodle|${v.round}|vote`, caps);
   }
   function decoyVoice(v) {
-    if (v.phase === 'write') return say(`decoy|${v.round}|write`, [...(v.final ? [['owl_decoy_003']] : []), ...(v.voice ? [[FJ.questionLine(v.voice), v.prompt.replace(/_+/g, 'blank')]] : [])]);
-    if (v.phase === 'vote') return say(`decoy|${v.round}|vote`, [['owl_decoy_001']]);
+    if (v.phase === 'write') return say(`decoy|${v.round}|write`, [...(v.final ? [line('decoy.final')] : []), ...(v.voice ? [[FJ.questionLine(v.voice), v.prompt.replace(/_+/g, 'blank')]] : [])]);
+    if (v.phase === 'vote') return say(`decoy|${v.round}|vote`, [line('decoy.vote')]);
     const o = v.phase === 'reveal' && v.options && v.options[v.step];
-    if (o) say(`decoy|${v.round}|reveal|${v.step}`, o.truth ? [['owl_decoy_002'], [LIVE, o.text]] : [[LIVE, o.text]]);
+    if (o) say(`decoy|${v.round}|reveal|${v.step}`, o.truth ? [line('decoy.real'), [LIVE, o.text]] : [[LIVE, o.text]]);
   }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-snd]'); if (b) FJ.hoot(FJ.slotKey(b.dataset.snd), '', { interrupt: true }); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-snd]'); if (b) FJ.ette(FJ.slotKey(b.dataset.snd), '', { interrupt: true }); });
   document.addEventListener('click', e => { const b = e.target.closest('[data-hide]'); if (b) { FJ.unlockAudio(); socket.emit('hostact', { t: 'hide', id: b.dataset.hide }); } });
 
   function control(msg) {
@@ -113,7 +115,7 @@ import { startKart } from './kart3d.ts';
     const a = b.dataset.act;
     if (a === 'start') control({ t: 'start', game: b.dataset.game });
     else if (a === 'fullscreen') { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); }
-    else if (a === 'mute') { FJ.muted = !FJ.muted; if (FJ.muted) FJ.hootStop(); render(); }
+    else if (a === 'mute') { FJ.muted = !FJ.muted; if (FJ.muted) FJ.etteStop(); render(); }
     else control({ t: a });
   });
 

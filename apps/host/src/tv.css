@@ -12,7 +12,7 @@ body[data-screen='shell'] #legacy { display: none; }
 .tv-url { font-size: 26px; font-weight: 700; }
 .tv-code { font-size: clamp(56px, 6vw, 96px); font-weight: 700; letter-spacing: 10px; color: var(--accent); line-height: 1; }
 .tv-qr { width: min(210px, 22vh); height: min(210px, 22vh); background: #fff; border-radius: 14px; padding: 8px; border: 1px solid var(--line); }
-.tv-join .fj-owl { margin-top: auto; align-self: stretch; }
+.tv-join .fj-host { margin-top: auto; align-self: stretch; }
 .tv-join .fj-bubble { font-size: 17px; }
 .tv-right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .tv-players { padding: 14px; }

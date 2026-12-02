@@ -105,8 +105,8 @@ async def main():
         check('power-ups used from phones', 'double' in powers and 'fifty' in powers, str(powers))
         check('50/50 hides two answers', powers.get('fifty') == 2, str(powers.get('fifty')))
         check('every phone chose Confidence Round points', len([x for x in log if x[0] == 'stake']) == 3)
-        read = [x['id'] for x in await host.evaluate('FJ.hootLog') if x['id'].startswith('owl_q_')]
-        check('Hoot reads only the Kids question aloud (a Kids player is in)', read and all('_easy_' in r for r in read), str(read[:4]))
+        read = [x['id'] for x in await host.evaluate('FJ.etteLog') if x['id'].startswith('ette_q_')]
+        check('Ette reads only the Kids question aloud (a Kids player is in)', read and all('_easy_' in r for r in read), str(read[:4]))
         print('picture question shown:', picture_seen)
         await br.close()
     print('JS errors:', errors or 'none')

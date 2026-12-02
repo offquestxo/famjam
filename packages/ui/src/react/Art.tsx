@@ -1,8 +1,11 @@
 // Art slots: show the owner's file for a key, or a labelled placeholder until it exists.
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { AVATAR_GLYPHS } from '@famjam/engine/constants';
 import { artUrl } from '../art/art.ts';
-import { MANIFEST, avatarKey, type OwlPose } from '../art/manifest.ts';
+import { MANIFEST, avatarKey, type EttePose } from '../art/manifest.ts';
+import { activeHost } from '../voice/lines.ts';
+import { tieColor } from '../brand.ts';
+import { recoloredUrl } from '../art/recolor.ts';
 
 /** Manifest size for a key (exact key, or the family it belongs to, e.g. avatar.07 → avatar.{01-16}). */
 export function slotSize(key: string): string {
@@ -51,12 +54,30 @@ export function Avatar({ p, size = 44, showSlot = false }: { p: AvatarLike; size
   );
 }
 
-/** The owl host. Bible games dress it in its Bible outfit. Captions show in a speech bubble. */
-export function Owl({ pose = 'idle', bible = false, caption, size = 140 }: { pose?: OwlPose; bible?: boolean; caption?: ReactNode; size?: number }) {
-  const k = bible ? `owl.bible.${pose}` : `owl.${pose}`;
+/** A flat bow tie with the brand's black outline (stands in for Ette's art until it exists). */
+export function BowTie({ color, size = 48 }: { color: string; size?: number }) {
   return (
-    <div className="fj-owl" style={{ '--owl': size + 'px' } as CSSProperties}>
-      <Art k={k} glyph="🦉" />
+    <svg className="fj-bowtie" viewBox="0 0 64 36" width={size} height={size * 36 / 64} aria-hidden="true">
+      <path d="M32 18 L7 4 Q2 18 7 32 Z M32 18 L57 4 Q62 18 57 32 Z" fill={color} stroke="#111111" strokeWidth="3" strokeLinejoin="round" />
+      <rect x="25" y="11" width="14" height="14" rx="4" fill={color} stroke="#111111" strokeWidth="3" />
+    </svg>
+  );
+}
+
+/**
+ * Ette, the host. Bible games dress her in her Bible outfit. Her bow tie is coral at home and takes
+ * the game's colour in a game (`game`): the art is drawn with a coral tie and repainted here.
+ * Captions show in a speech bubble.
+ */
+export function Ette({ pose = 'idle', bible = false, game, caption, size = 140 }: { pose?: EttePose; bible?: boolean; game?: string | null; caption?: ReactNode; size?: number }) {
+  const a = activeHost().art, k = bible ? `${a}.bible.${pose}` : `${a}.${pose}`;
+  const tie = tieColor(game), url = artUrl(k);
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => { let live = true; setSrc(null); if (url) recoloredUrl(url, tie).then(u => live && setSrc(u)); return () => { live = false; }; }, [url, tie]);
+  return (
+    <div className="fj-host" style={{ '--host': size + 'px', '--tie': tie } as CSSProperties} data-tie={tie}>
+      {url ? (src ? <img className="fj-art" src={src} alt="Ette" draggable={false} /> : <span className="fj-host-wait" />)
+        : <Art k={k} glyph={<BowTie color={tie} size={Math.round(size * 0.42)} />} />}
       {caption && <div className="fj-bubble">{caption}</div>}
     </div>
   );
