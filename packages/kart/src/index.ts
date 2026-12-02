@@ -4,3 +4,4 @@ export * from './track.ts';
 export * from './items.ts';
 export * from './bodies.ts';
 export * from './race.ts';
+export * from './arena.ts';
