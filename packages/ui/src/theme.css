@@ -1,4 +1,4 @@
-/* Good Company themes (HANDOFF.md section 4). Set data-theme on a .fj element:
+/* Good Company & Ette themes (HANDOFF.md section 4). Set data-theme on a .fj element:
      sunny  – the lobby (owner, Phase 9: Sunny Studio, Family or Bible mode from body[data-mode]; see the end of this file)
      light  – family layout C: soft lavender ground, white cards (menus, lobby, phones)
      stage  – family layout A: deep purple stage, glossy cards (in-game TV moments)
@@ -134,7 +134,7 @@ body, body[data-mode='family'] {
 }
 body[data-mode='bible'] {
   --ss-page: var(--ss-bible-page); --ss-card: #FFF8E6; --ss-well: #F6E7C4;
-  --ss-accent: #C98A1E; --ss-accent-ink: #FFFFFF; --ss-ink: #3A2A14; --ss-ink-soft: #5E4A2C;
+  --ss-accent: #9A6A12; --ss-accent-ink: #FFFFFF; --ss-ink: #3A2A14; --ss-ink-soft: #5E4A2C;
 }
 /* The page backdrop: both modes are drawn, and the Bible one fades in over the Family one. */
 .ss-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--ss-family-page); }
