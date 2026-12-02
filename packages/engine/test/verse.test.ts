@@ -27,7 +27,7 @@ const cardOf = (sim: Sim, tier: string) => g(sim).cards[tier];
 function answer(sim: Sim, b: Bot, tier: string, right = true) {
   const c = cardOf(sim, tier);
   if (c.tiles.length) {
-    const want = c.end.split(/\s+/);
+    const want = c.tileEnd.split(/\s+/);
     const order: number[] = []; const used = new Set<number>();
     for (const w of want) { const i = c.tiles.findIndex((t: string, j: number) => t === w && !used.has(j)); used.add(i); order.push(i); }
     return act(sim, b, { t: 'tiles', order: right ? order : order.slice().reverse() });
@@ -131,6 +131,10 @@ describe('Finish the Verse', () => {
     until(sim, 2, 'question');
     const c = cardOf(sim, 'medium');
     expect(c.tiles.length).toBeGreaterThan(1);
+    // Adults' long endings still get tiles: at most 9, the first words join the start.
+    const h = cardOf(sim, 'hard');
+    expect(h.tiles.length).toBeGreaterThan(1); expect(h.tiles.length).toBeLessThanOrEqual(9);
+    expect(`${h.prompt} ${h.tileEnd}`).toBe(h.full);
     answer(sim, teen, 'medium', false);
     answer(sim, adult, 'hard', true);
     answer(sim, kid, 'easy', true);
@@ -150,6 +154,15 @@ describe('Finish the Verse', () => {
     expect(g(sim).answers[teen.pid].gained).toBe(FV_POINTS.speedRoundCorrect + FV_POINTS.speedRoundSpeed);
     until(sim, 6, 'reveal', 1);
     expect(score(sim, teen)).toBe(s0 + FV_POINTS.speedRoundCorrect + FV_POINTS.speedRoundSpeed);
+  });
+
+  it('the host\'s Skip moves through every speed-round verse', () => {
+    const { sim } = setup();
+    sim.start('finish-verse');
+    until(sim, 6, 'question', 1);
+    const steps: number[] = [];
+    for (let i = 0; i < 12 && view(sim).round === 6; i++) { if (view(sim).phase === 'question') steps.push(view(sim).step); sim.send({ t: 'control', now: sim.now, by: { role: 'host' }, msg: { t: 'next' } }); }
+    expect(steps).toEqual([1, 2, 3, 4, 5]);
   });
 
   it('review round asks the verse most players missed again', () => {

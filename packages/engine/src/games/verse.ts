@@ -25,7 +25,7 @@ export const FV_LAYOUT: { kind: RoundKind; mode: Mode }[] = [
   { kind: 'review', mode: 'choice' }, { kind: 'confidence', mode: 'choice' },
 ];
 export const SPEED_VERSES = 5;
-/** Endings longer than this many words are asked as multiple choice instead of tiles. */
+/** Tiles: at most this many words; a longer ending shows its first words with the start and tiles the rest. */
 export const TILE_MAX = 9;
 const TIERS = ['easy', 'medium', 'hard'] as const;
 type TierKey = typeof TIERS[number];
@@ -52,7 +52,7 @@ export const blankOut = (full: string, word: string) => full.replace(new RegExp(
 interface Item extends VerseItem { id: string }
 interface Card {
   key: string; id: string; ref: string; book: string; mode: Mode | 'blank'; start: string; end: string; full: string;
-  prompt: string; options: string[]; answer: number; tiles: string[]; pics: { w: string; e: string }[] | null;
+  prompt: string; options: string[]; answer: number; tiles: string[]; tileEnd: string; pics: { w: string; e: string }[] | null;
   books: string[]; bookAnswer: number;
 }
 interface Ans { correct: boolean; ms: number; gained: number; beforeHint: boolean; choice: number | null; order: number[] | null; book: number | null; bookOk: boolean }
@@ -101,7 +101,7 @@ export function makeVerse(cfg: VerseCfg): GameEngine<S> {
         const it = pickItem(t, review); if (!it) return null;
         const [start, end] = parts(it), full = `${start} ${end}`.trim();
         const books = shuffle([it.book, ...others(BOOKS, it.book, 3)], api.rng);
-        const c: Card = { key: it.id, id: it.id, ref: it.ref, book: it.book, mode, start, end, full, prompt: '', options: [], answer: 0, tiles: [], pics: null, books, bookAnswer: books.indexOf(it.book) };
+        const c: Card = { key: it.id, id: it.id, ref: it.ref, book: it.book, mode, start, end, full, prompt: '', options: [], answer: 0, tiles: [], tileEnd: '', pics: null, books, bookAnswer: books.indexOf(it.book) };
         const pool = all(t);
         if (t === 'easy' && it.blank) {
           const [w, e] = it.blank;
@@ -110,10 +110,11 @@ export function makeVerse(cfg: VerseCfg): GameEngine<S> {
           return { ...c, mode: 'blank', prompt: blankOut(full, w), pics, options: pics.map(p => p.w), answer: pics.findIndex(p => p.w === w) };
         }
         const words = end.split(/\s+/).filter(Boolean);
-        if (mode === 'tiles' && words.length > 1 && words.length <= TILE_MAX) {
-          let order = shuffle(words.map((_, i) => i), api.rng);
+        if (mode === 'tiles' && words.length > 1) {
+          const lead = words.slice(0, Math.max(0, words.length - TILE_MAX)), tw = words.slice(lead.length);
+          let order = shuffle(tw.map((_, i) => i), api.rng);
           if (order.every((x, i) => x === i)) order = order.slice(1).concat(order[0]); // never already in order
-          return { ...c, prompt: start, tiles: order.map(i => words[i]) };
+          return { ...c, prompt: [start, ...lead].join(' '), tiles: order.map(i => tw[i]), tileEnd: tw.join(' ') };
         }
         if (mode === 'start') {
           const opts = shuffle([start, ...others(pool.map(x => splitVerse(x.text[s.tr]!)[0]), start, 3)], api.rng);
@@ -177,7 +178,12 @@ export function makeVerse(cfg: VerseCfg): GameEngine<S> {
           else if (key === 'reveal') reveal();
           else nextRound();
         },
-        skip() { if (s.phase === 'stake') startQuestion(); else if (s.phase === 'question') reveal(); else nextRound(); },
+        skip() {
+          if (s.phase === 'stake') startQuestion();
+          else if (s.phase === 'question') reveal();
+          else if (s.phase === 'reveal' && round()?.kind === 'speed' && s.step < SPEED_VERSES) startQuestion(); // next speed verse
+          else nextRound();
+        },
         onPlayerLeave() { if (s.phase === 'question' && allDone()) reveal(); else if (s.phase === 'stake' && players().every(p => s.stakes[p.id] != null)) startQuestion(); },
         onAction(pid, msg) {
           const p = api.player(pid); if (!p) return false;
@@ -201,7 +207,7 @@ export function makeVerse(cfg: VerseCfg): GameEngine<S> {
             if (msg.t === 'tiles' && c.tiles.length) {
               const o: number[] = Array.isArray(msg.order) ? msg.order.map(Number) : [];
               if (o.length !== c.tiles.length || new Set(o).size !== o.length || o.some(i => !(i >= 0 && i < c.tiles.length))) return false;
-              correct = o.map(i => c.tiles[i]).join(' ') === c.end; // all or nothing (same words in the same order)
+              correct = o.map(i => c.tiles[i]).join(' ') === c.tileEnd; // all or nothing (same words in the same order)
               order = o;
             } else if (msg.t === 'answer' && !c.tiles.length) {
               choice = Number(msg.choice); if (!(choice >= 0 && choice < c.options.length)) return false;
