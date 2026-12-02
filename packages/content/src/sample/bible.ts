@@ -52,31 +52,7 @@ export const trivia = {
   ],
 };
 
-// Finish the Verse (KJV). q = the start of the verse, a = the true ending.
-export const verses = [
-  { q: 'In the beginning God created…', a: 'the heaven and the earth.', w: ['all things good.', 'the light and the dark.', 'man in his image.'], ref: 'Genesis 1:1' },
-  { q: 'The LORD is my shepherd;', a: 'I shall not want.', w: ['he leadeth me.', 'I will fear no evil.', 'my cup runneth over.'], ref: 'Psalm 23:1' },
-  { q: 'For God so loved the world, that he gave…', a: 'his only begotten Son', w: ['his holy law', 'his mercy forever', 'his angels charge'], ref: 'John 3:16' },
-  { q: 'I can do all things through Christ…', a: 'which strengtheneth me.', w: ['who loveth me.', 'by faith alone.', 'and his grace.'], ref: 'Philippians 4:13' },
-  { q: 'Jesus…', a: 'wept.', w: ['prayed.', 'rose.', 'spoke.'], ref: 'John 11:35' },
-  { q: 'Thy word is a lamp unto my feet,', a: 'and a light unto my path.', w: ['and a fire in my bones.', 'and a song in my heart.', 'and a rock beneath me.'], ref: 'Psalm 119:105' },
-  { q: 'Trust in the LORD with all thine heart;', a: 'and lean not unto thine own understanding.', w: ['and he shall give thee rest.', 'and fear not the morrow.', 'and walk in his statutes.'], ref: 'Proverbs 3:5' },
-  { q: 'Be still, and know…', a: 'that I am God', w: ['that I am with thee', 'the truth', 'that the LORD is good'], ref: 'Psalm 46:10' },
-  { q: 'For all have sinned,', a: 'and come short of the glory of God', w: ['and are forgiven by grace', 'and none is righteous', 'and must repent'], ref: 'Romans 3:23' },
-  { q: 'Ask, and it shall be given you; seek, and ye shall find;', a: 'knock, and it shall be opened unto you', w: ['pray, and ye shall be heard', 'believe, and ye shall be saved', 'give, and ye shall receive'], ref: 'Matthew 7:7' },
-  { q: 'This is the day which the LORD hath made;', a: 'we will rejoice and be glad in it.', w: ['let all the earth sing.', 'give thanks unto him.', 'his mercy endureth forever.'], ref: 'Psalm 118:24' },
-  { q: 'The fear of the LORD is…', a: 'the beginning of wisdom', w: ['the end of sorrow', 'a strong tower', 'the gift of peace'], ref: 'Proverbs 9:10' },
-  { q: 'I am the way, the truth, and the life:', a: 'no man cometh unto the Father, but by me.', w: ['he that believeth shall live.', 'follow me and ye shall find rest.', 'my sheep hear my voice.'], ref: 'John 14:6' },
-  { q: 'Charity suffereth long,', a: 'and is kind', w: ['and is patient', 'and never faileth', 'and beareth all'], ref: '1 Corinthians 13:4' },
-  { q: 'For the wages of sin is death;', a: 'but the gift of God is eternal life through Jesus Christ our Lord.', w: ['but the righteous shall live by faith.', 'but mercy triumpheth over judgment.', 'but the LORD is merciful and gracious.'], ref: 'Romans 6:23' },
-  { q: 'Let there be…', a: 'light', w: ['peace', 'life', 'water'], ref: 'Genesis 1:3' },
-  { q: 'Blessed are the meek:', a: 'for they shall inherit the earth.', w: ['for they shall see God.', 'for they shall be comforted.', 'for theirs is the kingdom of heaven.'], ref: 'Matthew 5:5' },
-  { q: 'Blessed are the peacemakers:', a: 'for they shall be called the children of God.', w: ['for they shall obtain mercy.', 'for they shall be filled.', 'for great is their reward.'], ref: 'Matthew 5:9' },
-  { q: 'Come unto me, all ye that labour and are heavy laden,', a: 'and I will give you rest.', w: ['and I will make you whole.', 'and ye shall find peace.', 'and I will carry you.'], ref: 'Matthew 11:28' },
-  { q: 'Create in me a clean heart, O God;', a: 'and renew a right spirit within me.', w: ['and wash away my sin.', 'and lead me in thy truth.', 'and restore my soul.'], ref: 'Psalm 51:10' },
-  { q: 'Be strong and of a good courage;', a: 'be not afraid, neither be thou dismayed', w: ['for the battle is the LORD\'s', 'wait upon the LORD', 'stand fast in the faith'], ref: 'Joshua 1:9' },
-  { q: 'Thou shalt love thy neighbour…', a: 'as thyself.', w: ['with all thy heart.', 'and forgive him.', 'seventy times seven.'], ref: 'Matthew 22:39' },
-];
+// Finish the Verse samples live in verses.ts (Phase 7c: four versions per verse).
 
 // Who Said It? (KJV quotations)
 export const whoSaid = [

@@ -15,13 +15,13 @@ import type {
 import { AWARDS, engineFor, GAMES, lobbyQuestions } from './registry.ts';
 import { drawItems, nextRandom, shuffle, sub, fillDivine } from './util.ts';
 import { AVATAR_COLORS, AVATAR_GLYPHS, CUSTOM_KINDS, MAX_CUSTOM, MAX_LOBBY_ANSWERS, REACT_GAP_MS, REACTIONS, teamNames } from './constants.ts';
-import { packsOf } from '@famjam/content';
+import { packsOf, TRANSLATIONS } from '@famjam/content';
 
 export const MAX_PLAYERS = 16;
 export const IDLE_MS = 2 * 3600e3;          // close a room idle for 2 hours…
 export const NO_HOST_IDLE_MS = 30 * 60e3;   // …or with no TV for 30 minutes
 const SEEN_CAP = 3000;
-export const DEFAULT_SETTINGS: Settings = { teams: 'off', units: 'imperial', translation: 'KJV', divineName: 'Jehovah', doodleTime: 80, packsOff: {} };
+export const DEFAULT_SETTINGS: Settings = { teams: 'off', units: 'imperial', translation: 'FE', divineName: 'Jehovah', doodleTime: 80, packsOff: {} };
 const TEAM_COLORS = ['#ff4d6d', '#4d96ff'];
 
 export function createRoom(o: { code: string; hostToken: string; seed: number; speed?: number; drafts?: boolean; now: number }): RoomState {
@@ -235,7 +235,7 @@ function applySettings(cur: Settings, patch: any): Settings {
   if (!patch || typeof patch !== 'object') return n;
   if (oneOf(patch.teams, ['off', 'age', 'random', 'choose'] as const)) n.teams = patch.teams;
   if (oneOf(patch.units, ['imperial', 'metric'] as const)) n.units = patch.units;
-  if (oneOf(patch.translation, ['KJV', 'WEB'] as const)) n.translation = patch.translation;
+  if (oneOf(patch.translation, TRANSLATIONS)) n.translation = patch.translation;
   if (oneOf(patch.divineName, ['Jehovah', 'Yahweh'] as const)) n.divineName = patch.divineName;
   const dt = Number(patch.doodleTime);
   if (patch.doodleTime != null && oneOf(dt, [0, 60, 80] as const)) n.doodleTime = dt;

@@ -9,6 +9,7 @@ import { makeDoodle } from './games/doodle.ts';
 import { makeSketch } from './games/sketch.ts';
 import { makeTimeline } from './games/timeline.ts';
 import { makeMostLikely } from './games/mostlikely.ts';
+import { makeVerse } from './games/verse.ts';
 import { makeGuesstimate } from './games/guesstimate.ts';
 import { makeKart } from './games/kart.ts';
 
@@ -61,7 +62,7 @@ export const AWARDS: Record<string, AwardDef[]> = {
     A.fast('Swift as an Eagle'),
     { title: 'Faithful Servant', desc: 'Answered the most questions', stat: 'answered', best: 'max' },
   ],
-  'finish-verse': [A.correct('Hidden in My Heart'), A.fast('Quick Draw Scribe')],
+  'finish-verse': [A.correct('Hidden in My Heart'), { title: 'Chapter & Verse', desc: 'Named the most books', stat: 'books', best: 'max' }, A.fast('Quick Draw Scribe')],
   'who-said-it': [A.correct('Voice Recognizer'), A.fast('Swift Witness')],
   'spot-the-real-one': [
     { title: 'Discerning Spirit', desc: 'Found the truth most often', stat: 'found', best: 'max' },
@@ -117,8 +118,8 @@ const ENTRIES: Entry[] = [
     make: (c, m) => has(c.family.guesstimate) ? makeGuesstimate({ ...m, content: c.family.guesstimate, roomQs: c.lobbyNumbers }) : null },
   { key: 'bible-trivia', name: 'Bible Trivia', emoji: '📖', category: 'Bible', minPlayers: 1, blurb: 'Bible questions matched to each player\'s age, from Sunday school to scholar.',
     make: (c, m) => has(c.bible.trivia.easy) && has(c.bible.trivia.medium) && has(c.bible.trivia.hard) ? makeTrivia({ ...m, cats: BIBLE_CATS, content: c.bible.trivia, memory: c.bible.memory }) : null },
-  { key: 'finish-verse', name: 'Finish the Verse', emoji: '📜', category: 'Bible', minPlayers: 1, blurb: 'We start the verse, you finish it. How well do you know your KJV?',
-    make: (c, m) => has(c.bible.verses) ? makeQuiz({ ...m, rounds: 8, time: 20000, content: c.bible.verses }) : null },
+  { key: 'finish-verse', name: 'Finish the Verse', emoji: '📜', category: 'Bible', minPlayers: 1, blurb: 'We start the verse, you finish it. Pick the ending, put the words in order, or name the book.',
+    make: (c, m) => has(c.bible.verses.easy) || has(c.bible.verses.medium) || has(c.bible.verses.hard) ? makeVerse({ ...m, content: c.bible.verses }) : null },
   { key: 'who-said-it', name: 'Who Said It?', emoji: '🗣️', category: 'Bible', minPlayers: 1, blurb: 'Famous Bible quotes. Pick who said them.',
     make: (c, m) => has(c.bible.whoSaid) ? makeQuiz({ ...m, rounds: 8, time: 20000, content: c.bible.whoSaid }) : null },
   { key: 'spot-the-real-one', name: 'Spot the Real One', emoji: '🔍', category: 'Bible', minPlayers: 2, blurb: 'Real (and surprising) Bible details with a blank. Write a decoy, then spot the real one.',

@@ -64,9 +64,10 @@ export class Sim {
     if (!bot.view) return false;
     const v = bot.view.view;
     const key = [bot.view.gameKey, v.type, v.phase, v.round, v.qn, v.role].join('|');
-    if (bot.acted === key) return false;
+    const vkey = v.type === 'verse' ? `|${v.step}|${v.answered}|${!!v.books}` : ''; // speed-round steps and the book pick
+    if (bot.acted === key + vkey) return false;
     const rnd = <T>(a: T[]) => a[Math.floor(this.rand() * a.length)];
-    const act = (msg: any) => { bot.acted = key; this.send({ t: 'act', now: this.now, pid: bot.pid, msg }); return true; };
+    const act = (msg: any) => { bot.acted = key + vkey; this.send({ t: 'act', now: this.now, pid: bot.pid, msg }); return true; };
     const fast = (msg: any) => { this.send({ t: 'fast', now: this.now, pid: bot.pid, msg }); };
     switch (v.type) {
       case 'quiz': if (v.phase === 'question' && v.chosen == null) return act({ t: 'answer', choice: Math.floor(this.rand() * v.options.length) }); break;
@@ -106,6 +107,13 @@ export class Sim {
       case 'mostlikely':
         if ((v.phase === 'vote' || v.phase === 'runoff') && !v.voted) return act({ t: 'vote', pid: rnd<any>(v.choices).id, predict: v.phase === 'vote' ? Math.floor(this.rand() * (v.maxPredict + 1)) : undefined });
         if (v.phase === 'wrote' && !v.author && !v.voted && v.choices.length) return act({ t: 'wrote', pid: rnd<any>(v.choices).id });
+        break;
+      case 'verse':
+        if (v.phase === 'stake' && v.stake == null) return act({ t: 'stake', n: Math.floor(this.rand() * (v.max + 1)) });
+        if (v.phase === 'question' && !v.waiting) {
+          if (v.books) return act({ t: 'book', choice: Math.floor(this.rand() * v.books.length) });
+          if (!v.answered) return act(v.tiles ? { t: 'tiles', order: v.tiles.map((_: unknown, i: number) => i) } : { t: 'answer', choice: Math.floor(this.rand() * v.options.length) });
+        }
         break;
       case 'guesstimate':
         if (v.phase === 'stake' && v.stake == null) return act({ t: 'stake', n: Math.floor(this.rand() * (v.max + 1)) });

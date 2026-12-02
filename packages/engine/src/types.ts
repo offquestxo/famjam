@@ -1,3 +1,4 @@
+import type { Translation } from '@famjam/content';
 import type { Served } from '@famjam/content';
 
 // Room + game state types. Everything here is plain JSON: no Maps, Sets,
@@ -35,7 +36,8 @@ export interface Settings {
   /** Off, Kids vs Adults (teens join the kids), random, or players choose. */
   teams: TeamMode;
   units: 'imperial' | 'metric';
-  translation: 'KJV' | 'WEB';
+  /** Bible version (owner, Phase 7c): Family Edition (default), ASV, WEB or KJV. */
+  translation: Translation;
   divineName: 'Jehovah' | 'Yahweh';
   /** Doodle Duel draw time in seconds; 0 = until everyone submits. */
   doodleTime: 0 | 60 | 80;
