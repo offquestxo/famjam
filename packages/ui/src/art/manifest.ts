@@ -75,8 +75,8 @@ export const GAME_KEYS = [
 
 export const MANIFEST: ArtSlot[] = [
   // Brand and backgrounds
-  s('logo', 'brand', '1200x400', 'png', 1, 'Landing page, phone join screen', 2, 'Good Company horizontal logo lockup (file: logo_lockup_h.png), transparent background'),
-  s('logo.badge', 'brand', '1024x1024', 'png', 1, 'TV lobby top left', 9, 'Good Company round badge with Ette (file: logo_badge.png), transparent background'),
+  s('logo', 'brand', '1200x400', 'png', 1, 'Landing page, phone join screen', 2, 'Good Company & Ette horizontal logo lockup (file: logo_lockup_h.png), transparent background'),
+  s('logo.badge', 'brand', '1024x1024', 'png', 1, 'TV lobby top left', 9, 'Good Company & Ette round badge with Ette (file: logo_badge.png), transparent background'),
   s('bg.family.light', 'backgrounds', '1920x1080', 'webp', 1, 'TV menus and lobby (family light theme)', 2, 'Soft lavender ground, a few big flat cartoon shapes, lots of calm space for white cards'),
   s('bg.family.stage', 'backgrounds', '1920x1080', 'webp', 1, 'TV in-game (family stage theme)', 2, 'Deep purple/blue stage, flat cartoon spotlights and shapes, room for answer cards'),
   s('bg.bible', 'backgrounds', '1920x1080', 'webp', 1, 'TV menus and games (Bible theme)', 2, 'Warm parchment, flat cartoon shapes with a thick #111111 outline'),

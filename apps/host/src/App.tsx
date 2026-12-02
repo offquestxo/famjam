@@ -83,7 +83,7 @@ function Lobby({ state, games, tab, setTab, run, openSettings }: { state: View; 
   return (
     <div className="tv-lobby">
       <header className="tv-top">
-        <div className="tv-brand"><Art k="logo.badge" width={64} height={64} label="Good Company" /><span>Good Company</span></div>
+        <div className="tv-brand"><Art k="logo.badge" width={64} height={64} label="Good Company & Ette" /><span>Good Company &amp; Ette</span></div>
         <span className="fj-grow" />
         <button className="fj-btn" id="open-settings" onClick={openSettings}>⚙️ Settings</button>
         <MuteButton />

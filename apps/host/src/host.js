@@ -150,6 +150,7 @@ import { BODIES, TRACK_DEFS } from '@famjam/kart';
 
   function renderFooter(v) {
     const inGame = state.state === 'game';
+    // Short form of the name (owner: "Good Company & Ette" in full, "Good Company" where space is tight).
     $footer.innerHTML = `<span class="logo">Good <b>Company</b></span>
       <span class="muted">Join at <b style="color:#fff">${esc(location.host)}/play</b> · code</span><span class="code">${esc(state.code)}</span>
       <span class="pill">👥 ${state.players.filter(p => p.connected).length}</span><span class="grow"></span>
