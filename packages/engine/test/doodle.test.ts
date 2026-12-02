@@ -26,7 +26,7 @@ function room(n: number, set: Partial<Settings> = {}, seed0 = 5) {
     timer: (ms, key) => { timers.push({ at: now + ms, key }); }, clearTimers: () => { timers.length = 0; },
     toHost: (evt, data: any) => { toHost.push({ evt, data }); }, toPlayer() {},
     end: () => { ended = true; }, blob: <T>(k: string) => blobs[k] as T, setBlob: (k, v) => { if (v === undefined) delete blobs[k]; else blobs[k] = v; },
-    settings: { teams: 'off', units: 'metric', translation: 'WEB', divineName: 'Jehovah', doodleTime: 80, packsOff: {}, ...set },
+    settings: { teams: 'off', units: 'metric', translation: 'WEB', divineName: 'Jehovah', doodleTime: 80, kartMode: 'race', kartTrack: 'random', packsOff: {}, ...set },
     draw: (items, k) => items.slice(0, k).map(x => x.payload), custom: () => [],
     stat: (pid, key, v, mode = 'add') => { const st = stats[pid] || (stats[pid] = {}); st[key] = mode === 'add' ? (st[key] || 0) + v : st[key] === undefined ? v : Math[mode](st[key], v); },
   };

@@ -1,7 +1,8 @@
 // Phone / iPad game screens (legacy, embedded until each game's own phase rebuilds it).
 // The React shell (src/App.tsx) owns joining, the lobby and the final screen, and shows
 // this one only while a game is running.
-import { startGamepad as startKartPad } from './gamepad.ts';
+import { startGamepad as startKartPad, kartProgress } from './gamepad.ts';
+import { BODIES, unlockedBodies } from '@famjam/kart';
 
 (function () {
   const { esc, avatar, timerHtml } = FJ;
@@ -612,7 +613,29 @@ import { startGamepad as startKartPad } from './gamepad.ts';
       screen(v.correct ? msg('✅', `+${v.gained} points!`, lines, 'result good') : msg(v.answered ? '❌' : '⏰', v.answered ? 'Not quite' : "Time's up!", lines, 'result bad'));
     },
 
-    kart(v) { startGamepad(v); },
+    kart(v) {
+      // Garage (owner, Phase 8b): pick one of four kart bodies; two are open, two open by playing.
+      if (v.phase === 'garage') {
+        stopGamepad();
+        const open = unlockedBodies(kartProgress()), p = kartProgress();
+        const bar = n => `<span class="gbar">${'●'.repeat(n)}${'○'.repeat(5 - n)}</span>`;
+        const card = b => {
+          const locked = !open.includes(b.id), u = FJ.slotUrl(`kart.body.${b.id}.card`);
+          const how = b.unlock && b.unlock.races ? `Finish ${b.unlock.races} races (${Math.min(p.races, b.unlock.races)}/${b.unlock.races})` : 'Win once in any mode';
+          return `<button class="gcard${b.id === v.body ? ' on' : ''}${locked ? ' locked' : ''}" data-body="${b.id}" ${locked || v.ready ? 'disabled' : ''}>
+            <span class="gpic">${u ? `<img src="${esc(u)}" alt="">` : b.emoji}</span><b>${esc(b.name)}</b>
+            ${locked ? `<small>🔒 ${esc(how)}</small>` : `<small>Speed ${bar(b.speed)}</small><small>Handling ${bar(b.handling)}</small><small>Accel ${bar(b.accel)}</small>`}</button>`;
+        };
+        screen(`<div class="garage-p" style="--me:${esc(v.color)}"><div class="center"><b>${esc(v.modeName)}</b><div class="muted">${esc(v.modeBlurb)}</div></div>
+          <div class="gcards">${BODIES.map(card).join('')}</div>
+          ${v.ready ? msg('✅', 'Ready!', 'Watch the TV') : `<button class="btn big primary" data-ready>Ready!</button>`}</div>`, timerHtml(v), () => {
+          $app.querySelectorAll('[data-body]:not([disabled])').forEach(b => b.onclick = () => { vib(15); act({ t: 'body', body: +b.dataset.body }); });
+          const r = $app.querySelector('[data-ready]'); if (r) r.onclick = () => { vib(30); act({ t: 'body', body: v.body, ready: true }); };
+        });
+        return;
+      }
+      startGamepad(v);
+    },
   };
 
   // ---------- PartyKart gamepad (src/gamepad.ts) ----------

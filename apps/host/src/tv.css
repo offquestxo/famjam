@@ -102,3 +102,28 @@ body[data-screen='shell'] #legacy { display: none; }
 .k3-card h2 { font-size: 40px; margin: 0 0 12px; text-align: center; }
 .k3-card .row { font-size: 24px; padding: 6px 10px; }
 @media (prefers-reduced-motion: reduce) { .k3-banner, .k3-count { transition: none; } }
+/* Split cam panes (Phase 8a): a label per group and a divider between panes. */
+.k3-panes { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.k3-pane { position: absolute; top: 0; bottom: 0; display: flex; justify-content: center; }
+.k3-pane.div { border-left: 4px solid rgba(16, 12, 34, .9); box-shadow: -2px 0 0 rgba(255, 255, 255, .25); }
+.k3-pane span { position: absolute; bottom: 96px; height: fit-content; font: 700 18px 'Fredoka Variable', Fredoka, sans-serif; color: #fff; background: rgba(16, 12, 34, .72); padding: 4px 14px; border-radius: 999px; }
+.k3-lap { background: rgba(16, 12, 34, .96); }
+
+/* PartyKart garage, Battle and records (Phase 8b) */
+.garage { display: flex; flex-direction: column; gap: 18px; padding: 10px 24px; max-width: 1100px; margin: 0 auto; width: 100%; }
+.garage-mode { display: flex; align-items: center; gap: 18px; background: var(--glass); border-radius: 24px; padding: 16px 24px; }
+.garage-mode h2 { margin: 0; font-size: 40px; }
+.garage-mode p { margin: 4px 0 0; font-size: 22px; }
+.garage-emoji { font-size: 64px; }
+.garage h3 { margin: 0; font-size: 28px; text-align: center; }
+.garage-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 12px; }
+.garage-row { display: flex; align-items: center; gap: 14px; background: var(--glass); border-radius: 18px; padding: 10px 16px; font-size: 24px; border: 3px solid transparent; }
+.garage-row.ready { border-color: var(--good, #22c55e); }
+.garage-row em { margin-left: auto; font-style: normal; font-size: 20px; opacity: .85; }
+.garage-body { font-size: 40px; width: 56px; height: 56px; object-fit: contain; display: inline-grid; place-items: center; }
+.garage-bname { font-weight: 700; }
+.k3-record { margin-top: 14px; text-align: center; font-size: 22px; padding: 8px 12px; border-radius: 14px; background: rgba(255, 255, 255, .08); }
+.k3-record.new { background: rgba(255, 210, 63, .22); color: var(--gold); }
+.k3-stand .row.out { opacity: .5; }
+.k3-tag.out { opacity: .45; }
+.k3-tag.out::after { content: ' 👻'; }

@@ -2,6 +2,8 @@
 // The React shell (src/App.tsx) owns the lobby, settings and final screens and shows
 // this one only while a game is running.
 import { startKart } from './kart3d.ts';
+import { startBattle } from './battle3d.ts';
+import { BODIES, TRACK_DEFS } from '@famjam/kart';
 
 (function () {
   const { esc, avatar, timerHtml } = FJ;
@@ -581,20 +583,39 @@ import { startKart } from './kart3d.ts';
     },
 
     kart(v) {
+      // Garage (owner, Phase 8b): every phone picks a kart body; the TV shows the picks and who is ready.
+      if (v.phase === 'garage') {
+        if (race) { race.stop(); race = null; }
+        header(v);
+        const trackName = v.mode === 'battle' ? `${TRACK_DEFS[v.track].name} arena` : TRACK_DEFS[v.track].name;
+        const rows = v.racers.map(r => {
+          const b = BODIES.find(x => x.id === r.body) || BODIES[0];
+          return `<div class="garage-row${r.ready ? ' ready' : ''}" data-pid="${esc(r.id)}">${avatar(r)}<b>${esc(r.name)}</b>
+            ${bodyCard(b)}<span class="garage-bname">${esc(b.name)}</span><em>${r.ready ? '✅ Ready' : '…picking'}</em></div>`;
+        }).join('');
+        $main.innerHTML = `<div class="garage"><div class="garage-mode"><span class="garage-emoji">${esc(v.modeEmoji)}</span><div><h2>${esc(v.modeName)} · ${esc(trackName)}</h2>
+          <p class="muted">${esc(v.modeBlurb)}</p></div></div><h3>🔧 Garage: pick your kart on your phone</h3><div class="garage-list">${rows}</div></div>`;
+        return;
+      }
       $header.innerHTML = '';
       if (race && race.id === v.raceId) return;
       if (race) race.stop();
       $main.innerHTML = `<div class="kartstage"></div>`;
-      race = startKart($main.querySelector('.kartstage'), {
-        id: v.raceId, racers: v.racers, laps: v.laps, track: v.track, seed: v.seed, sfx: FJ.sfx,
-        autopilot: new URLSearchParams(location.search).has('autopilot'),
-      }, {
-        tick: m => socket.emit('hostfast', m),
-        done: r => socket.emit('hostact', { t: 'kartDone', ...r }),
-      });
+      const opts = { id: v.raceId, racers: v.racers, laps: v.laps, track: v.track, seed: v.seed, sfx: FJ.sfx, mode: v.mode,
+        autopilot: new URLSearchParams(location.search).has('autopilot') };
+      const cbs = { tick: m => socket.emit('hostfast', m), done: r => socket.emit('hostact', { t: 'kartDone', ...r }) };
+      race = v.mode === 'battle'
+        ? startBattle($main.querySelector('.kartstage'), { ...opts, theme: v.track }, cbs)
+        : startKart($main.querySelector('.kartstage'), opts, cbs);
       FJ.race = race; // read by test/kart_test.py
     },
   };
+
+  /** A kart body's card art, or its emoji until the art exists. */
+  function bodyCard(b) {
+    const u = FJ.slotUrl && FJ.slotUrl(`kart.body.${b.id}.card`);
+    return u ? `<img class="garage-body" src="${esc(u)}" alt="${esc(b.name)}">` : `<span class="garage-body">${b.emoji}</span>`;
+  }
 
   /** Confetti for the winner spotlight (plain CSS, no art needed). */
   function confetti() {

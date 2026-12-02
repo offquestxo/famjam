@@ -125,6 +125,7 @@ function Lobby({ state, games, tab, setTab, run, openSettings }: { state: View; 
               <Art k={`game.${g.key}`} glyph={g.emoji} className="tv-game-art" />
               <span className="tv-game-name">{g.name}</span>
               <span className="fj-muted tv-game-blurb">{g.blurb}</span>
+              {g.key === 'party-kart' && <span className="fj-pill tv-kart-mode" data-kart-mode={state.settings.kartMode}>{KART_MODE_LABEL[state.settings.kartMode] || KART_MODE_LABEL.race} · {KART_TRACK_LABEL[state.settings.kartTrack] || KART_TRACK_LABEL.random}</span>}
               <span className="fj-pill">{g.minPlayers}+ players</span>
             </button>
           ))}
@@ -223,6 +224,9 @@ function Final({ state, games, run }: { state: View; games: GameInfo[]; run: (m:
 const SEG = <T extends string | number>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) => (
   <div className="fj-seg">{options.map(([v, l]) => <button key={String(v)} className={v === value ? 'on' : ''} onClick={() => onChange(v)}>{l}</button>)}</div>
 );
+// PartyKart (owner, Phase 8b): mode and track, Random by default. Track names are DRAFT.
+const KART_MODE_LABEL: Record<string, string> = { race: '🏁 Race', battle: '🎈 Battle', coins: '🪙 Coin rush' };
+const KART_TRACK_LABEL: Record<string, string> = { random: '🎲 Random', meadow: '🌼 Meadow Loop', beach: '🏝️ Coconut Cove', snow: '❄️ Frosty Peaks', candy: '🍭 Candy Lane', desert: '🌵 Dusty Dunes', space: '🪐 Star Loop' };
 const KIND_LABEL: Record<string, string> = { fact: '📌 Family fact', joke: '😂 Inside joke', word: '✏️ Drawing word', prompt: '💬 Prompt' };
 
 function Settings({ state, games, run, close }: { state: View; games: GameInfo[]; run: (m: any) => Promise<string | null>; close: () => void }) {
@@ -248,6 +252,10 @@ function Settings({ state, games, run, close }: { state: View; games: GameInfo[]
           <div className="tv-set-grid">
             <div className="fj-label">Teams</div>
             <SEG value={s.teams} onChange={v => set({ teams: v })} options={[['off', 'Off'], ['age', 'Kids vs Adults'], ['random', 'Random'], ['choose', 'Players choose']]} />
+            <div className="fj-label">PartyKart mode</div>
+            <SEG value={s.kartMode || 'race'} onChange={v => set({ kartMode: v })} options={Object.entries(KART_MODE_LABEL) as [string, string][]} />
+            <div className="fj-label">PartyKart track</div>
+            <SEG value={s.kartTrack || 'random'} onChange={v => set({ kartTrack: v })} options={Object.entries(KART_TRACK_LABEL) as [string, string][]} />
             <div className="fj-label">Doodle Duel draw time</div>
             <SEG value={s.doodleTime} onChange={v => set({ doodleTime: v })} options={[[60, '60 s'], [80, '80 s'], [0, 'Until all submit']]} />
             <div className="fj-label">Units</div>

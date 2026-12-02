@@ -13,7 +13,8 @@ function playGame(sim: Sim, key: string) {
   const r = sim.start(key);
   expect((r.reply as any).error).toBeNull();
   if (key === 'party-kart') {
-    for (const b of sim.bots) sim.act(b);
+    for (const b of sim.bots) sim.act(b); // garage: pick a body, ready
+    for (const b of sim.bots) sim.act(b); // race: gamepad input
     sim.send({ t: 'hostact', now: sim.now, msg: { t: 'kartDone', order: sim.bots.map(b => b.pid).reverse() } });
   }
   expect(sim.playUntilFinal()).toBe(true);
@@ -40,7 +41,7 @@ describe('all 13 games', () => {
     const sim = party();
     for (const g of GAMES) playGame(sim, g.key);
     for (const k of ['whosaid:question', 'whosaid:reveal', 'decoy:write', 'decoy:vote', 'decoy:reveal', 'doodle:draw', 'doodle:vote',
-      'sketch:draw', 'sketch:reveal', 'timeline:order', 'mostlikely:vote', 'guesstimate:guess', 'kart:', 'final:',
+      'sketch:draw', 'sketch:reveal', 'timeline:order', 'mostlikely:vote', 'guesstimate:guess', 'kart:garage', 'kart:race', 'final:',
       'kartIn', 'sketch', 'sketchSync', 'doodles']) expect(sim.seen, k).toContain(k);
   });
 });

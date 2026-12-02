@@ -6,7 +6,7 @@ The TV (or laptop) shows the game. Everyone plays from their phone or iPad, with
 
 | | Game | How it plays | Players |
 |---|---|---|---|
-| 🏎️ | **PartyKart** | 3D kart race on the TV; each phone is a landscape gamepad (steer, gas, brake, item). Meadow and Beach tracks, 3 laps, themed items (the homing item is a silly acorn bonk or crab pinch), CPU karts fill the grid to 4, and a race announcer. | 1–8 per race |
+| 🏎️ | **PartyKart** | 3D kart race on the TV; each phone is a landscape gamepad (steer, gas, brake, item). Six themed tracks (Meadow, Beach, Snow, Candy, Desert, Space) with shortcuts, ice and sand patches, gumdrops and ramps; three modes (Race, Battle, Coin rush); kart bodies picked in a garage on each phone; themed items (the homing item is always a silly bonk); CPU karts fill the grid to 4, and a race announcer. | 1–8 per race |
 | 🧠 | **Family Trivia** | Age-matched questions (Kids, Teens and Adults each get their own in the same round). 3 rounds of 3 with a category vote before each, streak bonus, -100 for wrong answers in round 3, one 50/50, Double and Swap each (Swap trades your score on that question with the leader's), a **Confidence Round** on question 10, and **Know Your Family** ("Who said this?" from lobby answers). Picture and sound questions. | 1+ |
 | 📦 | **Mystery Box** | Weird-but-true facts with a blank. Everyone writes a believable decoy (or taps **Decoy for me**), then votes for the real answer. 6 rounds, final ×3, likes (+100), family rounds 3 and 6 from lobby answers, one-by-one reveal. | 2+ |
 | 🎨 | **Doodle Duel** | Everyone draws the same silly prompt on their phone, adds a caption, then votes Funniest, Best Art and Most Creative. Round 2 has a twist, round 3 a player writes the prompt. | 2+ |
@@ -40,7 +40,7 @@ npm run dev          # builds the TV + phone apps, then wrangler dev on port 878
 
 **In the lobby, phones** answer secret questions (used by later games' family rounds), pick a team when teams are "players choose", add family content, and send emoji reactions that float up on the TV.
 
-**PartyKart:** up to 8 racers; CPU karts fill the grid to 4. Players who join mid-race watch, then race next time. On the TV, **Follow pack / Whole track** (bottom left, or press **C**) switches the camera; the choice is remembered. Phones: hold sideways (with rotation lock on, the pad is drawn sideways for you: turn the phone so its top points left). Left thumb steers (slide between ◀ and ▶), right thumb gas (slide down to brake), tap the middle slot to use your item. **Auto-gas** and **Tilt** (https only) are per phone. If a phone ever ends up zoomed in, it snaps back by itself; if it can't, a **Fix zoom** button appears: tap it, then pinch out.
+**PartyKart:** up to 8 racers; CPU karts fill the grid to 4. Players who join mid-race watch, then race next time. On the TV, **Split cam / Overview** (bottom left, or press **C**) switches the camera; the choice is remembered. In host **Settings**, **PartyKart mode** picks Race, Battle (3 balloons, last kart standing) or Coin rush (2 minutes), and **PartyKart track** picks a track or Random. Before each race phones pick a kart in the garage (20 s, or when everyone taps Ready); Drifter opens after 3 races and Rocket after a win, kept on that phone. The TV keeps the best lap per track. Phones: hold sideways (with rotation lock on, the pad is drawn sideways for you: turn the phone so its top points left). Left thumb steers (slide between ◀ and ▶), right thumb gas (slide down to brake), tap the middle slot to use your item. **Auto-gas** and **Tilt** (https only) are per phone. If a phone ever ends up zoomed in, it snaps back by itself; if it can't, a **Fix zoom** button appears: tap it, then pinch out.
 
 **Demo mode for filming:** open `/host?autopilot=1`. Karts whose player isn't touching anything drive themselves.
 
@@ -50,6 +50,7 @@ npm run dev          # builds the TV + phone apps, then wrangler dev on port 878
 npm test                 # typecheck, engine unit tests, build, then bots / edge cases / sleep test on wrangler dev
 npm run test:browser       # Playwright: TV + 3 phones through every game; needs a fast-timer server, see the top of test/browser_test.py; screenshots in test/shots
 npm run test:kart-browser  # Playwright: PartyKart with touch phones: two-thumb gamepad, input reaches the TV race (landscape and rotation-locked portrait), pinch/double-tap zoom guard (one phone imitates iOS zoom), Fix zoom, relay, full race
+npm run test:kart-modes    # Playwright: every track, Battle and Coin rush with phones in the garage; screenshots in test/shots
 npm run test:draw          # Playwright: drawing kit (undo, eraser, shapes, stickers, color picker); pads start blank in every new game
 npm run test:sketch        # Playwright: Sketch & Guess and Bible Sketch (pick a word, live drawing on TV and phones, So close!, typos, TV hide, parchment, Kids options)
 npm run test:doodle        # Playwright: a whole Doodle Duel (captions, three-category voting, twist, player-written prompt, flag and TV hide, awards)

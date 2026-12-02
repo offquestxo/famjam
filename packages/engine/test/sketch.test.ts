@@ -31,7 +31,7 @@ function room(ages: Age[], opts: Partial<SketchCfg> = {}, set: Partial<Settings>
     timer: (ms, key) => { timers.push({ at: now + ms, key }); }, clearTimers: () => { timers.length = 0; },
     toHost: (evt, data: any) => { toHost.push({ evt, data }); }, toPlayer: (pid, evt, data: any) => { toPlayer.push({ pid, evt, data }); },
     end: () => { ended = true; }, blob: <T>(k: string) => blobs[k] as T, setBlob: (k, v) => { if (v === undefined) delete blobs[k]; else blobs[k] = v; },
-    settings: { teams: 'off', units: 'metric', translation: 'WEB', divineName: 'Jehovah', doodleTime: 0, packsOff: {}, ...set },
+    settings: { teams: 'off', units: 'metric', translation: 'WEB', divineName: 'Jehovah', doodleTime: 0, kartMode: 'race', kartTrack: 'random', packsOff: {}, ...set },
     // No-repeat like the room: each draw takes the first unseen item.
     draw: (items, k) => { const out = items.filter(x => !seen.has(x.id)).slice(0, k); out.forEach(x => seen.add(x.id)); return out.map(x => x.payload); },
     custom: () => [],
