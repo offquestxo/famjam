@@ -74,7 +74,7 @@ async def main():
             phones.append(pg)
         await asyncio.sleep(1)
         # Phase 2 shared systems through the real UI.
-        await phones[0].fill('#secret', 'Broccoli'); await phones[0].click('#secret-send')
+        await phones[0].fill('#secret', '9' if await phones[0].get_attribute('#secret', 'inputmode') == 'numeric' else 'Broccoli'); await phones[0].click('#secret-send')
         await phones[1].click('button[aria-label^="React"] >> nth=0')
         await asyncio.sleep(0.3)
         check('lobby answer counted on TV', await host.locator('text=✍️1').count() == 1)

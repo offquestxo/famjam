@@ -293,7 +293,10 @@ const memory = (r: RoomState) => JSON.stringify([r.settings, r.custom, r.seen]);
 function nextLobbyQ(cx: Cx, p: Player) {
   const qs = lobbyQuestions(cx.room.drafts);
   const done = new Set(p.answers.map(a => a.id));
-  const left = qs.filter(q => !done.has(q.id) && q.id !== p.lobbyQ);
+  let left = qs.filter(q => !done.has(q.id) && q.id !== p.lobbyQ);
+  // One number question first (Guesstimate's room question needs them), then any question.
+  const nums = left.filter(q => q.num);
+  if (nums.length && !p.answers.some(a => a.n != null)) left = nums;
   p.lobbyQ = p.answers.length >= MAX_LOBBY_ANSWERS || !left.length ? null : left[Math.floor(rng(cx) * left.length)].id;
 }
 
@@ -303,7 +306,11 @@ function lobbyAction(cx: Cx, p: Player, msg: any): unknown {
     const q = lobbyQuestions(room.drafts).find(x => x.id === p.lobbyQ);
     const a = cleanText(msg.text, 80);
     if (!q || !a) return { error: 'Type an answer first.' };
-    p.answers.push({ id: q.id, q: q.payload, a });
+    if (q.num) {
+      const n = Number(a.replace(/[, ]/g, ''));
+      if (!Number.isFinite(n) || n < 0 || n > q.num) return { error: `Type a number from 0 to ${q.num}.` };
+      p.answers.push({ id: q.id, q: q.payload, a: String(n), n });
+    } else p.answers.push({ id: q.id, q: q.payload, a });
     nextLobbyQ(cx, p);
     return { ok: true };
   }
@@ -579,7 +586,7 @@ export function views(room: RoomState, now: number): Views {
       };
     } else {
       const q = p.lobbyQ ? lobbyQuestions(r.drafts).find(x => x.id === p.lobbyQ) : undefined;
-      pv = { type: 'lobby', question: q ? { id: q.id, q: q.payload } : null, answered: p.answers.length, maxAnswers: MAX_LOBBY_ANSWERS };
+      pv = { type: 'lobby', question: q ? { id: q.id, q: q.payload, num: q.num || null } : null, answered: p.answers.length, maxAnswers: MAX_LOBBY_ANSWERS };
     }
     const me = { ...sub(p), age: p.age, score: p.score, team: p.team, isLeader: r.leaderId === p.id };
     players.push({ pid: p.id, conn: p.conn, msg: { ...base, me, view: pv } });

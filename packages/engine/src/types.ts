@@ -26,7 +26,7 @@ export interface Player {
   /** Secret lobby answers. Kept in the room only; later games use them for family rounds. */
   answers: LobbyAnswer[];
 }
-export interface LobbyAnswer { id: string; q: string; a: string }
+export interface LobbyAnswer { id: string; q: string; a: string; /** Number questions: the answer as a number. */ n?: number }
 export interface PlayerSub { id: string; name: string; avatar: number; emoji: string; color: string }
 export interface PlayerPub extends PlayerSub { age: Age; score: number; connected: boolean; team: number | null }
 

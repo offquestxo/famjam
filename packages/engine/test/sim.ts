@@ -107,7 +107,10 @@ export class Sim {
         if ((v.phase === 'vote' || v.phase === 'runoff') && !v.voted) return act({ t: 'vote', pid: rnd<any>(v.choices).id, predict: v.phase === 'vote' ? Math.floor(this.rand() * (v.maxPredict + 1)) : undefined });
         if (v.phase === 'wrote' && !v.author && !v.voted && v.choices.length) return act({ t: 'wrote', pid: rnd<any>(v.choices).id });
         break;
-      case 'guesstimate': if (v.phase === 'guess' && v.guess == null) return act({ t: 'guess', n: String(Math.floor(this.rand() * 3000)) }); break;
+      case 'guesstimate':
+        if (v.phase === 'stake' && v.stake == null) return act({ t: 'stake', n: Math.floor(this.rand() * (v.max + 1)) });
+        if (v.phase === 'guess' && v.guess == null) { const n = Math.floor(this.rand() * 3000); return act({ t: 'guess', n: String(n), hi: v.kind === 'range' ? String(n + Math.floor(this.rand() * 500)) : undefined }); }
+        break;
       case 'kart': bot.acted = key; fast({ t: 'in', s: { steer: 1, gas: true, brake: false, use: 0 } }); return true;
     }
     return false;

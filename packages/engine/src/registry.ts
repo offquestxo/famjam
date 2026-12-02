@@ -114,7 +114,7 @@ const ENTRIES: Entry[] = [
   { key: 'most-likely', name: 'Most Likely To', emoji: '👉', category: 'Family', minPlayers: 2, blurb: 'Who\'s most likely to… ? Vote with the majority to score.',
     make: (c, m) => has(c.family.mostLikely) ? makeMostLikely({ ...m, rounds: 10, content: c.family.mostLikely }) : null },
   { key: 'guesstimate', name: 'Guesstimate', emoji: '🔢', category: 'Family', minPlayers: 1, blurb: 'Nobody knows the exact number. Closest guess wins!',
-    make: (c, m) => has(c.family.guesstimate) ? makeGuesstimate({ ...m, rounds: 7, content: c.family.guesstimate }) : null },
+    make: (c, m) => has(c.family.guesstimate) ? makeGuesstimate({ ...m, content: c.family.guesstimate, roomQs: c.lobbyNumbers }) : null },
   { key: 'bible-trivia', name: 'Bible Trivia', emoji: '📖', category: 'Bible', minPlayers: 1, blurb: 'Bible questions matched to each player\'s age, from Sunday school to scholar.',
     make: (c, m) => has(c.bible.trivia.easy) && has(c.bible.trivia.medium) && has(c.bible.trivia.hard) ? makeTrivia({ ...m, cats: BIBLE_CATS, content: c.bible.trivia, memory: c.bible.memory }) : null },
   { key: 'finish-verse', name: 'Finish the Verse', emoji: '📜', category: 'Bible', minPlayers: 1, blurb: 'We start the verse, you finish it. How well do you know your KJV?',
@@ -136,10 +136,15 @@ export function gameList(drafts: boolean): (GameInfo & { packs: string[] })[] {
   return GAMES.map(g => ({ ...g, packs: packsOf(g.key, { includeDrafts: drafts }) }));
 }
 
-const lobbyCache = new Map<boolean, Content['lobby']>();
-/** Lobby questions this room may ask. */
-export function lobbyQuestions(drafts: boolean): Content['lobby'] {
-  if (!lobbyCache.has(drafts)) lobbyCache.set(drafts, loadContent({ includeDrafts: drafts }).lobby);
+/** A lobby question: free text, or a number (`num` is the largest answer the phone accepts). */
+export interface LobbyQ { id: string; payload: string; num?: number }
+const lobbyCache = new Map<boolean, LobbyQ[]>();
+/** Lobby questions this room may ask: the free-text ones and the number ones (Guesstimate's room question). */
+export function lobbyQuestions(drafts: boolean): LobbyQ[] {
+  if (!lobbyCache.has(drafts)) {
+    const c = loadContent({ includeDrafts: drafts });
+    lobbyCache.set(drafts, [...c.lobby, ...c.lobbyNumbers.map(x => ({ id: x.id, payload: x.payload.ask, num: x.payload.max }))]);
+  }
   return lobbyCache.get(drafts)!;
 }
 

@@ -6,7 +6,7 @@
 // (local dev and tests: CONTENT_DRAFTS=1). Production serves approved only.
 import * as famSample from './sample/family.ts';
 import * as bibleSample from './sample/bible.ts';
-import { lobby as lobbySample } from './sample/lobby.ts';
+import { lobby as lobbySample, lobbyNumbers as lobbyNumberSample } from './sample/lobby.ts';
 
 export type Status = 'draft' | 'approved' | 'fix' | 'cut';
 export type AgeTier = 'easy' | 'medium' | 'hard' | 'all';
@@ -59,6 +59,12 @@ export interface SketchWord { w: string; alt?: string[]; c?: string; tier?: Tier
 /** Bible Sketch story chain: three drawers each draw one scene, in order; guessers name the story. */
 export interface StoryChain { title: string; alt?: string[]; scenes: [string, string, string]; book?: string; ref?: string; verse?: { KJV: string; WEB: string } }
 export interface GuessItem { q: string; a: number; u?: string; note?: string }
+/**
+ * A number question players answer in the lobby (Phase 7b, DRAFT for owner review). Guesstimate turns
+ * the room's answers into one question about the room: `room` is asked on the TV, the answer is the
+ * answers combined by `agg`. Only the combined number is ever shown, never one player's answer.
+ */
+export interface LobbyNumber { ask: string; room: string; agg: 'sum' | 'max'; u?: string; max: number }
 export interface TimelineSet { title: string; items: string[] }
 export type Prompt = string;
 
@@ -102,6 +108,8 @@ export const LIBRARY = {
   memoryVerses: [] as ContentItem<MemoryVerse>[],
   /** Secret questions players answer in the lobby (family side; faith-life questions are the owner's to write). */
   lobby: wrap<Prompt>('lobby', 'family', 'all', lobbySample, 'Phase 2 draft for owner review'),
+  /** Number questions in the lobby, for Guesstimate's room question. */
+  lobbyNumbers: wrap<LobbyNumber>('lobby', 'numbers', 'all', lobbyNumberSample, 'Phase 7b draft for owner review'),
 };
 
 export interface LoadOptions { includeDrafts: boolean }
@@ -145,6 +153,7 @@ export function loadContent(o: LoadOptions) {
       memory: pick(L.memoryVerses, o),
     },
     lobby: pick(L.lobby, o),
+    lobbyNumbers: pick(L.lobbyNumbers, o),
   };
 }
 

@@ -154,7 +154,13 @@ describe('lobby questions', () => {
   it('each player gets a secret question; answers are kept and never shown to others', () => {
     const sim = party();
     const ann = sim.bots[0];
+    // The first question is a number question (Guesstimate's room question); then free-text ones.
+    expect(ann.view.view.question.num).toBeGreaterThan(0);
+    expect(lobby(sim, ann.pid, { t: 'answer', text: ' 41 ' }).ok).toBe(true);
+    expect(player(sim, 'Ann').answers[0]).toMatchObject({ a: '41', n: 41 });
+    player(sim, 'Ann').answers = [];
     const q = ann.view.view.question;
+    expect(q.num).toBeNull();
     expect(q.q).toMatch(/\?$/);
     expect(lobby(sim, ann.pid, { t: 'answer', text: '  Broccoli  ' }).ok).toBe(true);
     expect(player(sim, 'Ann').answers).toEqual([{ id: q.id, q: q.q, a: 'Broccoli' }]);
@@ -172,7 +178,7 @@ describe('lobby questions', () => {
     lobby(sim, ann.pid, { t: 'skipQ' });
     expect(ann.view.view.question.id).not.toBe(q1);
     expect(lobby(sim, ann.pid, { t: 'answer', text: '   ' }).error).toBeTruthy();
-    for (let i = 0; i < MAX_LOBBY_ANSWERS; i++) lobby(sim, ann.pid, { t: 'answer', text: 'a' + i });
+    for (let i = 0; i < MAX_LOBBY_ANSWERS; i++) lobby(sim, ann.pid, { t: 'answer', text: ann.view.view.question.num ? String(i) : 'a' + i });
     expect(ann.view.view.question).toBeNull();
     expect(player(sim, 'Ann').answers).toHaveLength(MAX_LOBBY_ANSWERS);
   });
