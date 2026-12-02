@@ -116,6 +116,10 @@ export const ANNOUNCER_LINES: HostLine[] = [
   { id: 'announcer_kart_002', key: 'kart.lap', text: 'Final lap!', when: 'PartyKart: the leader starts the final lap' },
   { id: 'announcer_kart_003', key: 'kart.win', text: 'And we have a winner!', when: 'PartyKart: first kart crosses the line' },
   { id: 'announcer_kart_004', key: 'kart.over', text: 'Race over! Great driving, everyone.', when: 'PartyKart: results' },
+  // Phase 8b (owner approved, stand-in voice until recorded).
+  { id: 'announcer_kart_005', key: 'kart.balloons', text: 'Two balloons left!', when: 'PartyKart Battle: the first balloon pops' },
+  { id: 'announcer_kart_006', key: 'kart.lastStanding', text: 'Last kart standing!', when: 'PartyKart Battle: one kart left' },
+  { id: 'announcer_kart_007', key: 'kart.coins30', text: 'Thirty seconds of coins left!', when: 'PartyKart Coin rush: 30 seconds to go' },
 ];
 
 export const isAnnouncer = (id: string) => id.startsWith('announcer_');

@@ -83,6 +83,7 @@ export interface Kart {
   /** What it is driving on (for the view and phones). */ surface: Surface | null;
   /** Jump length of the current jump (s). */ airMax: number;
   /** Coin rush. */ coins: number; coinsMax: number;
+  /** Lap timing (s): when this lap started, the best full lap so far (null until one is done). */ lapStart: number; bestLap: number | null;
 }
 
 export interface Trap { id: number; kind: 'banana' | 'bubble' | 'bumper'; s: number; d: number; owner: string; age: number; path: 0 | 1 }
@@ -193,7 +194,7 @@ export function createRace(o: RaceOpts): RaceState {
       hits: 0, taken: 0, lowPlace: i + 1,
       charges: 0, kick: 0, shoveT: 0, shoveCd: 0, shoveSeq: 0, bumpCd: 0, stuck: 0, drift: 0, driftDir: 0, float: 0, rocket: 0, bumps: 0,
       body, vmax: VMAX * bs.vmax, acc: ACC * bs.acc, turn: TURN * bs.turn,
-      path: 0, ps: 0, scBase: 0, scTry: -99, surface: null, airMax: AIR_T, coins: 0, coinsMax: 0,
+      path: 0, ps: 0, scBase: 0, scTry: -99, surface: null, airMax: AIR_T, coins: 0, coinsMax: 0, lapStart: 0, bestLap: null,
     });
   });
   return st;
@@ -398,6 +399,9 @@ function driveKart(st: RaceState, tr: Track, k: Kart, dt: number) {
   // Laps (a race only).
   if (st.mode === 'race' && !finished && Math.floor(k.s / tr.L) > Math.floor(s0 / tr.L) && k.s > 0) {
     const lapsDone = Math.floor(k.s / tr.L);
+    // The first lap starts at GO from behind the line, so only laps 2 and later count as a best lap.
+    if (lapsDone >= 2) { const lt = st.t - k.lapStart; if (k.bestLap === null || lt < k.bestLap) k.bestLap = lt; }
+    k.lapStart = st.t;
     if (lapsDone >= st.laps) {
       k.done = st.t;
       if (st.firstDone === null) st.firstDone = st.t;
