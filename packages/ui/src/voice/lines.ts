@@ -1,6 +1,6 @@
 // Ette's lines: every line the host says is a numbered slot (owner, Phase 6b).
 //   ETTE-###   family games and the lobby          → art/voice/ette_###.wav
-//   ETTEB-###  Bible games (Ette in her Bible outfit) → art/voice/ette_b###.wav
+//   ETTEB-###  Bible games (Ette in his Bible outfit) → art/voice/ette_b###.wav
 // A real actor take drops in by file name, with no code change. Until a file exists, a stand-in
 // text-to-speech voice reads the text (see ette.ts). Code asks for a line by its key
 // (`lineId('trivia.vote', gameKey)`), so a Bible game gets the ETTEB take of the same moment.

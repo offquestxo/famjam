@@ -84,7 +84,7 @@ export const MANIFEST: ArtSlot[] = [
 
   // Host character
   ...ETTE_POSES.map(p => s(`ette.${p}`, 'ette', '1024x1024', 'png', 1, 'TV lobby, intros, reveals, final; phone final', 2, `Ette, ${p} pose, flat cartoon, thick #111111 outline, coral bow tie #F4533F (the game recolours it), transparent background`)),
-  ...ETTE_POSES.map(p => s(`ette.bible.${p}`, 'ette', '1024x1024', 'png', 1, 'Bible games', 2, `Ette in her Bible outfit, ${p} pose, flat cartoon, thick #111111 outline, coral bow tie #F4533F (the game recolours it), transparent background`)),
+  ...ETTE_POSES.map(p => s(`ette.bible.${p}`, 'ette', '1024x1024', 'png', 1, 'Bible games', 2, `Ette in his Bible outfit, ${p} pose, flat cartoon, thick #111111 outline, coral bow tie #F4533F (the game recolours it), transparent background`)),
 
   // Players
   { ...s('avatar.{01-16}', 'avatars', '512x512', 'png', AVATAR_SLOTS, 'Phone avatar picker, TV lobby, leaderboards, awards; PartyKart drivers', 2, 'Animal friend, flat cartoon, thick #111111 outline, head and shoulders, transparent background'), prompt: 'see FamJam Avatars doc' },

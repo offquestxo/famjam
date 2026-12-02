@@ -2,6 +2,7 @@
 //   intro → [guess (range hint at halfway) → reveal] × 8, with a stake step before round 8
 // Rounds 1–3 normal, 4 range round, 5–6 normal (round 5 becomes a question about the room when
 // enough players answered a lobby number question), 7 don't go over, 8 Confidence Round.
+// Kids' slider top: random 1.5×–3× the answer each round. Year questions: a 100-year hint window.
 // Scoring (owner approved): 1000 × (1 − percent off), never below 0; exact +500.
 //   Range round: inside your range scores 1000 × answer ÷ (answer + range width), at least 100.
 //   Don't go over: over scores 0; the closest guess not over scores 1000; other guesses under score as normal.
@@ -20,14 +21,19 @@ export type RoundKind = 'normal' | 'range' | 'over' | 'confidence';
 export const GS_LAYOUT: RoundKind[] = ['normal', 'normal', 'normal', 'range', 'normal', 'normal', 'over', 'confidence'];
 /** Round 5 (index 4) becomes the room question when there is one. */
 export const ROOM_ROUND = 4;
-/** Helpers (owner approved): slider tops as multiples of the answer, and what counts as a wild guess. */
-export const GS_HELP = { kidSlider: 2, slider: 10, wild: 5 };
+/**
+ * Helpers (owner approved): slider tops as multiples of the answer, and what counts as a wild guess.
+ * The kids' slider top is random each round, 1.5× to 3× the answer, so its middle never gives the answer away.
+ */
+export const GS_HELP = { kidTop: [1.5, 3] as const, slider: 10, wild: 5 };
+/** Year questions (owner, Phase 7b): the hint is a window of ±50 years (100 in all), placed at random around the answer. */
+export const YEAR_HINT = { span: 100, edge: 10 };
 /** A room question needs at least this many answers, and at least half the players. DRAFT. */
 export const ROOM_MIN = 2;
 
 export interface GuesstimateCfg extends GameMeta { content: Served<GuessItem>[]; roomQs?: Served<LobbyNumber>[] }
 
-interface Q { q: string; a: number; u: string; note: string | null; kind: RoundKind; voice: string | null; room: number }
+interface Q { q: string; a: number; u: string; note: string | null; kind: RoundKind; voice: string | null; room: number; kidTop: number; hint: { lo: number; hi: number } }
 interface Guess { n: number; hi?: number }
 interface Res { n: number; hi: number | null; pts: number; exact: boolean; stake: number; gained: number; off: number; hit?: boolean }
 interface S {
@@ -54,6 +60,17 @@ export const niceDown = (x: number) => (x < 1 ? 0 : Math.floor(x / mag(x)) * mag
 export const niceUp = (x: number) => (x <= 1 ? 1 : Math.ceil(x / mag(x)) * mag(x));
 /** The halfway hint: a round-number range from half to double the answer. */
 export const hintRange = (a: number) => ({ lo: niceDown(a / 2), hi: niceUp(a * 2) });
+/**
+ * Year questions: a 100-year window that holds the answer, starting on a decade. `r` (0..1) places it,
+ * so the answer sits anywhere from 10 to 100 years after the window's start, not always in the middle.
+ */
+export function yearHint(a: number, r: number) {
+  const back = YEAR_HINT.edge + r * (YEAR_HINT.span - 2 * YEAR_HINT.edge);
+  const lo = Math.floor((a - back) / 10) * 10;
+  return { lo, hi: lo + YEAR_HINT.span };
+}
+/** The kids' slider top for a round: 1.5× to 3× the answer, `r` (0..1) picks where. */
+export const kidTop = (r: number) => GS_HELP.kidTop[0] + r * (GS_HELP.kidTop[1] - GS_HELP.kidTop[0]);
 
 /** Host setting: metric units. Our own questions name the unit; the question and answer convert. */
 const METRIC: Record<string, { to: string; f: (x: number) => number }> = {
@@ -81,7 +98,9 @@ export function makeGuesstimate(cfg: GuesstimateCfg): GameEngine<S> {
       const drawn = api.draw(pool, rounds);
       const qs: Q[] = drawn.map((it, i) => {
         const m = metric ? toMetric(it) : null;
-        return { q: m ? m.q : it.q, a: m ? m.a : it.a, u: m ? m.u : it.u || '', note: it.note || null, kind: GS_LAYOUT[i], voice: m ? null : it.id, room: 0 };
+        const a = m ? m.a : it.a;
+        return { q: m ? m.q : it.q, a, u: m ? m.u : it.u || '', note: it.note || null, kind: GS_LAYOUT[i], voice: m ? null : it.id, room: 0,
+          kidTop: kidTop(api.rng()), hint: it.year ? yearHint(a, api.rng()) : hintRange(a) };
       });
       // Room question: the lobby number question most players answered (only the combined number is shown).
       const players = api.connectedPlayers();
@@ -93,7 +112,7 @@ export function makeGuesstimate(cfg: GuesstimateCfg): GameEngine<S> {
       if (best && qs.length > ROOM_ROUND) {
         const r = best.rq.payload;
         const a = r.agg === 'max' ? Math.max(...best.ns) : best.ns.reduce((x, y) => x + y, 0);
-        qs[ROOM_ROUND] = { q: r.room, a, u: r.u || '', note: `From ${best.ns.length} players' lobby answers.`, kind: GS_LAYOUT[ROOM_ROUND], voice: best.rq.id, room: best.ns.length };
+        qs[ROOM_ROUND] = { ...qs[ROOM_ROUND], q: r.room, a, u: r.u || '', note: `From ${best.ns.length} players' lobby answers.`, voice: best.rq.id, room: best.ns.length, hint: hintRange(a) };
       }
       return { phase: 'intro', round: 0, endsAt: 0, duration: 0, qs, guesses: {}, results: {}, stakes: {}, hint: false };
     },
@@ -189,7 +208,7 @@ export function makeGuesstimate(cfg: GuesstimateCfg): GameEngine<S> {
           const Q = q();
           Object.assign(v, { kind: Q.kind, q: Q.q, unit: Q.u, voice: Q.voice, room: Q.room || null, final: Q.kind === 'confidence' });
           if (s.phase === 'stake') return { ...v, staking: api.connectedPlayers().map(p => ({ ...sub(p), done: s.stakes[p.id] != null })) };
-          Object.assign(v, { done: Object.keys(s.guesses), total: api.connectedPlayers().length, hint: s.hint || s.phase === 'reveal' ? hintRange(Q.a) : null });
+          Object.assign(v, { done: Object.keys(s.guesses), total: api.connectedPlayers().length, hint: s.hint || s.phase === 'reveal' ? Q.hint : null });
           if (s.phase === 'reveal') {
             const list = Object.entries(s.results).map(([pid, r]) => { const p = api.player(pid); return p ? { ...sub(p), ...r, wild: wild(r.hi != null ? (r.n + r.hi) / 2 : r.n, Q.a) } : null; }).filter(Boolean) as any[];
             list.sort((x, y) => y.gained - x.gained || x.off - y.off);
@@ -211,10 +230,10 @@ export function makeGuesstimate(cfg: GuesstimateCfg): GameEngine<S> {
           if (s.phase === 'stake') return { ...v, max: stakeMax(p), score: p.score, stake: s.stakes[pid] ?? null };
           const g = s.guesses[pid];
           Object.assign(v, {
-            // Kids get a slider scaled to the answer; Teens and Adults a wider slider plus the keypad.
-            slider: { max: Math.max(10, Math.round(Math.abs(Q.a) * (kid ? GS_HELP.kidSlider : GS_HELP.slider))) }, keypad: !kid,
+            // Kids get a slider scaled to the answer (random top); Teens and Adults a wider slider plus the keypad.
+            slider: { max: Math.max(10, Math.round(Math.abs(Q.a) * (kid ? Q.kidTop : GS_HELP.slider))) }, keypad: !kid,
             guess: g ? g.n : null, hi: g?.hi ?? null, stake: Q.kind === 'confidence' ? s.stakes[pid] || 0 : null,
-            hint: s.hint || s.phase === 'reveal' ? hintRange(Q.a) : null,
+            hint: s.hint || s.phase === 'reveal' ? Q.hint : null,
           });
           if (s.phase === 'reveal') { const r = s.results[pid]; Object.assign(v, { answer: Q.a, note: Q.note, res: r || null, gained: r ? r.gained : 0 }); }
           return v;

@@ -58,7 +58,8 @@ export type Tier = 'easy' | 'medium' | 'hard';
 export interface SketchWord { w: string; alt?: string[]; c?: string; tier?: Tier; book?: string; ref?: string; verse?: { KJV: string; WEB: string } }
 /** Bible Sketch story chain: three drawers each draw one scene, in order; guessers name the story. */
 export interface StoryChain { title: string; alt?: string[]; scenes: [string, string, string]; book?: string; ref?: string; verse?: { KJV: string; WEB: string } }
-export interface GuessItem { q: string; a: number; u?: string; note?: string }
+/** A Guesstimate question. `year`: the answer is a year (the hint is a 100-year window, not half to double). */
+export interface GuessItem { q: string; a: number; u?: string; note?: string; year?: boolean }
 /**
  * A number question players answer in the lobby (Phase 7b, DRAFT for owner review). Guesstimate turns
  * the room's answers into one question about the room: `room` is asked on the TV, the answer is the

@@ -2,7 +2,7 @@
 // round, exact +500, a final Confidence Round, a halfway range hint, units and a question about the room.
 import { describe, it, expect } from 'vitest';
 import { nextAlarm } from '../src/index.ts';
-import { GS_LAYOUT, GS_POINTS, GS_TIME, hintRange, pctScore, rangeScore, toMetric } from '../src/games/guesstimate.ts';
+import { GS_HELP, GS_LAYOUT, GS_POINTS, GS_TIME, hintRange, pctScore, rangeScore, toMetric, yearHint } from '../src/games/guesstimate.ts';
 import { Sim, type Bot } from './sim.ts';
 
 function setup(ages: ('kid' | 'teen' | 'adult')[] = ['adult', 'adult', 'kid']) {
@@ -42,6 +42,17 @@ describe('Guesstimate scoring', () => {
     expect(hintRange(88)).toEqual({ lo: 40, hi: 200 });
     expect(hintRange(1083)).toEqual({ lo: 500, hi: 3000 });
   });
+  it('year questions: a 100-year window on a decade that holds the answer, not always centred', () => {
+    const spots = new Set<number>();
+    for (const r of [0, 0.25, 0.5, 0.75, 0.999]) {
+      const h = yearHint(1492, r);
+      expect(h.hi - h.lo).toBe(100);
+      expect(h.lo % 10).toBe(0);
+      expect(1492).toBeGreaterThanOrEqual(h.lo + 10); expect(1492).toBeLessThanOrEqual(h.hi);
+      spots.add(1492 - h.lo);
+    }
+    expect(spots.size).toBeGreaterThan(3);
+  });
   it('metric: the question and answer convert; unknown units stay', () => {
     expect(toMetric({ q: 'How tall is the Eiffel Tower, in feet?', a: 1083, u: 'feet' })).toEqual({ q: 'How tall is the Eiffel Tower, in meters?', a: 330, u: 'meters' });
     expect(toMetric({ q: 'At what temperature (°F) does water boil at sea level?', a: 212, u: '°F' })).toMatchObject({ a: 100, u: '°C' });
@@ -59,17 +70,22 @@ describe('Guesstimate', () => {
     expect(v.duration).toBe(sim.state.speed * GS_TIME.guess);
     expect(v.hint).toBeNull();
     sim.now += v.duration / 2; sim.send({ t: 'tick', now: sim.now });
-    expect(view(sim).hint).toEqual(hintRange(answer(sim)));
+    expect(view(sim).hint).toEqual((sim.state.game as any).qs[0].hint);
     expect((sim.state.game as any).qs.map((q: any) => q.kind)).toEqual(GS_LAYOUT);
     expect(GS_LAYOUT).toEqual(['normal', 'normal', 'normal', 'range', 'normal', 'normal', 'over', 'confidence']);
   });
 
-  it('kids get a slider scaled to the answer; Teens and Adults a wider slider and the keypad', () => {
+  it('kids get a slider scaled to the answer with a random top (1.5–3×); Teens and Adults a wider slider and the keypad', () => {
     const { sim, bots: [a, , kid] } = setup();
     sim.start('guesstimate');
     until(sim, 1, 'guess');
     const ans = answer(sim);
-    expect(pv(kid).slider.max).toBe(Math.max(10, ans * 2)); expect(pv(kid).keypad).toBe(false);
+    const top = pv(kid).slider.max / ans;
+    expect(top).toBeGreaterThanOrEqual(GS_HELP.kidTop[0] - 0.01); expect(top).toBeLessThanOrEqual(GS_HELP.kidTop[1] + 0.01);
+    expect(pv(kid).keypad).toBe(false);
+    // The top changes from round to round, so the slider's middle is not the answer.
+    const tops = new Set((sim.state.game as any).qs.map((q: any) => q.kidTop.toFixed(3)));
+    expect(tops.size).toBeGreaterThan(4);
     expect(pv(a).slider.max).toBe(Math.max(10, ans * 10)); expect(pv(a).keypad).toBe(true);
   });
 

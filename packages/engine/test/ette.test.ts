@@ -1,5 +1,5 @@
 /// <reference types="node" />
-// Ette (owner, Phase 6b): Hoot is renamed Ette everywhere. Her lines are ETTE-### (family games and
+// Ette (owner, Phase 6b): Hoot is renamed Ette everywhere. His lines are ETTE-### (family games and
 // lobby) and ETTEB-### (Bible games); files are ette_*.wav. The old names must not come back.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
