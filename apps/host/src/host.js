@@ -150,7 +150,7 @@ import { BODIES, TRACK_DEFS } from '@famjam/kart';
 
   function renderFooter(v) {
     const inGame = state.state === 'game';
-    $footer.innerHTML = `<span class="logo">Fam<b>Jam</b></span>
+    $footer.innerHTML = `<span class="logo">Good <b>Company</b></span>
       <span class="muted">Join at <b style="color:#fff">${esc(location.host)}/play</b> · code</span><span class="code">${esc(state.code)}</span>
       <span class="pill">👥 ${state.players.filter(p => p.connected).length}</span><span class="grow"></span>
       ${inGame ? `<button class="btn ghost" data-act="next">Skip ▶</button><button class="btn ghost" data-act="end">End game</button>` : ''}

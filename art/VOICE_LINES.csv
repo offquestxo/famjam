@@ -1,5 +1,5 @@
 file,line id,text,when,replaces (before Phase 6b)
-ette_001.wav,ETTE-001,Welcome to FamJam! Grab your phone and scan the code to join.,"TV lobby, nobody has joined yet",owl_lobby_001.wav
+ette_001.wav,ETTE-001,Welcome to Good Company! Grab your phone and scan the code to join.,"TV lobby, nobody has joined yet",owl_lobby_001.wav
 ette_002.wav,ETTE-002,We've got players! Pick a game when you're ready.,"TV lobby, first player joins",owl_lobby_002.wav
 ette_003.wav,ETTE-003,Let's play PartyKart!,PartyKart intro,owl_intro_party-kart_001.wav
 ette_004.wav,ETTE-004,Let's play Family Trivia!,Family Trivia intro,owl_intro_family-trivia_001.wav

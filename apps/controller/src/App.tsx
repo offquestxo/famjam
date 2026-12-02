@@ -97,7 +97,7 @@ function Join({ profile, code: code0, error, busy, onJoin }: { profile: Profile;
   const go = () => onJoin({ name: name.trim(), age, avatar }, code.trim().toUpperCase());
   return (
     <div className="ph-body">
-      <div className="ph-hero"><Art k="logo" width={220} height={72} label="FamJam" /><div className="fj-muted">Join the party on the big screen</div></div>
+      <div className="ph-hero"><Art k="logo" width={220} height={72} label="Good Company" /><div className="fj-muted">Join the party on the big screen</div></div>
       <div><div className="fj-label">Room code</div>
         <input className="fj-field ph-code" id="code" maxLength={4} autoComplete="off" autoCapitalize="characters" value={code} placeholder="ABCD" onChange={e => setCode(e.target.value.toUpperCase())} /></div>
       <div><div className="fj-label">Your first name</div>
