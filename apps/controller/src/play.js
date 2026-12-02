@@ -13,6 +13,7 @@ import { startGamepad as startKartPad } from './gamepad.ts';
   const pads = {};
   const dropPads = () => { for (const k in pads) if (!pads[k].el.isConnected) delete pads[k]; };
   let tlPick = []; let tlKey = '';
+  let mlPick = null; let mlKey = ''; // Most Likely To: the player picked before the prediction
   // Sketch & Guess: the live drawing on a guesser's phone (strokes arrive from the server).
   const watch = { key: '', strokes: [], canvas: null, hidden: false };
   function watchCanvas() {
@@ -333,14 +334,49 @@ import { startGamepad as startKartPad } from './gamepad.ts';
     },
 
     mostlikely(v) {
-      if (v.phase === 'intro') return screen(msg('👉', 'Most Likely To', 'Be honest… 😏'));
+      if (v.phase === 'intro') return screen(msg('👉', 'Most Likely To', 'Vote for anyone, even yourself. Then guess how many votes you\'ll get!'));
+      const grid = (choices, attr) => `<div class="mlgrid">${choices.map(p => `<button ${attr}="${p.id}" style="--c:${esc(p.color)}">${avatar(p, 'big')}<span>${esc(p.name)}</span></button>`).join('')}</div>`;
       if (v.phase === 'vote') {
-        if (v.voted) return screen(msg('🗳️', 'Vote in!', ''), timerRow(v));
-        screen(`<h2>${esc(v.prompt)}…</h2><div class="vlist">${v.choices.map(p => `<button data-p="${p.id}">${avatar(p)} ${esc(p.name)}</button>`).join('')}</div>`, timerRow(v));
+        const key = 'ml' + v.round;
+        if (mlKey !== key) { mlKey = key; mlPick = null; }
+        if (v.voted && v.predict != null) return screen(msg('🗳️', 'Vote in!', `You guessed you'll get ${v.predict} ${v.predict === 1 ? 'vote' : 'votes'}`), timerRow(v));
+        const pick = v.voted || mlPick;
+        if (!pick) {
+          screen(`<h2>${esc(v.prompt)}</h2>${grid(v.choices, 'data-p')}`, timerRow(v));
+          $app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { vib(20); mlPick = b.dataset.p; render(true); });
+          return;
+        }
+        const who = v.choices.find(p => p.id === pick);
+        const n = Array.from({ length: v.maxPredict + 1 }, (_, i) => i);
+        screen(`<h2>${esc(v.prompt)}</h2><div class="mlpicked">${who ? avatar(who) + ' ' + esc(who.name) : ''}${v.voted ? '' : '<button class="btn ghost small" id="mlre">Change</button>'}</div>
+          <h3>🔮 How many votes will <u>you</u> get?</h3><div class="mlnums">${n.map(i => `<button data-n="${i}">${i}</button>`).join('')}</div>`, timerRow(v));
+        const re = $app.querySelector('#mlre'); if (re) re.onclick = () => { mlPick = null; render(true); };
+        $app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { vib(30); act({ t: 'vote', pid: pick, predict: +b.dataset.n }); });
+        return;
+      }
+      if (v.phase === 'runoff') {
+        if (v.voted) return screen(msg('🗳️', 'Runoff vote in!', ''), timerRow(v));
+        screen(`<h2>It's a tie! Pick one</h2><div class="muted">${esc(v.prompt)}</div>${grid(v.choices, 'data-p')}`, timerRow(v));
         $app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { vib(30); act({ t: 'vote', pid: b.dataset.p }); });
         return;
       }
-      screen(resultMsg(v.gained, v.top.length ? `The room picked <b>${v.top.map(esc).join(' & ')}</b>` : ''));
+      if (v.phase === 'wrote') {
+        if (v.author) return screen(msg('🤫', 'You wrote this one!', 'Keep a straight face…'), timerRow(v));
+        if (v.voted) return screen(msg('✍️', 'Guess in!', ''), timerRow(v));
+        screen(`<span class="pill" style="align-self:flex-start">⭐ Bonus: Who wrote this?</span><h2>${esc(v.prompt)}</h2>${grid(v.choices, 'data-w')}`, timerRow(v));
+        $app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { vib(30); act({ t: 'wrote', pid: b.dataset.w }); });
+        return;
+      }
+      if (v.phase === 'wroteReveal') return screen(v.author ? msg('✍️', 'Your prompt!', 'Now everyone knows 😄') : resultMsg(v.gained, `${esc(v.authorName)} wrote it`));
+      // Reveal and defend: your points, and how your prediction went. Counts only, never who voted.
+      const p = v.parts;
+      const lines = [
+        v.top.length ? `The room picked <b>${v.top.map(esc).join(' & ')}</b>` : '',
+        `You got ${v.myVotes} ${v.myVotes === 1 ? 'vote' : 'votes'}${v.predict != null ? ` (you guessed ${v.predict})` : ''}`,
+        p ? [p.match && `🤝 Matched the room +${p.match}`, p.predict && `🔮 Prediction +${p.predict}`, p.picked && `👉 Picked +${p.picked}`].filter(Boolean).join('<br>') : '',
+      ].filter(Boolean).join('<br>');
+      if (v.phase === 'defend' && v.picked) return screen(msg('🎤', 'Defend yourself!', `You're in the spotlight on the TV.<br>${lines}`, 'result good'), timerHtml(v));
+      screen(resultMsg(v.gained, lines));
     },
 
     guesstimate(v) {

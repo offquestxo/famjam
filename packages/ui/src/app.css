@@ -230,3 +230,30 @@ input { font-family: inherit; }
 .bdone { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; opacity: .7; }
 .pill.bfam, .pill.bknew { font-size: 20px; display: inline-flex; align-items: center; gap: 8px; }
 .pill.bknew { background: var(--good); color: #052e14; }
+
+/* Most Likely To (Phase 7a): runoff candidates, the spotlight with a themed accessory, defend countdown. */
+.avatar.xl { width: 120px; height: 120px; font-size: 66px; }
+.avatar.xxl { width: 200px; height: 200px; font-size: 112px; border-width: 5px; }
+.ml-among { display: flex; align-items: center; gap: 40px; }
+.ml-cand { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 28px; animation: pop .4s; }
+.ml-vs { font-size: 34px; font-weight: 700; opacity: .7; }
+.ml-spot { display: flex; gap: 60px; justify-content: center; padding: 40px 60px 10px;
+  background: radial-gradient(closest-side, rgba(255,255,255,.22), transparent 75%); }
+.ml-star { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; animation: pop .5s; }
+.ml-acc { position: absolute; top: -70px; left: 50%; transform: translateX(-50%) rotate(-8deg); font-size: 96px; line-height: 1; z-index: 2;
+  filter: drop-shadow(0 4px 0 #111111); animation: ml-drop .6s .25s backwards cubic-bezier(.3, 1.6, .5, 1); }
+.ml-acc img { width: 130px; height: 130px; object-fit: contain; }
+@keyframes ml-drop { from { transform: translateX(-50%) translateY(-160px) rotate(-30deg); opacity: 0; } }
+.ml-name { font-size: 40px; font-weight: 700; }
+.ml-defend { animation: ml-pulse 1s infinite alternate; }
+@keyframes ml-pulse { to { transform: scale(1.06); } }
+/* Most Likely To phone: big avatar grid, the vote count prediction. */
+.mlgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.mlgrid button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border-radius: 16px; background: var(--card2);
+  border: 3px solid transparent; font-size: 16px; font-weight: 700; overflow: hidden; }
+.mlgrid button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mlgrid button:active { border-color: var(--c); transform: scale(.97); }
+.avatar.big { width: 72px; height: 72px; font-size: 40px; }
+.mlpicked { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
+.mlnums { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 10px; }
+.mlnums button { height: 64px; border-radius: 14px; background: var(--card2); font-size: 28px; font-weight: 700; }

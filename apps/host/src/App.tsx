@@ -186,8 +186,21 @@ function Final({ state, games, run }: { state: View; games: GameInfo[]; run: (m:
               {teams.map(t => <div key={t.id} className="fj-row"><b style={{ color: t.color }}>{t.name}</b><span className="fj-grow" /><span className="fj-muted">avg per player</span><b>{t.score}</b></div>)}
             </div>
           )}
-          <h2>🏅 Awards</h2>
-          {v.awards.length ? v.awards.map((a: any) => (
+          {v.yearbook && (
+            <>
+              <h2>📒 Yearbook</h2>
+              <div className="tv-yearbook">
+                {v.yearbook.map((y: any) => (
+                  <div key={y.player.id} className="fj-card tv-yb" style={{ borderColor: y.player.color }}>
+                    <div className="fj-row"><Avatar p={y.player} size={52} /><b className="tv-yb-name">{y.player.name}</b></div>
+                    {y.titles.length ? <ul>{y.titles.map((t: string, i: number) => <li key={i}>{t}</li>)}</ul> : <span className="fj-muted">No titles this time</span>}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+          {!(v.yearbook && !v.awards.length) && <h2>🏅 Awards</h2>}
+          {v.yearbook && !v.awards.length ? null : v.awards.length ? v.awards.map((a: any) => (
             <div key={a.title} className="fj-card tv-award">
               <Art k={bible ? 'award.badge.bible' : 'award.badge'} glyph="🏅" width={72} height={72} />
               <div className="fj-col" style={{ gap: 2 }}><b className="tv-award-title">{a.title}</b><span className="fj-muted">{a.desc}</span></div>

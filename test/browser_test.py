@@ -38,6 +38,10 @@ async def phone_bot(page, name, stop):
                 await page.mouse.up(); await asyncio.sleep(1.5)
             elif await page.locator('#gt').count():
                 await page.fill('#gt', random.choice(['cat', 'house', 'tree'])); await page.click('#gs'); await asyncio.sleep(0.8)
+            elif await page.locator('.mlnums [data-n]').count():  # Most Likely To: predict your votes
+                await page.locator('.mlnums [data-n]').nth(random.randrange(await page.locator('.mlnums [data-n]').count())).click()
+            elif await page.locator('[data-w]').count():  # Most Likely To: Who wrote this?
+                await page.locator('[data-w]').first.click()
             elif await page.locator('[data-p]:not([disabled])').count():
                 await page.locator('[data-p]:not([disabled])').first.click()
             elif await page.locator('.tlbtn[data-id]:not(.on)').count():

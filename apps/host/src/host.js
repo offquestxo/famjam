@@ -157,6 +157,14 @@ import { startKart } from './kart3d.ts';
       <div class="big muted" style="max-width:1100px;font-weight:500">${esc(v.blurb || '')}</div>${how ? `<div class="pill" style="font-size:22px;padding:10px 20px">${how}</div>` : ''}</div>`;
   }
 
+  // Most Likely To: the picked player(s) in the spotlight, wearing the prompt's themed accessory.
+  let mlBarsKey = '', mlSpotKey = -1;
+  function spotHtml(players, prompt, accessory) {
+    const acc = accessory ? FJ.accessoryFor(prompt) : null;
+    const url = acc && FJ.slotUrl('accessory.' + acc.name);
+    const hat = acc ? `<span class="ml-acc" data-art="accessory.${esc(acc.name)}">${url ? `<img src="${esc(url)}" alt="">` : esc(acc.glyph)}</span>` : '';
+    return `<div class="ml-spot">${players.map(p => `<div class="ml-star">${hat}${avatar(p, 'xxl')}<div class="ml-name">${esc(p.name)}</div></div>`).join('')}</div>`;
+  }
   const R = {
     unknown(v) { header({}); $main.innerHTML = `<div class="center grow big">Loading…</div>`; },
 
@@ -342,12 +350,43 @@ import { startKart } from './kart3d.ts';
     },
 
     mostlikely(v) {
-      header(v);
-      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '👉 Vote for a player · 🤝 Match the majority to score'); return; }
-      const prompt = `<div class="prompt">${esc(v.prompt)}…</div>`;
-      if (v.phase === 'vote') { $main.innerHTML = `<div class="center grow" style="gap:30px">${prompt}<div class="big muted" style="font-size:26px">Vote on your device</div>${doneChips(v)}</div>`; return; }
-      const max = Math.max(1, ...v.tally.map(t => t.votes));
-      $main.innerHTML = `<div class="split"><div class="center" style="gap:22px">${prompt}<div class="bars">${v.tally.map(t => `<div class="bar ${t.top ? 'top' : ''}">${avatar(t)}<span style="width:150px">${esc(t.name)}${t.top ? ' 👑' : ''}</span><div class="track"><div class="fill" style="width:${t.votes / max * 100}%;background:${esc(t.color)}"></div></div><span style="width:40px">${t.votes}</span></div>`).join('')}</div></div>${boardHtml(v.board)}</div>`;
+      header(v.bonus ? { ...v, round: 0 } : v, v.bonus ? '<span class="pill">⭐ Bonus round</span>' : '');
+      if (v.phase === 'intro') { $main.innerHTML = introHtml(v, '👉 Vote for anyone (even you) · 🔮 Guess how many votes you\'ll get · 🤝 Match the room'); return; }
+      const prompt = `<div class="prompt">${esc(v.prompt)}</div>`;
+      if (v.phase === 'vote') {
+        $main.innerHTML = `<div class="center grow" style="gap:30px">${prompt}<div class="big muted" style="font-size:26px">Vote on your phone, then guess how many votes you'll get</div>${doneChips(v)}</div>`;
+        return;
+      }
+      if (v.phase === 'runoff') {
+        $main.innerHTML = `<div class="center grow" style="gap:26px"><div class="huge" style="color:var(--gold)">It's a tie!</div>${prompt}
+          <div class="ml-among">${v.among.map(p => `<div class="ml-cand">${avatar(p, 'xl')}<b>${esc(p.name)}</b></div>`).join('<span class="ml-vs">or</span>')}</div>
+          <div class="big muted" style="font-size:24px">Runoff: vote again on your phone</div>${doneChips(v)}</div>`;
+        return;
+      }
+      if (v.phase === 'wrote') {
+        $main.innerHTML = `<div class="center grow" style="gap:30px"><div class="huge">✍️ Who wrote this?</div>${prompt}<div class="big muted" style="font-size:26px">One of you wrote it. Vote on your phone!</div>${doneChips(v)}</div>`;
+        return;
+      }
+      if (v.phase === 'wroteReveal') {
+        $main.innerHTML = `<div class="split"><div class="center" style="gap:22px"><div class="big muted">✍️ It was written by…</div>${spotHtml([v.author].filter(Boolean), v.prompt, false)}
+          <div class="big">${v.right.length ? `Spotted by ${v.right.map(p => esc(p.name)).join(', ')}` : 'Nobody guessed it!'}</div>${prompt}</div>${boardHtml(v.board)}</div>`;
+        confetti();
+        return;
+      }
+      // Reveal: counts only (never who voted), bars race up, the winner steps into the spotlight.
+      if (v.phase === 'reveal') {
+        const max = Math.max(1, ...v.tally.map(t => t.votes));
+        const key = `${v.round}`;
+        const animate = mlBarsKey !== key; mlBarsKey = key;
+        $main.innerHTML = `<div class="split"><div class="center" style="gap:22px">${prompt}${v.runoff ? '<div class="pill">Decided by a runoff</div>' : ''}
+          <div class="bars">${v.tally.map((t, i) => `<div class="bar ${t.top ? 'top' : ''}">${avatar(t)}<span style="width:150px">${esc(t.name)}</span><div class="track"><div class="fill" data-w="${t.votes / max * 100}" style="width:${animate ? 0 : t.votes / max * 100}%;background:${esc(t.color)};transition-delay:${i * 90}ms"></div></div><span style="width:40px">${t.votes}</span></div>`).join('')}</div></div>${boardHtml(v.board)}</div>`;
+        if (animate) requestAnimationFrame(() => requestAnimationFrame(() => $main.querySelectorAll('.fill[data-w]').forEach(f => { f.style.width = f.dataset.w + '%'; })));
+        return;
+      }
+      // Defend: the picked player gets 20 seconds in the spotlight (timer in the header).
+      $main.innerHTML = `<div class="center grow" style="gap:22px">${spotHtml(v.top, v.prompt, true)}<div class="prompt" style="font-size:clamp(22px,2.6vw,40px)">${esc(v.prompt)}</div>
+        <div class="huge ml-defend">🎤 Defend yourself!</div></div>`;
+      if (mlSpotKey !== v.round) { mlSpotKey = v.round; confetti(); }
     },
 
     guesstimate(v) {
