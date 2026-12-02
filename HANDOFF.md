@@ -147,11 +147,11 @@ Built in Phase 6b from the decisions below. The owner's full BRAND UPDATE block 
 | Controller | Landscape: steer left, gas + brake right, item slot center (shows held item icon). Buttons + optional tilt steering (https). Multi-touch, slide between buttons |
 | Items | Boost, banana, homing bonk (a silly bonk, never a weapon), shield, oil/ink (ink briefly blurs targets' phone). Phase 8a adds Honk, Bubble, Bumper, Spring, Triple boost and Rocket ride (see Phase 8a decisions below). Reskinned per map (snowball, coconut, etc.; Meadow "acorn bonk", Beach "crab pinch"). Held item visible only on owner's phone. Better items for players at the back |
 | Tracks | 6 themed tracks (e.g. Meadow, Beach, Snow, Candy, Desert, Space) with jumps/ramps, moving obstacles, shortcuts, ice/mud patches |
-| Modes | Race, Battle arena (pop balloons, last kart standing), Coin rush (most coins in 2 min) |
+| Modes | Race, Balloon Pop arena (pop balloons, last kart standing), Coin rush (most coins in 2 min) |
 | Customize | Kart body, driver character, color, stats (speed / handling / acceleration) |
 | Audio | Music per track, engine + item effects, announcer ("Final lap!"), sounds on phones |
 | Phone feedback | Vibrate on hits/items, position + lap, red flash when hit, "incoming" warning |
-| Scoring | Placement points + bonus moments (most hits, best comeback) |
+| Scoring | Placement points + awards for top performers (most hits, most balloons popped, most coins) |
 | Finish | Instant slow-mo replay of the finish, then podium with confetti |
 | Replay | Unlockable karts/characters (per device), track records, end-of-party awards |
 | Demo | `?autopilot=1` makes idle karts drive themselves (for filming) |
@@ -166,10 +166,10 @@ Built in Phase 6b from the decisions below. The owner's full BRAND UPDATE block 
 
 - **Phase 8b decisions (owner approved, built): tracks, modes, customization.**
   - **Tracks (6):** Meadow Loop (new shortcut), Coconut Cove (a crab walks across the road), Frosty Peaks (ice patches: half grip), Candy Lane (rolling gumdrops), Dusty Dunes (sand patches: slower), Star Loop (low gravity, two ramps and a shortcut with a ramp). Track names are DRAFT. CPUs take shortcuts and steer round patches and movers. The host picks the track in Settings, or **Random** (the default).
-  - **Modes** are a host setting on the single PartyKart tile: **Race** (3 laps), **Battle** (round arena per theme with pillars and item boxes; 3 balloons each, an item hit pops one, out at 0; last kart standing wins, otherwise most balloons at 3 minutes) and **Coin rush** (2 minutes on the track; coins respawn; a hit drops 3; most coins wins). Every mode scores by final place with the Race place table (1000, 800, 650 ...). Announcer: announcer_kart_005 "Two balloons left!", 006 "Last kart standing!", 007 "Thirty seconds of coins left!".
+  - **Modes** are a host setting on the single PartyKart tile: **Race** (3 laps), **Balloon Pop** (renamed from Battle by the owner: no fighting words; round arena per theme with pillars and item boxes; 3 balloons each, an item hit pops one, out at 0; last kart standing wins, otherwise most balloons at 3 minutes) and **Coin rush** (2 minutes on the track; coins respawn; a hit drops 3; most coins wins). Every mode scores by final place with the Race place table (1000, 800, 650 ...). Announcer: announcer_kart_005 "Two balloons left!", 006 "Last kart standing!", 007 "Thirty seconds of coins left!".
   - **Garage:** before the start each phone picks a kart body (20 s, or until everyone is ready). 4 bodies with equal stat totals (speed / handling / acceleration): Buggy 3/3/3 and Zippy 2/3/4 open; Drifter 3/4/2 opens after 3 finished races; Rocket 4/2/3 after 1 win. Unlocks live on the phone (localStorage), no accounts. The avatar is the driver; the kart keeps the avatar colour. Art slots `kart.body.<name>` and `kart.body.<n>.card`, `kart.arena.<theme>`, `kart.item.<track>.<item>`.
   - **Records:** the TV keeps the best lap per track (laps 2+, on that TV) and shows a new record on the podium.
-  - **Awards:** Comeback Kart (renamed from Comeback Kid), Balloon Buster (most pops), Coin Collector (most coins).
+  - **Awards:** top performers only: Sharpshooter (most hits), Balloon Buster (most pops), Coin Collector (most coins). Comeback Kart was dropped (owner, Phase 8 review).
   - **Item names:** trap, bonk and ink names for the new tracks are approved (Snow: Ice slick, Snowball bonk, Frost; Candy: Gum blob, Gumdrop bonk, Chocolate splat; Desert: Tumbleweed, Cactus bonk, Sand cloud; Space: Space goo, Meteor bonk, Nebula). DRAFT for the owner: the other item names per track (packages/kart/src/items.ts) and the tuning numbers (ice grip 0.5, sand 0.72, low gravity 1.7×).
   - **Not in Phase 8:** music per track, slow-motion replay, WebRTC.
 
@@ -345,7 +345,7 @@ Launch libraries (~5,000 items; 1,810 Bible items need full owner review):
 6. **Drawing kit** → Doodle Duel, Sketch & Guess, Bible Sketch.
 6b. **Brand update** (owner, after Phase 6; built): Hoot → Ette rename through code, copy, voice IDs and audio slots; flat outlined art style in briefs and placeholders; coral home color and per-game bow-tie colors (packages/ui/src/brand.ts, DRAFT hexes); Etty hook (VoiceHost in packages/ui/src/voice/lines.ts); avatar stand-in swap; no-tracking test for every page we serve. Still to come: anything else in the full BRAND UPDATE block.
 7. **Most Likely To, Guesstimate, Finish the Verse, Who Said It?, Bible Timeline.**
-8. **PartyKart expansion**: 8a kart feel (split cam, rails, bumping, drift, new items; built), 8b: 4 more tracks, Battle arena, Coin rush, kart bodies, unlocks and lap records (built).
+8. **PartyKart expansion**: 8a kart feel (split cam, rails, bumping, drift, new items; built), 8b: 4 more tracks, Balloon Pop arena, Coin rush, kart bodies, unlocks and lap records (built).
 9. **Accounts + Stripe host pass + content admin + Astro site.** Plus Etsy access codes: a code-redeem flow on the host account (no player accounts).
 10. **After launch**: auto 9:16 replay clips, AI-personalized prompts (family games only), camera/mic rounds, Spanish, church mode (50 players), Cast receiver.
 

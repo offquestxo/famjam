@@ -239,7 +239,7 @@ function applySettings(cur: Settings, patch: any): Settings {
   if (oneOf(patch.divineName, ['Jehovah', 'Yahweh'] as const)) n.divineName = patch.divineName;
   const dt = Number(patch.doodleTime);
   if (patch.doodleTime != null && oneOf(dt, [0, 60, 80] as const)) n.doodleTime = dt;
-  if (oneOf(patch.kartMode, ['race', 'battle', 'coins'] as const)) n.kartMode = patch.kartMode;
+  if (oneOf(patch.kartMode, ['race', 'balloon', 'coins'] as const)) n.kartMode = patch.kartMode;
   if (oneOf(patch.kartTrack, ['random', 'meadow', 'beach', 'snow', 'candy', 'desert', 'space'] as const)) n.kartTrack = patch.kartTrack;
   if (patch.packsOff && typeof patch.packsOff === 'object') {
     for (const g of GAMES) {

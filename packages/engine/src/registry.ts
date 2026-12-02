@@ -29,9 +29,8 @@ const A = {
 export const AWARDS: Record<string, AwardDef[]> = {
   'party-kart': [
     { title: 'Sharpshooter', desc: 'Hit the most karts with items', stat: 'hits', best: 'max', atLeast: 1 },
-    // Phase 8b (owner, DRAFT names): one award per mode.
-    { title: 'Comeback Kart', desc: 'Climbed the most places in the race', stat: 'climb', best: 'max', atLeast: 2 },
-    { title: 'Balloon Buster', desc: 'Popped the most balloons in Battle', stat: 'pops', best: 'max', atLeast: 1 },
+    // Phase 8b (owner): awards go to top performers only (Comeback Kart removed).
+    { title: 'Balloon Buster', desc: 'Popped the most balloons in Balloon Pop', stat: 'pops', best: 'max', atLeast: 1 },
     { title: 'Coin Collector', desc: 'Grabbed the most coins in Coin rush', stat: 'coins', best: 'max', atLeast: 1 },
   ],
   'family-trivia': [
@@ -111,7 +110,7 @@ export const BIBLE_CATS: TriviaCat[] = [
 ];
 
 const ENTRIES: Entry[] = [
-  { key: 'party-kart', name: 'PartyKart', emoji: '🏎️', category: 'Family', minPlayers: 1, blurb: 'Your phone is the controller. Race, Battle or Coin rush on six tracks: pick the mode and track in Settings.',
+  { key: 'party-kart', name: 'PartyKart', emoji: '🏎️', category: 'Family', minPlayers: 1, blurb: 'Your phone is the controller. Race, Balloon Pop or Coin rush on six tracks: pick the mode and track in Settings.',
     make: (_c, m) => makeKart({ ...m, laps: 3 }) },
   { key: 'family-trivia', name: 'Family Trivia', emoji: '🧠', category: 'Family', minPlayers: 1, blurb: 'Everyone gets questions for their age: Kids, Teens, and Adults compete fairly.',
     make: (c, m) => has(c.family.trivia.easy) && has(c.family.trivia.medium) && has(c.family.trivia.hard) ? makeTrivia({ ...m, cats: FAMILY_CATS, family: true, content: c.family.trivia }) : null },

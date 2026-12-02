@@ -225,7 +225,7 @@ const SEG = <T extends string | number>({ value, options, onChange }: { value: T
   <div className="fj-seg">{options.map(([v, l]) => <button key={String(v)} className={v === value ? 'on' : ''} onClick={() => onChange(v)}>{l}</button>)}</div>
 );
 // PartyKart (owner, Phase 8b): mode and track, Random by default. Track names are DRAFT.
-const KART_MODE_LABEL: Record<string, string> = { race: '🏁 Race', battle: '🎈 Battle', coins: '🪙 Coin rush' };
+const KART_MODE_LABEL: Record<string, string> = { race: '🏁 Race', balloon: '🎈 Balloon Pop', coins: '🪙 Coin rush' };
 const KART_TRACK_LABEL: Record<string, string> = { random: '🎲 Random', meadow: '🌼 Meadow Loop', beach: '🏝️ Coconut Cove', snow: '❄️ Frosty Peaks', candy: '🍭 Candy Lane', desert: '🌵 Dusty Dunes', space: '🪐 Star Loop' };
 const KIND_LABEL: Record<string, string> = { fact: '📌 Family fact', joke: '😂 Inside joke', word: '✏️ Drawing word', prompt: '💬 Prompt' };
 
