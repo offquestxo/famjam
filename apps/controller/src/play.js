@@ -107,7 +107,7 @@ import { BODIES, unlockedBodies } from '@famjam/kart';
     quiz(v) {
       if (v.phase === 'intro') return screen(msg('🧠', esc(v.title), 'Get ready…'));
       if (v.phase === 'question') {
-        if (v.chosen != null) return screen(msg(FJ.SHAPES[v.chosen], 'Locked in!', 'Fingers crossed…'), timerRow(v));
+        if (v.chosen != null) return screen(msg(FJ.SHAPES[v.chosen], 'Locked in!', 'Here\'s hoping…'), timerRow(v));
         screen(`${v.label ? `<span class="pill" style="align-self:flex-start">${esc(v.label)} question</span>` : ''}<h2>${esc(v.q)}</h2>
           <div class="pans">${v.options.map((o, i) => `<button class="ans c${i}" data-ans="${i}"><span class="shape">${FJ.SHAPES[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`, timerRow(v));
         $app.querySelectorAll('[data-ans]').forEach(b => b.onclick = () => { vib(30); act({ t: 'answer', choice: +b.dataset.ans }); });
@@ -148,7 +148,7 @@ import { BODIES, unlockedBodies } from '@famjam/kart';
       if (v.waiting) return screen(msg('⏳', 'Next question is yours', 'Watch the TV for this one.'));
       if (v.phase === 'question') {
         if (v.sitOut) return screen(msg('🤫', 'That one is yours!', 'Sit back and watch your family guess.'), qLine);
-        if (v.chosen != null) return screen(msg(FJ.SHAPES[v.chosen], 'Locked in!', v.armed ? `${POWER[v.armed].icon} ${POWER[v.armed].name} on` : v.final ? `On the line: ${v.stake}` : 'Fingers crossed…'), qLine);
+        if (v.chosen != null) return screen(msg(FJ.SHAPES[v.chosen], 'Locked in!', v.armed ? `${POWER[v.armed].icon} ${POWER[v.armed].name} on` : v.final ? `On the line: ${v.stake}` : 'Here\'s hoping…'), qLine);
         const media = (v.img ? `<div class="qmedia">${FJ.artHtml(v.img, 'Picture')}</div>` : '') + (v.snd ? `<button class="btn ghost" id="replay">🔊 Play the sound</button>` : '');
         const badge = v.final ? `<span class="pill">🎯 On the line: ${v.stake}</span>` : v.penalty ? `<span class="pill" style="background:rgba(239,68,68,.35)">Round 3: wrong answers -100</span>` : '';
         const opt = (o, i) => v.hidden.includes(i) ? ''
@@ -523,7 +523,7 @@ import { BODIES, unlockedBodies } from '@famjam/kart';
             <div class="pans">${v.books.map((b, i) => `<button class="ans c${i}" data-book="${i}"><span>${esc(b)}</span></button>`).join('')}</div>`, timerRow(v),
             () => $app.querySelectorAll('[data-book]').forEach(b => b.onclick = () => { vib(30); act({ t: 'book', choice: +b.dataset.book }); }));
         }
-        if (v.answered) return screen(msg('📜', 'Locked in!', v.kind === 'confidence' ? `On the line: ${v.stake}` : 'Fingers crossed…'), timerRow(v));
+        if (v.answered) return screen(msg('📜', 'Locked in!', v.kind === 'confidence' ? `On the line: ${v.stake}` : 'Here\'s hoping…'), timerRow(v));
         if (v.tiles) {
           // Tap the words in order; tap a placed word to take it back.
           const placed = (vtiles[v.round + '|' + v.step] = vtiles[v.round + '|' + v.step] || []);
@@ -578,7 +578,7 @@ import { BODIES, unlockedBodies } from '@famjam/kart';
             <div class="pans">${v.whom.map((w, i) => `<button class="ans c${i}" data-whom="${i}"><span>${esc(w)}</span></button>`).join('')}</div>`, timerRow(v),
             () => $app.querySelectorAll('[data-whom]').forEach(b => b.onclick = () => { vib(30); act({ t: 'whom', choice: +b.dataset.whom }); }));
         }
-        if (v.answered) return screen(msg('🗣️', 'Locked in!', v.armed ? `${POWER[v.armed].icon} ${POWER[v.armed].name} on` : v.final ? `On the line: ${v.stake}` : 'Fingers crossed…'), timerRow(v));
+        if (v.answered) return screen(msg('🗣️', 'Locked in!', v.armed ? `${POWER[v.armed].icon} ${POWER[v.armed].name} on` : v.final ? `On the line: ${v.stake}` : 'Here\'s hoping…'), timerRow(v));
         const quotes = v.mode === 'quote' || v.mode === 'odd';
         const ask = {
           who: () => `<h2 class="vtext">${q(v.prompt)}</h2><div class="muted">Who said it?</div>`,

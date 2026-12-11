@@ -33,7 +33,7 @@ for (const x of quotes) {
 }
 
 const sets = LIBRARY.bibleTimeline;
-out.push(`## Bible Timeline sets (${sets.length})`, '', 'Events are listed in the order players must put them. Players never see dates. Book order follows the usual Protestant order.', '');
+out.push(`## Bible Timeline sets (${sets.length})`, '', 'Events are listed in the order players must put them. Players never see dates. Book order follows the usual 66-book order.', '');
 for (const x of sets) {
   const s = x.payload;
   out.push(`### ${++n}. ${s.title} · ${KIND[s.kind]} · ${PACK[x.pack] || x.pack}`);
