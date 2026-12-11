@@ -39,13 +39,14 @@ export function App() {
   const screen = state?.state === 'game' ? 'game' : 'shell';
   useEffect(() => { document.body.dataset.screen = screen; }, [screen]);
   useEffect(() => { FJ.store.set('tab', tab); }, [tab]);
+  // Sunny Studio (owner, Phase 9): the page root carries the mode; the tokens in theme.css follow it.
+  useEffect(() => { document.body.dataset.mode = tab === 'Bible' ? 'bible' : 'family'; }, [tab]);
 
-  const theme = !state ? 'light'
-    : state.state === 'final' ? (state.view.category === 'Bible' ? 'bible' : 'stage')
-    : tab === 'Bible' ? 'bible' : 'light';
+  const theme = state?.state === 'final' ? (state.view.category === 'Bible' ? 'bible' : 'stage') : 'sunny';
 
   return (
     <>
+      {screen === 'shell' && theme === 'sunny' && <div className="ss-bg" aria-hidden="true"><i className="ss-bg-family" /><i className="ss-bg-bible" /></div>}
       {screen === 'shell' && (
         <div className="fj tv" data-theme={theme}>
           {!state ? <div className="tv-loading"><Ette pose="think" caption="Setting up the room…" /></div>
@@ -82,7 +83,7 @@ function Lobby({ state, games, tab, setTab, run, openSettings }: { state: View; 
   return (
     <div className="tv-lobby">
       <header className="tv-top">
-        <Art k="logo" height={64} width={192} label="FamJam" />
+        <div className="tv-brand"><Art k="logo.badge" width={64} height={64} label="Good Company & Ette" /><span>Good Company &amp; Ette</span></div>
         <span className="fj-grow" />
         <button className="fj-btn" id="open-settings" onClick={openSettings}>⚙️ Settings</button>
         <MuteButton />
@@ -225,7 +226,7 @@ const SEG = <T extends string | number>({ value, options, onChange }: { value: T
   <div className="fj-seg">{options.map(([v, l]) => <button key={String(v)} className={v === value ? 'on' : ''} onClick={() => onChange(v)}>{l}</button>)}</div>
 );
 // PartyKart (owner, Phase 8b): mode and track, Random by default. Track names are DRAFT.
-const KART_MODE_LABEL: Record<string, string> = { race: '🏁 Race', battle: '🎈 Battle', coins: '🪙 Coin rush' };
+const KART_MODE_LABEL: Record<string, string> = { race: '🏁 Race', balloon: '🎈 Balloon Pop', coins: '🪙 Coin rush' };
 const KART_TRACK_LABEL: Record<string, string> = { random: '🎲 Random', meadow: '🌼 Meadow Loop', beach: '🏝️ Coconut Cove', snow: '❄️ Frosty Peaks', candy: '🍭 Candy Lane', desert: '🌵 Dusty Dunes', space: '🪐 Star Loop' };
 const KIND_LABEL: Record<string, string> = { fact: '📌 Family fact', joke: '😂 Inside joke', word: '✏️ Drawing word', prompt: '💬 Prompt' };
 

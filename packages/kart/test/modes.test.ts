@@ -1,7 +1,7 @@
-// Phase 8b: new tracks, surfaces, obstacles, shortcuts, kart bodies, Coin rush and Battle.
+// Phase 8b: new tracks, surfaces, obstacles, shortcuts, kart bodies, Coin rush and Balloon Pop.
 import { describe, expect, it } from 'vitest';
 import {
-  BODIES, STAT_TOTAL, BATTLE_T, BALLOONS, COIN_T, TRACK_IDS, ITEM_KINDS, ITEM_SKINS, arenaStandings, arenaStep, bodyStats, createArena, createRace,
+  BODIES, STAT_TOTAL, POP_T, BALLOONS, COIN_T, TRACK_IDS, ITEM_KINDS, ITEM_SKINS, arenaStandings, arenaStep, bodyStats, createArena, createRace,
   getTrack, moverD, runArenaToEnd, setInput, standings, step, unlockedBodies, type ArenaEvent, type RaceEvent, type RaceState,
 } from '../src/index.ts';
 
@@ -133,18 +133,18 @@ describe('Coin rush', () => {
   });
 });
 
-describe('Battle', () => {
-  it('3 balloons each; a CPU battle ends with the last kart standing or at 3 minutes', () => {
+describe('Balloon Pop', () => {
+  it('3 balloons each; a CPU Balloon Pop game ends with the last kart standing or at 3 minutes', () => {
     const st = createArena({ theme: 'meadow', racers: [], cpuFill: 6, seed: 5 });
     expect(st.karts.every(k => k.balloons === BALLOONS)).toBe(true);
     const ev: ArenaEvent[] = [];
-    for (let i = 0; i < 60 * (BATTLE_T + 10) && st.phase !== 'done'; i++) { arenaStep(st); ev.push(...drain(st)); }
+    for (let i = 0; i < 60 * (POP_T + 10) && st.phase !== 'done'; i++) { arenaStep(st); ev.push(...drain(st)); }
     expect(st.phase).toBe('done');
     expect(ev.filter(e => e.t === 'pop').length).toBeGreaterThan(5);
     expect(ev.some(e => e.t === 'firstPop')).toBe(true);
     const alive = st.karts.filter(k => k.out === null);
     if (alive.length === 1) expect(ev.some(e => e.t === 'lastStanding')).toBe(true);
-    else expect(st.t).toBeGreaterThanOrEqual(BATTLE_T);
+    else expect(st.t).toBeGreaterThanOrEqual(POP_T);
     const order = arenaStandings(st);
     expect(order[0].out).toBeNull();
     // Karts that are out are ordered by who lasted longest.

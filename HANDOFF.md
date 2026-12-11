@@ -137,6 +137,12 @@ Built in Phase 6b from the decisions below. The owner's full BRAND UPDATE block 
 - **Avatars (done in Phase 6 prep):** 16 animal friends, flat cartoon, one signature color each; files art/avatars/avatar.01.png to avatar.16.png. In order: Bramble 🐻 #E5484D, Pip 🐧 #2563EB, Maple 🦊 #FF8A3D, Clover 🐰 #2FA84F, Biscuit 🐶 #FFC53D, Juno 🦒 #14B8A6, Hazel 🐨 #9B5DE5, Rivet 🦝 #64748B, Sunny 🦁 #9BD93F, Poppy 🐘 #FFB38A, Wally 🐢 #4F46E5, Tempo 🐱 #C2255C, Bao 🐼 #6EE7B7, Marina 🦦 #38BDF8, Hazelnut 🦔 #8B5E3C, Flora 🦩 #F06EAA (packages/engine/src/constants.ts). The avatar's color is the player's color everywhere (picker ring, TV lobby, leaderboards, kart body and name tag). The picker shows each avatar's name as a label; players still type their own first name. Avatars aren't one per player: two players can pick the same animal and share its color (owner, Phase 6). Profiles are in the owner's FamJam Avatars doc.
 - **Landing page:** no tracking pixels and no analytics that track people.
 
+- **Phase 9 decisions (owner): V1 polish, built so far.**
+  - **Name:** the app is **Good Company & Ette** in everything players see (was FamJam, the working name); the short form **Good Company** only where space is tight (the in-game footer). Code and package names stay famjam. Brand notes: docs/GCE brand-guide.md. Logo: `assets/logo_badge.png` in a pill at the lobby's top left; the horizontal lockup `assets/logo_lockup_h.png` (still to come) goes on the landing page and phone join screen.
+  - **Game tiles:** the owner's tile_<game>.png files live in `assets/tiles/` under their own names (slot mapping in SLOT_FILES, packages/ui/src/art/manifest.ts); untouched originals in `assets/_originals/`. `npm run art:strip-checker` removes a baked-in checkerboard (edge flood fill, outline as the wall) and snaps near-solid/near-clear alpha; it lists possible checkerboard pockets inside an outline to check by eye and never removes them. `npm run test:art` (part of `npm test`) fails if a tile's corners aren't transparent. Bible Trivia uses tile_whowrote.png, which is still the old Who Said It? picture.
+  - **Sunny Studio lobby:** Family and Bible modes from `<body data-mode>` (the tabs set it); tokens in packages/ui/src/theme.css for the phone to reuse later. Flat cartoon: 3px #111111 outlines, 18-22 px radius, 6px 6px 0 #111111 shadows, no gradients on cards; tile art on a solid picture well. Family: cream page with three flat corner circles, white cards, coral accent. Bible: parchment with two-tone sunrise rays and two olive hills (light only: no figures, crosses, halos, stained glass or symbols), #FFF8E6 cards, gold accent #9A6A12 (owner: darkened from #C98A1E for contrast; white on it is 4.73:1). Background fades over 400 ms (off under reduced motion).
+  - **Awards:** PartyKart's Sharpshooter is now Precision Expert. Family Trivia keeps Comeback Kid.
+
 ## 5. PartyKart
 
 | Area | Spec |
@@ -147,11 +153,11 @@ Built in Phase 6b from the decisions below. The owner's full BRAND UPDATE block 
 | Controller | Landscape: steer left, gas + brake right, item slot center (shows held item icon). Buttons + optional tilt steering (https). Multi-touch, slide between buttons |
 | Items | Boost, banana, homing bonk (a silly bonk, never a weapon), shield, oil/ink (ink briefly blurs targets' phone). Phase 8a adds Honk, Bubble, Bumper, Spring, Triple boost and Rocket ride (see Phase 8a decisions below). Reskinned per map (snowball, coconut, etc.; Meadow "acorn bonk", Beach "crab pinch"). Held item visible only on owner's phone. Better items for players at the back |
 | Tracks | 6 themed tracks (e.g. Meadow, Beach, Snow, Candy, Desert, Space) with jumps/ramps, moving obstacles, shortcuts, ice/mud patches |
-| Modes | Race, Battle arena (pop balloons, last kart standing), Coin rush (most coins in 2 min) |
+| Modes | Race, Balloon Pop arena (pop balloons, last kart standing), Coin rush (most coins in 2 min) |
 | Customize | Kart body, driver character, color, stats (speed / handling / acceleration) |
 | Audio | Music per track, engine + item effects, announcer ("Final lap!"), sounds on phones |
 | Phone feedback | Vibrate on hits/items, position + lap, red flash when hit, "incoming" warning |
-| Scoring | Placement points + bonus moments (most hits, best comeback) |
+| Scoring | Placement points + awards for top performers (most hits, most balloons popped, most coins) |
 | Finish | Instant slow-mo replay of the finish, then podium with confetti |
 | Replay | Unlockable karts/characters (per device), track records, end-of-party awards |
 | Demo | `?autopilot=1` makes idle karts drive themselves (for filming) |
@@ -166,10 +172,10 @@ Built in Phase 6b from the decisions below. The owner's full BRAND UPDATE block 
 
 - **Phase 8b decisions (owner approved, built): tracks, modes, customization.**
   - **Tracks (6):** Meadow Loop (new shortcut), Coconut Cove (a crab walks across the road), Frosty Peaks (ice patches: half grip), Candy Lane (rolling gumdrops), Dusty Dunes (sand patches: slower), Star Loop (low gravity, two ramps and a shortcut with a ramp). Track names are DRAFT. CPUs take shortcuts and steer round patches and movers. The host picks the track in Settings, or **Random** (the default).
-  - **Modes** are a host setting on the single PartyKart tile: **Race** (3 laps), **Battle** (round arena per theme with pillars and item boxes; 3 balloons each, an item hit pops one, out at 0; last kart standing wins, otherwise most balloons at 3 minutes) and **Coin rush** (2 minutes on the track; coins respawn; a hit drops 3; most coins wins). Every mode scores by final place with the Race place table (1000, 800, 650 ...). Announcer: announcer_kart_005 "Two balloons left!", 006 "Last kart standing!", 007 "Thirty seconds of coins left!".
+  - **Modes** are a host setting on the single PartyKart tile: **Race** (3 laps), **Balloon Pop** (renamed from Battle by the owner: no fighting words; round arena per theme with pillars and item boxes; 3 balloons each, an item hit pops one, out at 0; last kart standing wins, otherwise most balloons at 3 minutes) and **Coin rush** (2 minutes on the track; coins respawn; a hit drops 3; most coins wins). Every mode scores by final place with the Race place table (1000, 800, 650 ...). Announcer: announcer_kart_005 "Two balloons left!", 006 "Last kart standing!", 007 "Thirty seconds of coins left!".
   - **Garage:** before the start each phone picks a kart body (20 s, or until everyone is ready). 4 bodies with equal stat totals (speed / handling / acceleration): Buggy 3/3/3 and Zippy 2/3/4 open; Drifter 3/4/2 opens after 3 finished races; Rocket 4/2/3 after 1 win. Unlocks live on the phone (localStorage), no accounts. The avatar is the driver; the kart keeps the avatar colour. Art slots `kart.body.<name>` and `kart.body.<n>.card`, `kart.arena.<theme>`, `kart.item.<track>.<item>`.
   - **Records:** the TV keeps the best lap per track (laps 2+, on that TV) and shows a new record on the podium.
-  - **Awards:** Comeback Kart (renamed from Comeback Kid), Balloon Buster (most pops), Coin Collector (most coins).
+  - **Awards:** top performers only: Precision Expert (most hits; renamed from Sharpshooter by the owner), Balloon Buster (most pops), Coin Collector (most coins). Comeback Kart was dropped (owner, Phase 8 review).
   - **Item names:** trap, bonk and ink names for the new tracks are approved (Snow: Ice slick, Snowball bonk, Frost; Candy: Gum blob, Gumdrop bonk, Chocolate splat; Desert: Tumbleweed, Cactus bonk, Sand cloud; Space: Space goo, Meteor bonk, Nebula). DRAFT for the owner: the other item names per track (packages/kart/src/items.ts) and the tuning numbers (ice grip 0.5, sand 0.72, low gravity 1.7×).
   - **Not in Phase 8:** music per track, slow-motion replay, WebRTC.
 
@@ -247,7 +253,7 @@ Built in Phase 6b from the decisions below. The owner's full BRAND UPDATE block 
 
 ## 7. Bible games
 
-All: joyful and respectful tone, parchment/gold theme, 66-book Protestant canon, **only owner-approved content ships**. Use modern wording for words that read as curses today ("donkey", not "ass"). References on reveals. Soft background music for now (audio themes come later).
+All: joyful and respectful tone, parchment/gold theme, 66-book canon (Genesis to Revelation), **only owner-approved content ships**. Use modern wording for words that read as curses today ("donkey", not "ass"). References on reveals. Soft background music for now (audio themes come later).
 
 ### Bible Trivia
 - Same engine and rules as Family Trivia (10 Qs, 30 s, age groups, power-ups, Confidence Round, Ette).
@@ -304,7 +310,7 @@ All: joyful and respectful tone, parchment/gold theme, 66-book Protestant canon,
 - Cards fly onto a scroll in true order showing each player's guess; references; Ette narrates; a big-picture timeline grows across rounds.
 - 60 sets, team mode, book packs.
 - Awards: Chronicler, Bold Believer, Swift Scribe.
-- **Phase 7e decisions (owner approved, built):** rounds 1 within one story, 2 one person's life, 3 across the whole Bible, 4 order of books, 5 within one story, 6 Grand Timeline. Everyone orders cards from the same set: Kids 3, Teens 4, Adults 5 (Grand Timeline: Kids 4, Teens 6, Adults 8), spread evenly through the set, always its first and last event; cards never arrive already in order. Scoring: 1000 shared across the neighbouring pairs (a pair scores when its first card really came first), plus up to +500 for speed on a perfect order. Lock it in (button next to "Submit order"): +500 for a perfect order, −500 otherwise, ×2 in the Grand Timeline (so is everything else); a loss never takes a score below 0; no betting words anywhere. Phone: drag cards onto the timeline or tap them in order (tap a placed card to take it back, Clear starts over). TV reveal: the cards fly onto a scroll in the true order with references, each player's order with ✓/✗ between neighbours and their Lock it in result. Ette reads the order on the reveal only when a Kids player is in the room (voice rows `<set id>/order` in VOICE_LINES.csv); otherwise it shows on screen only. The big-picture strip of 8 eras grows with every round's events (order-of-books rounds add nothing). Card art slot bible.timeline.<content-id>.<n> (emoji stand-in until art). Packs: Old Testament, New Testament, Whole Bible. Bow tie: spark yellow #F5BF12. DRAFT for the owner: 26 sample sets (packages/content/src/sample/timeline.ts: their events, order, references and era tags; book order follows the usual Protestant order), and Ette lines ETTEB-021 to ETTEB-025.
+- **Phase 7e decisions (owner approved, built):** rounds 1 within one story, 2 one person's life, 3 across the whole Bible, 4 order of books, 5 within one story, 6 Grand Timeline. Everyone orders cards from the same set: Kids 3, Teens 4, Adults 5 (Grand Timeline: Kids 4, Teens 6, Adults 8), spread evenly through the set, always its first and last event; cards never arrive already in order. Scoring: 1000 shared across the neighbouring pairs (a pair scores when its first card really came first), plus up to +500 for speed on a perfect order. Lock it in (button next to "Submit order"): +500 for a perfect order, −500 otherwise, ×2 in the Grand Timeline (so is everything else); a loss never takes a score below 0; no betting words anywhere. Phone: drag cards onto the timeline or tap them in order (tap a placed card to take it back, Clear starts over). TV reveal: the cards fly onto a scroll in the true order with references, each player's order with ✓/✗ between neighbours and their Lock it in result. Ette reads the order on the reveal only when a Kids player is in the room (voice rows `<set id>/order` in VOICE_LINES.csv); otherwise it shows on screen only. The big-picture strip of 8 eras grows with every round's events (order-of-books rounds add nothing). Card art slot bible.timeline.<content-id>.<n> (emoji stand-in until art). Packs: Old Testament, New Testament, Whole Bible. Bow tie: spark yellow #F5BF12. DRAFT for the owner: 26 sample sets (packages/content/src/sample/timeline.ts: their events, order, references and era tags; book order follows the usual 66-book order), and Ette lines ETTEB-021 to ETTEB-025.
 
 ---
 
@@ -345,9 +351,10 @@ Launch libraries (~5,000 items; 1,810 Bible items need full owner review):
 6. **Drawing kit** → Doodle Duel, Sketch & Guess, Bible Sketch.
 6b. **Brand update** (owner, after Phase 6; built): Hoot → Ette rename through code, copy, voice IDs and audio slots; flat outlined art style in briefs and placeholders; coral home color and per-game bow-tie colors (packages/ui/src/brand.ts, DRAFT hexes); Etty hook (VoiceHost in packages/ui/src/voice/lines.ts); avatar stand-in swap; no-tracking test for every page we serve. Still to come: anything else in the full BRAND UPDATE block.
 7. **Most Likely To, Guesstimate, Finish the Verse, Who Said It?, Bible Timeline.**
-8. **PartyKart expansion**: 8a kart feel (split cam, rails, bumping, drift, new items; built), 8b: 4 more tracks, Battle arena, Coin rush, kart bodies, unlocks and lap records (built).
-9. **Accounts + Stripe host pass + content admin + Astro site.** Plus Etsy access codes: a code-redeem flow on the host account (no player accounts).
-10. **After launch**: auto 9:16 replay clips, AI-personalized prompts (family games only), camera/mic rounds, Spanish, church mode (50 players), Cast receiver.
+8. **PartyKart expansion**: 8a kart feel (split cam, rails, bumping, drift, new items; built), 8b: 4 more tracks, Balloon Pop arena, Coin rush, kart bodies, unlocks and lap records (built).
+9. **V1 polish** (owner, after Phase 8): the owner's art, audio and soundtracks go in; no new features. Started: game tiles, logo badge, Sunny Studio lobby, Good Company & Ette name.
+10. **Accounts + Stripe host pass + content admin + Astro site.** Plus Etsy access codes: a code-redeem flow on the host account (no player accounts).
+11. **After launch**: auto 9:16 replay clips, AI-personalized prompts (family games only), camera/mic rounds, Spanish, church mode (50 players), Cast receiver.
 
 In parallel: Bible review sheet batches; asset manifest for the owner's art.
 

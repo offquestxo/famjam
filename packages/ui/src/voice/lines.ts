@@ -40,7 +40,7 @@ export const BIBLE_GAMES = new Set(['bible-trivia', 'finish-verse', 'who-said-it
 // Line IDs are fixed once given: a recorded take is named by its ID. New lines get the next free
 // number at the end of their list; never renumber or reuse one. Most Likely To has no host voice.
 const ETTE_FAMILY: HostLine[] = [
-  { id: 'ETTE-001', key: 'lobby.empty', text: 'Welcome to FamJam! Grab your phone and scan the code to join.', when: 'TV lobby, nobody has joined yet', was: 'owl_lobby_001' },
+  { id: 'ETTE-001', key: 'lobby.empty', text: 'Welcome to Good Company & Ette! Grab your phone and scan the code to join.', when: 'TV lobby, nobody has joined yet', was: 'owl_lobby_001' },
   { id: 'ETTE-002', key: 'lobby.joined', text: 'We\'ve got players! Pick a game when you\'re ready.', when: 'TV lobby, first player joins', was: 'owl_lobby_002' },
   { id: 'ETTE-003', key: 'intro.party-kart', text: 'Let\'s play PartyKart!', when: 'PartyKart intro', was: 'owl_intro_party-kart_001' },
   { id: 'ETTE-004', key: 'intro.family-trivia', text: 'Let\'s play Family Trivia!', when: 'Family Trivia intro', was: 'owl_intro_family-trivia_001' },
@@ -117,8 +117,8 @@ export const ANNOUNCER_LINES: HostLine[] = [
   { id: 'announcer_kart_003', key: 'kart.win', text: 'And we have a winner!', when: 'PartyKart: first kart crosses the line' },
   { id: 'announcer_kart_004', key: 'kart.over', text: 'Race over! Great driving, everyone.', when: 'PartyKart: results' },
   // Phase 8b (owner approved, stand-in voice until recorded).
-  { id: 'announcer_kart_005', key: 'kart.balloons', text: 'Two balloons left!', when: 'PartyKart Battle: the first balloon pops' },
-  { id: 'announcer_kart_006', key: 'kart.lastStanding', text: 'Last kart standing!', when: 'PartyKart Battle: one kart left' },
+  { id: 'announcer_kart_005', key: 'kart.balloons', text: 'Two balloons left!', when: 'PartyKart Balloon Pop: the first balloon pops' },
+  { id: 'announcer_kart_006', key: 'kart.lastStanding', text: 'Last kart standing!', when: 'PartyKart Balloon Pop: one kart left' },
   { id: 'announcer_kart_007', key: 'kart.coins30', text: 'Thirty seconds of coins left!', when: 'PartyKart Coin rush: 30 seconds to go' },
 ];
 

@@ -109,7 +109,7 @@ body[data-screen='shell'] #legacy { display: none; }
 .k3-pane span { position: absolute; bottom: 96px; height: fit-content; font: 700 18px 'Fredoka Variable', Fredoka, sans-serif; color: #fff; background: rgba(16, 12, 34, .72); padding: 4px 14px; border-radius: 999px; }
 .k3-lap { background: rgba(16, 12, 34, .96); }
 
-/* PartyKart garage, Battle and records (Phase 8b) */
+/* PartyKart garage, Balloon Pop and records (Phase 8b) */
 .garage { display: flex; flex-direction: column; gap: 18px; padding: 10px 24px; max-width: 1100px; margin: 0 auto; width: 100%; }
 .garage-mode { display: flex; align-items: center; gap: 18px; background: var(--glass); border-radius: 24px; padding: 16px 24px; }
 .garage-mode h2 { margin: 0; font-size: 40px; }
@@ -127,3 +127,15 @@ body[data-screen='shell'] #legacy { display: none; }
 .k3-stand .row.out { opacity: .5; }
 .k3-tag.out { opacity: .45; }
 .k3-tag.out::after { content: ' 👻'; }
+
+/* Sunny Studio lobby (owner, Phase 9). Tokens in packages/ui/src/theme.css. */
+.tv[data-theme='sunny'] .tv-brand { display: inline-flex; align-items: center; gap: 12px; padding: 6px 24px 6px 6px; background: var(--ss-card);
+  border: var(--ss-border) solid var(--ss-outline); border-radius: var(--ss-radius); box-shadow: var(--ss-shadow); font-size: 30px; font-weight: 700; color: var(--ss-ink); }
+.tv[data-theme='sunny'] .tv-brand .fj-art, .tv[data-theme='sunny'] .tv-brand .fj-ph { width: 64px; height: 64px; flex: none; }
+.tv[data-theme='sunny'] .tv-code { color: var(--ss-accent); text-shadow: 4px 4px 0 var(--ss-outline); }
+.tv[data-theme='sunny'] .tv-qr { border: var(--ss-border) solid var(--ss-outline); }
+.tv[data-theme='sunny'] .tv-game { border: var(--ss-border) solid var(--ss-outline); border-radius: var(--ss-radius); box-shadow: var(--ss-shadow); background: var(--ss-card); }
+.tv[data-theme='sunny'] .tv-game:hover, .tv[data-theme='sunny'] .tv-game:focus-visible { outline: none; transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--ss-outline); }
+/* The tile art sits on a solid picture well, so the cleaned transparent PNGs blend in. */
+.tv[data-theme='sunny'] .tv-game-art { background: var(--ss-well); border-radius: var(--ss-radius-sm); padding: 8px; }
+.tv[data-theme='sunny'] .tv-game-name { color: var(--ss-ink); }

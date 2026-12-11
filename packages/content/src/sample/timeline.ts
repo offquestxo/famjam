@@ -6,12 +6,12 @@
 // The emoji stands in for the card art (slot bible.timeline.<content-id>.<n>, n from 1).
 //
 // kind: story (within one story), life (one person's life), bible (across the whole Bible),
-// books (order of books, Protestant order as printed in ASV, WEB and KJV), grand (8 events, the finale).
+// books (order of books, the usual 66-book order as printed in ASV, WEB and KJV), grand (8 events, the finale).
 // Packs: old-testament, new-testament, whole-bible.
 
 export const ERAS = [
   ['creation', 'Beginnings'], ['patriarchs', 'Abraham’s family'], ['exodus', 'Out of Egypt'], ['judges', 'Judges'],
-  ['kings', 'Kings'], ['exile', 'Exile & return'], ['jesus', 'Jesus'], ['church', 'Early church'],
+  ['kings', 'Kings'], ['exile', 'Exile & return'], ['jesus', 'Jesus'], ['church', 'First Christians'],
 ] as const;
 export type Era = typeof ERAS[number][0];
 export type TimelineKind = 'story' | 'life' | 'bible' | 'books' | 'grand';

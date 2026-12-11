@@ -20,7 +20,8 @@ export const trivia = {
   ],
   medium: [
     { q: 'Which disciple betrayed Jesus?', a: 'Judas Iscariot', w: ['Peter', 'Thomas', 'John'] },
-    { q: 'How many books are in the Protestant Bible?', a: '66', w: ['72', '39', '27'] },
+    // DRAFT (owner, Phase 9): replaces the 'Protestant Bible' question. Awaiting owner approval.
+    { q: 'How many books are in the Bible?', a: '66', w: ['39', '27', '50'], ref: 'Genesis to Revelation: 39 books in the Hebrew Scriptures and 27 in the Christian Greek Scriptures' },
     { q: 'What was the apostle Paul\'s name before his conversion?', a: 'Saul', w: ['Simon', 'Silas', 'Stephen'] },
     { q: 'In which river was Jesus baptized?', a: 'Jordan', w: ['Nile', 'Euphrates', 'Tigris'] },
     { q: 'Who was the mother of the prophet Samuel?', a: 'Hannah', w: ['Rachel', 'Leah', 'Miriam'] },

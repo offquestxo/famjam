@@ -1,4 +1,4 @@
-// PartyKart's look, shared by the race (kart3d.ts) and Battle (battle3d.ts): colours per track
+// PartyKart's look, shared by the race (kart3d.ts) and Balloon Pop (balloon3d.ts): colours per track
 // theme, the stand-in kart bodies and the placeholder scenery. Owner art replaces these through slots
 // (kart.body.<n>, kart.track.<id>, kart.arena.<id>); the stand-ins only have to read clearly on a TV.
 import * as T from 'three';

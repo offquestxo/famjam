@@ -1,4 +1,4 @@
-// PartyKart Battle (owner approved, Phase 8b). Free roam in a round arena: every kart starts with
+// PartyKart Balloon Pop (owner approved, Phase 8b). Free roam in a round arena: every kart starts with
 // 3 balloons and an item hit pops one. The last balloon out means watching from the stands; the last
 // kart standing wins, or after 3 minutes the most balloons left. One arena per track theme, same layout.
 // Pure and deterministic like the race: no clock, no Math.random, no I/O. The TV steps it at 60 Hz.
@@ -7,11 +7,11 @@ import type { ItemKind } from './items.ts';
 import { bodyOf, bodyStats } from './bodies.ts';
 import { COUNTDOWN, DT, VMAX, type Input, type RacerIn } from './race.ts';
 
-export const ARENA_R = 56, BALLOONS = 3, BATTLE_T = 180;
+export const ARENA_R = 56, BALLOONS = 3, POP_T = 180;
 /** Pillars (x, z, radius) and item boxes (x, z): the same layout in every theme. */
 export const PILLARS: [number, number, number][] = [[0, 0, 7], [26, 26, 4], [-26, 26, 4], [26, -26, 4], [-26, -26, 4]];
 export const ARENA_BOXES: [number, number][] = [[0, 18], [0, -18], [18, 0], [-18, 0], [38, 0], [-38, 0], [0, 38], [0, -38]];
-/** Items in Battle: the ones that work without a road. */
+/** Items in Balloon Pop: the ones that work without a road. */
 export const ARENA_ITEMS: ItemKind[] = ['boost', 'banana', 'bonk', 'shield', 'honk', 'bumper'];
 const ACC = 17, BRAKE = 22, TURN = 2.4, STEER_RATE = 7, KART_R = 1.5;
 const SPIN_T = 1.2, INVULN_T = 2, SHIELD_T = 8, BOOST_T = 1.3, BOOST_X = 1.45, ROLL_T = 1, BOX_RESPAWN = 3;
@@ -49,7 +49,7 @@ export type ArenaEvent =
 
 export interface ArenaState {
   theme: TrackId; autopilot: boolean;
-  t: number; phase: 'countdown' | 'battle' | 'done';
+  t: number; phase: 'countdown' | 'play' | 'done';
   karts: ArenaKart[]; traps: ArenaTrap[]; bonks: ArenaBonk[]; boxes: number[];
   seed: number; nextId: number; popped: boolean; events: ArenaEvent[];
 }
@@ -118,7 +118,7 @@ export function arenaStep(st: ArenaState, dt = DT) {
   st.t += dt;
   if (st.phase === 'countdown') {
     if (st.t < 0) return;
-    st.phase = 'battle'; st.events.push({ t: 'go' });
+    st.phase = 'play'; st.events.push({ t: 'go' });
     if (prevT < 0) dt = st.t;
   }
   for (const k of st.karts) drive(st, k, dt);
@@ -127,9 +127,9 @@ export function arenaStep(st: ArenaState, dt = DT) {
   bonks(st, dt);
   boxes(st, dt);
   arenaStandings(st).forEach((k, i) => { k.place = i + 1; });
-  if (prevT < BATTLE_T - 30 && st.t >= BATTLE_T - 30) st.events.push({ t: 'timeLeft', s: 30 });
+  if (prevT < POP_T - 30 && st.t >= POP_T - 30) st.events.push({ t: 'timeLeft', s: 30 });
   const alive = st.karts.filter(k => k.out === null);
-  if ((st.karts.length > 1 && alive.length <= 1) || st.t >= BATTLE_T) {
+  if ((st.karts.length > 1 && alive.length <= 1) || st.t >= POP_T) {
     st.phase = 'done';
     if (alive.length === 1) st.events.push({ t: 'lastStanding', id: alive[0].id });
     st.events.push({ t: 'end' });
@@ -154,7 +154,7 @@ function drive(st: ArenaState, k: ArenaKart, dt: number) {
   }
   const auto = k.cpu || (st.autopilot && st.t - k.lastInput > 2);
   const inp = auto ? cpu(st, k) : k.input;
-  if (st.phase !== 'battle') return;
+  if (st.phase !== 'play') return;
   if (k.item && (auto ? cpuWantsUse(st, k) : inp.use > k.usedSeq)) useItem(st, k);
   if (!k.cpu) k.usedSeq = Math.max(k.usedSeq, k.input.use);
   // Side-shove on a double tap.
@@ -322,7 +322,7 @@ function boxes(st: ArenaState, dt: number) {
 
 // ---------- CPU drivers ----------
 function cpu(st: ArenaState, k: ArenaKart): Input {
-  if (st.phase !== 'battle') return noInput();
+  if (st.phase !== 'play') return noInput();
   if (st.t >= k.think) {
     k.think = st.t + 0.4 + rand(st) * 0.4;
     // No item: the nearest box that is there. An item: the nearest kart still in.

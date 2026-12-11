@@ -1,4 +1,4 @@
-"""PartyKart Phase 8b: every track in a race, then Battle and Coin rush, with one phone.
+"""PartyKart Phase 8b: every track in a race, then Balloon Pop and Coin rush, with one phone.
 
 Sets the mode and track through the host settings, goes through the garage, lets the
 karts drive themselves (?autopilot=1) and takes a TV screenshot of each. Checks the
@@ -57,21 +57,21 @@ async def main():
             await host.screenshot(path=f'{OUT}/kart_track_{key}.png')
             await end()
 
-        # Battle: balloons on the TV standings and the phone strip.
-        await play('Battle', 'Candy Lane', 12)
+        # Balloon Pop: balloons on the TV standings and the phone strip.
+        await play('Balloon Pop', 'Candy Lane', 12)
         stand = await host.inner_text('.k3-stand')
-        check('Battle: TV standings show balloons', '🎈' in stand, stand[:80])
-        check('Battle: TV timer counts down', ':' in await host.inner_text('.k3-lap'))
-        check('Battle: phone shows balloons', '🎈' in await ph.inner_text('.kp-place'))
-        await host.screenshot(path=f'{OUT}/kart_battle.png'); await ph.screenshot(path=f'{OUT}/kart_phone_battle.png')
+        check('Balloon Pop: TV standings show balloons', '🎈' in stand, stand[:80])
+        check('Balloon Pop: TV timer counts down', ':' in await host.inner_text('.k3-lap'))
+        check('Balloon Pop: phone shows balloons', '🎈' in await ph.inner_text('.kp-place'))
+        await host.screenshot(path=f'{OUT}/kart_balloon.png'); await ph.screenshot(path=f'{OUT}/kart_phone_balloon.png')
         # Make it end: everyone but one is out.
         await host.evaluate("(() => { const ks = FJ.race.state.karts; ks.slice(1).forEach(k => { k.balloons = 1; k.invuln = 0; k.shield = 0; FJ.race.state.traps.push({ id: 900 + ks.indexOf(k), kind: 'banana', x: k.x, z: k.z, owner: ks[0].id, age: 5 }); }); })()")
         await asyncio.sleep(3)
-        check('Battle: last kart standing ends it', await host.locator('.k3-results.show').count() == 1)
-        await host.screenshot(path=f'{OUT}/kart_battle_results.png')
+        check('Balloon Pop: last kart standing ends it', await host.locator('.k3-results.show').count() == 1)
+        await host.screenshot(path=f'{OUT}/kart_balloon_results.png')
         await host.wait_for_selector('.tv-podium', timeout=15000)
         said = [x['id'] for x in await host.evaluate('FJ.etteLog')]
-        check('Battle: announcer lines 005 and 006', 'announcer_kart_005' in said and 'announcer_kart_006' in said, said[-6:])
+        check('Balloon Pop: announcer lines 005 and 006', 'announcer_kart_005' in said and 'announcer_kart_006' in said, said[-6:])
         await host.evaluate("FJ.socket.emit('control', { t: 'lobby' })"); await asyncio.sleep(1)
 
         # Coin rush: coins on the TV and the phone; 30 seconds left announced.

@@ -1,4 +1,4 @@
-// @famjam/kart: PartyKart (race, Coin rush and Battle) as pure TypeScript (no Three.js, no DOM).
+// @famjam/kart: PartyKart (race, Coin rush and Balloon Pop) as pure TypeScript (no Three.js, no DOM).
 // The TV runs it and draws it; phones use the track outlines for their mini-map.
 export * from './track.ts';
 export * from './items.ts';

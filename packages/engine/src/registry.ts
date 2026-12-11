@@ -28,10 +28,9 @@ const A = {
 };
 export const AWARDS: Record<string, AwardDef[]> = {
   'party-kart': [
-    { title: 'Sharpshooter', desc: 'Hit the most karts with items', stat: 'hits', best: 'max', atLeast: 1 },
-    // Phase 8b (owner, DRAFT names): one award per mode.
-    { title: 'Comeback Kart', desc: 'Climbed the most places in the race', stat: 'climb', best: 'max', atLeast: 2 },
-    { title: 'Balloon Buster', desc: 'Popped the most balloons in Battle', stat: 'pops', best: 'max', atLeast: 1 },
+    { title: 'Precision Expert', desc: 'Hit the most karts with items', stat: 'hits', best: 'max', atLeast: 1 },
+    // Phase 8b (owner): awards go to top performers only (Comeback Kart removed).
+    { title: 'Balloon Buster', desc: 'Popped the most balloons in Balloon Pop', stat: 'pops', best: 'max', atLeast: 1 },
     { title: 'Coin Collector', desc: 'Grabbed the most coins in Coin rush', stat: 'coins', best: 'max', atLeast: 1 },
   ],
   'family-trivia': [
@@ -111,7 +110,7 @@ export const BIBLE_CATS: TriviaCat[] = [
 ];
 
 const ENTRIES: Entry[] = [
-  { key: 'party-kart', name: 'PartyKart', emoji: '🏎️', category: 'Family', minPlayers: 1, blurb: 'Your phone is the controller. Race, Battle or Coin rush on six tracks: pick the mode and track in Settings.',
+  { key: 'party-kart', name: 'PartyKart', emoji: '🏎️', category: 'Family', minPlayers: 1, blurb: 'Your phone is the controller. Race, Balloon Pop or Coin rush on six tracks: pick the mode and track in Settings.',
     make: (_c, m) => makeKart({ ...m, laps: 3 }) },
   { key: 'family-trivia', name: 'Family Trivia', emoji: '🧠', category: 'Family', minPlayers: 1, blurb: 'Everyone gets questions for their age: Kids, Teens, and Adults compete fairly.',
     make: (c, m) => has(c.family.trivia.easy) && has(c.family.trivia.medium) && has(c.family.trivia.hard) ? makeTrivia({ ...m, cats: FAMILY_CATS, family: true, content: c.family.trivia }) : null },
@@ -125,7 +124,7 @@ const ENTRIES: Entry[] = [
     make: (c, m) => has(c.family.mostLikely) ? makeMostLikely({ ...m, rounds: 10, content: c.family.mostLikely }) : null },
   { key: 'guesstimate', name: 'Guesstimate', emoji: '🔢', category: 'Family', minPlayers: 1, blurb: 'Nobody knows the exact number. Closest guess wins!',
     make: (c, m) => has(c.family.guesstimate) ? makeGuesstimate({ ...m, content: c.family.guesstimate, roomQs: c.lobbyNumbers }) : null },
-  { key: 'bible-trivia', name: 'Bible Trivia', emoji: '📖', category: 'Bible', minPlayers: 1, blurb: 'Bible questions matched to each player\'s age, from Sunday school to scholar.',
+  { key: 'bible-trivia', name: 'Bible Trivia', emoji: '📖', category: 'Bible', minPlayers: 1, blurb: 'Bible questions matched to each player\'s age. From first-time readers to lifelong students of the Bible.', // DRAFT intro (owner, Phase 9): awaiting owner approval
     make: (c, m) => has(c.bible.trivia.easy) && has(c.bible.trivia.medium) && has(c.bible.trivia.hard) ? makeTrivia({ ...m, cats: BIBLE_CATS, content: c.bible.trivia, memory: c.bible.memory }) : null },
   { key: 'finish-verse', name: 'Finish the Verse', emoji: '📜', category: 'Bible', minPlayers: 1, blurb: 'We start the verse, you finish it. Pick the ending, put the words in order, or name the book.',
     make: (c, m) => has(c.bible.verses.easy) || has(c.bible.verses.medium) || has(c.bible.verses.hard) ? makeVerse({ ...m, content: c.bible.verses }) : null },

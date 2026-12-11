@@ -96,7 +96,7 @@ export async function botsSuite(s: Server): Promise<string[]> {
       await until(() => Object.keys(got).length === 3, 2000);
       const relayOk = got.Ann?.item === 'banana' && got.Ben?.item === 'shot' && got.Cal?.item === null && got.Ann?.ev?.[0] === 'hit' && got.Cal?.map?.length === 3 && !('me' in (got.Ann || {}));
       if (relayOk) seen.kartRelay = 1; else report.push('FAIL party-kart relay: ' + JSON.stringify(got).slice(0, 200));
-      tv.send('hostact', { t: 'kartDone', order: ['cpu-1', ...bots.map(b => b.p.c.pid).reverse()], stats: { [bots[0].p.c.pid]: { hits: 2, climb: 3 } } });
+      tv.send('hostact', { t: 'kartDone', order: ['cpu-1', ...bots.map(b => b.p.c.pid).reverse()], stats: { [bots[0].p.c.pid]: { hits: 2 } } });
     }
     await until(() => tv.view.view.type === 'final', 60000, 50);
     if (tv.view.view.type !== 'final') {

@@ -3,7 +3,7 @@
 // ~10 Hz private state back to each racer's phone (hostfast → kart), and scores the
 // finish order. Players who join mid-race watch, then race in the next one.
 //
-// Phase 8b (owner approved): the host picks the mode (Race, Battle or Coin rush) and the track
+// Phase 8b (owner approved): the host picks the mode (Race, Balloon Pop or Coin rush) and the track
 // (or Random, the default) in Settings. Before the start, phones pick a kart body in the garage
 // (up to GARAGE_MS, or until everyone is ready). Every mode scores by final place with the Race
 // place table (in Coin rush, 1st is the most coins: 1000).
@@ -24,7 +24,7 @@ export const MAX_RACERS = 8;
 export const GARAGE_MS = 20000;
 export const KART_MODES: Record<KartMode, { name: string; emoji: string; blurb: string }> = {
   race: { name: 'Race', emoji: '🏁', blurb: '3 laps. First to the flag wins!' },
-  battle: { name: 'Battle', emoji: '🎈', blurb: '3 balloons each. An item hit pops one. Last kart standing wins!' },
+  balloon: { name: 'Balloon Pop', emoji: '🎈', blurb: '3 balloons each. An item hit pops one. Last kart standing wins!' },
   coins: { name: 'Coin rush', emoji: '🪙', blurb: '2 minutes. Grab the most coins. A hit drops 3!' },
 };
 
@@ -34,7 +34,7 @@ export function makeKart(cfg: KartCfg): GameEngine<S> {
   return {
     init(api) {
       const set = api.settings;
-      const mode: KartMode = set.kartMode === 'battle' || set.kartMode === 'coins' ? set.kartMode : 'race';
+      const mode: KartMode = set.kartMode === 'balloon' || set.kartMode === 'coins' ? set.kartMode : 'race';
       const pick = TRACK_IDS[Math.floor(api.rng() * TRACK_IDS.length)];
       return {
         phase: 'garage', endsAt: 0, duration: 0, mode,
@@ -100,8 +100,7 @@ export function makeKart(cfg: KartCfg): GameEngine<S> {
             const st = msg.stats && typeof msg.stats === 'object' ? msg.stats[id as string] : null;
             if (st) {
               if (num(st.hits) > 0) api.stat(id as string, 'hits', Math.floor(num(st.hits)));
-              if (s.mode === 'race' && num(st.climb) > 0) api.stat(id as string, 'climb', Math.floor(num(st.climb)), 'max');
-              if (s.mode === 'battle' && num(st.pops) > 0) api.stat(id as string, 'pops', Math.floor(num(st.pops)));
+              if (s.mode === 'balloon' && num(st.pops) > 0) api.stat(id as string, 'pops', Math.floor(num(st.pops)));
               if (s.mode === 'coins' && num(st.coins) > 0) api.stat(id as string, 'coins', Math.floor(num(st.coins)));
             }
           });

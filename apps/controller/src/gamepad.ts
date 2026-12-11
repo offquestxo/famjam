@@ -24,14 +24,14 @@ import { artUrl } from '@famjam/ui/react';
 import { guardZoom, unstickZoom } from './zoomguard.ts';
 import { inkOn } from '@famjam/engine/constants';
 
-export interface KartView { raceId: string; track: TrackId; laps: number; color: string; emoji?: string; name?: string; mode?: 'race' | 'battle' | 'coins' }
+export interface KartView { raceId: string; track: TrackId; laps: number; color: string; emoji?: string; name?: string; mode?: 'race' | 'balloon' | 'coins' }
 export interface KartTick {
   place: number; n: number; lap: number; laps: number; item: ItemKind | null; roll: boolean; shield: boolean; ink: boolean; done: boolean;
   ev: string[]; phase: 'countdown' | 'race' | 'done'; go: number; map: [string, number, number, string][];
   /** Phase 8a: uses left (Triple boost), drift spark level (0.5 starting, 1 blue, 2 orange), shove cooling down, Rocket ride on. */
   charges?: number; drift?: number; shoveCd?: boolean; rocket?: boolean;
-  /** Phase 8b: Battle balloons and out; Coin rush coins; seconds left; the game is over (final place). */
-  mode?: 'race' | 'battle' | 'coins'; balloons?: number; out?: boolean; coins?: number; left?: number; final?: boolean;
+  /** Phase 8b: Balloon Pop balloons and out; Coin rush coins; seconds left; the game is over (final place). */
+  mode?: 'race' | 'balloon' | 'coins'; balloons?: number; out?: boolean; coins?: number; left?: number; final?: boolean;
 }
 
 // Unlocks (owner, Phase 8b): kept on this phone only, no accounts. Body 3 after 3 finished races,
@@ -66,7 +66,7 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
   const tr = getTrack(v.track);
   root.innerHTML = `<div class="kp" style="--me:${v.color};--me-ink:${inkOn(v.color)}">
     <div class="kp-top">
-      <div class="kp-place"><b>–</b><span>${v.mode === 'battle' ? '🎈 <i>3</i> · <u>3:00</u>' : v.mode === 'coins' ? '🪙 <i>0</i> · <u>2:00</u>' : `Lap <i>1</i>/${v.laps}`}</span></div>
+      <div class="kp-place"><b>–</b><span>${v.mode === 'balloon' ? '🎈 <i>3</i> · <u>3:00</u>' : v.mode === 'coins' ? '🪙 <i>0</i> · <u>2:00</u>' : `Lap <i>1</i>/${v.laps}`}</span></div>
       <canvas class="kp-map" aria-label="Mini-map"></canvas>
       <div class="kp-opts">
         <button class="kp-opt" data-opt="auto" aria-pressed="false">Auto-gas</button>
@@ -262,9 +262,9 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
   const unguard = guardZoom(stuck => { fixBtn.hidden = !stuck; placeFix(); });
 
   // ---------- state from the TV ----------
-  const battle = v.mode === 'battle';
+  const pop = v.mode === 'balloon';
   const pts = outline(tr, 120), scPts = tr.sc ? outline(tr.sc, 40) : null;
-  const bb = battle ? { minX: -58, maxX: 58, minZ: -58, maxZ: 58 } : bounds(tr);
+  const bb = pop ? { minX: -58, maxX: 58, minZ: -58, maxZ: 58 } : bounds(tr);
   function drawMap(m: KartTick['map'] | null) {
     const dpr = Math.min(2, devicePixelRatio || 1), w = map.clientWidth, h = map.clientHeight;
     if (!w || !h) return;
@@ -273,7 +273,7 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
     const sx = bb.maxX - bb.minX, sz = bb.maxZ - bb.minZ, k = Math.min((w - 16) / sx, (h - 12) / sz);
     const ox = (w - sx * k) / 2 - bb.minX * k, oz = (h - sz * k) / 2 - bb.minZ * k;
     c.lineJoin = 'round';
-    if (battle) {
+    if (pop) {
       // The arena: a ring.
       c.beginPath(); c.arc(ox, oz, 56 * k, 0, Math.PI * 2); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.stroke();
     } else {
@@ -311,11 +311,11 @@ export function startGamepad(root: HTMLElement, v: KartView, socket: Socket, meI
   const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
   function onTick(t: KartTick) {
     placeEl.textContent = t.place ? `${ord(t.place)}/${t.n}` : '–';
-    if (t.mode === 'battle') { lapEl.textContent = String(t.balloons ?? 0); pad.classList.toggle('out', !!t.out); }
+    if (t.mode === 'balloon') { lapEl.textContent = String(t.balloons ?? 0); pad.classList.toggle('out', !!t.out); }
     else if (t.mode === 'coins') lapEl.textContent = String(t.coins ?? 0);
     else lapEl.textContent = String(t.lap);
     if (leftEl && t.left != null) leftEl.textContent = clock(t.left);
-    // Unlocks: a race counts at its finish line; Battle and Coin rush when the game ends.
+    // Unlocks: a race counts at its finish line; Balloon Pop and Coin rush when the game ends.
     const over = t.mode === 'race' || !t.mode ? t.ev.includes('finish') : !!t.final;
     if (over && !recorded && t.place) {
       recorded = true;

@@ -1,22 +1,22 @@
-// PartyKart Battle on the TV (owner approved, Phase 8b): runs the arena sim (@famjam/kart arena.ts) at
+// PartyKart Balloon Pop on the TV (owner approved, Phase 8b): runs the arena sim (@famjam/kart arena.ts) at
 // 60 Hz and draws it with one camera that always fits the whole arena. Three balloons float over each
 // kart; a kart that is out fades to a ghost and watches. Phones get the same ~10 Hz private relay as a race.
 // Art: kart.arena.{theme} (glb) replaces the placeholder walls and pillars; kart.body.<n> the kart bodies.
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
-  ARENA_BOXES, ARENA_R, BATTLE_T, DT, PILLARS, arenaStandings, arenaStep, createArena, getTrack, setArenaInput,
+  ARENA_BOXES, ARENA_R, POP_T, DT, PILLARS, arenaStandings, arenaStep, createArena, getTrack, setArenaInput,
   type ArenaEvent, type ArenaKart, type ArenaState, type Input, type TrackId,
 } from '@famjam/kart';
 import { artUrl } from '@famjam/ui/react';
 import { THEMES, placeholderBody, scenery } from './kartlook.ts';
 import type { KartCallbacks, KartRacer } from './kart3d.ts';
 
-export interface BattleOpts { id: string; racers: KartRacer[]; theme: TrackId; seed: number; sfx?: (k: string) => void; autopilot?: boolean }
+export interface BalloonPopOpts { id: string; racers: KartRacer[]; theme: TrackId; seed: number; sfx?: (k: string) => void; autopilot?: boolean }
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const ARENA_NAME: Record<TrackId, string> = { meadow: 'Meadow Arena', beach: 'Cove Arena', snow: 'Frosty Arena', candy: 'Candy Arena', desert: 'Dune Arena', space: 'Star Arena' };
 
-export function startBattle(el: HTMLElement, o: BattleOpts, cb: KartCallbacks) {
+export function startBalloonPop(el: HTMLElement, o: BalloonPopOpts, cb: KartCallbacks) {
   const sfx = o.sfx || (() => {});
   const st: ArenaState = createArena({ theme: o.theme, racers: o.racers, seed: o.seed, autopilot: o.autopilot });
   const th = THEMES[o.theme];
@@ -24,9 +24,9 @@ export function startBattle(el: HTMLElement, o: BattleOpts, cb: KartCallbacks) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   void getTrack;
 
-  el.innerHTML = `<div class="k3 k3-battle"><div class="k3-stage"></div><div class="k3-tags"></div>
+  el.innerHTML = `<div class="k3 k3-pop"><div class="k3-stage"></div><div class="k3-tags"></div>
     <div class="k3-chip k3-stand"></div>
-    <div class="k3-chip k3-title"><b>${esc(ARENA_NAME[o.theme])}</b><span>🎈 Battle</span></div>
+    <div class="k3-chip k3-title"><b>${esc(ARENA_NAME[o.theme])}</b><span>🎈 Balloon Pop</span></div>
     <div class="k3-chip k3-lap">⏱️ <b class="g">3:00</b></div>
     <div class="k3-count"></div><div class="k3-banner"></div><div class="k3-results"></div></div>`;
   const $ = (c: string) => el.querySelector(c) as HTMLElement;
@@ -165,7 +165,7 @@ export function startBattle(el: HTMLElement, o: BattleOpts, cb: KartCallbacks) {
   const balloonsHtml = (k: ArenaKart) => k.out !== null ? '👻 out' : '🎈'.repeat(k.balloons);
   function drawStandings() {
     standEl.innerHTML = arenaStandings(st).map((k, i) => `<div class="row${i === 0 ? ' lead' : ''}${k.out !== null ? ' out' : ''}"><span>${i + 1}</span><i style="background:${k.color}"></i>${esc(k.name)}${k.cpu ? '<small>CPU</small>' : ''}<em>${balloonsHtml(k)}</em></div>`).join('');
-    const left = Math.max(0, Math.ceil(BATTLE_T - Math.max(0, st.t)));
+    const left = Math.max(0, Math.ceil(POP_T - Math.max(0, st.t)));
     timeEl.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   }
   const v3 = new T.Vector3();
@@ -182,15 +182,15 @@ export function startBattle(el: HTMLElement, o: BattleOpts, cb: KartCallbacks) {
   const note = (id: string, e: string) => { if (!human.has(id)) return; const l = pending.get(id) || []; l.push(e); pending.set(id, l); };
   function relay() {
     const me: Record<string, unknown> = {}, n = st.karts.length;
-    const left = Math.max(0, Math.ceil(BATTLE_T - Math.max(0, st.t)));
+    const left = Math.max(0, Math.ceil(POP_T - Math.max(0, st.t)));
     for (const k of st.karts) {
       if (!human.has(k.id)) continue;
-      me[k.id] = { mode: 'battle', place: k.place, n, item: k.item, roll: k.roll > 0, shield: k.shield > 0, ink: false, balloons: k.balloons, out: k.out !== null,
+      me[k.id] = { mode: 'balloon', place: k.place, n, item: k.item, roll: k.roll > 0, shield: k.shield > 0, ink: false, balloons: k.balloons, out: k.out !== null,
         done: st.phase === 'done' || k.out !== null, final: st.phase === 'done', ev: pending.get(k.id) || [], charges: k.item ? 1 : 0, drift: 0, shoveCd: k.shoveCd > 0, rocket: false, left };
     }
     pending.clear();
     const map = st.karts.filter(k => k.out === null).map(k => [k.id, Math.round(k.x), Math.round(k.z), k.color]);
-    cb.tick({ t: 'tick', phase: st.phase === 'battle' ? 'race' : st.phase, go: st.t, me, map, arena: ARENA_R });
+    cb.tick({ t: 'tick', phase: st.phase === 'play' ? 'race' : st.phase, go: st.t, me, map, arena: ARENA_R });
   }
   const say = (id: string) => (window as any).FJ?.announce?.(id);
   const posOf = (id: string) => st.karts.find(k => k.id === id);
@@ -223,7 +223,7 @@ export function startBattle(el: HTMLElement, o: BattleOpts, cb: KartCallbacks) {
     if (finished) return; finished = true;
     say('announcer_kart_004');
     const order = arenaStandings(st);
-    resultsEl.innerHTML = `<div class="k3-card"><h2>🎈 Battle</h2>${order.map((k, i) => `<div class="row${i === 0 ? ' lead' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><i style="background:${k.color}"></i>${esc(k.name)}${k.cpu ? '<small>CPU</small>' : ''}<em>${balloonsHtml(k)} · ${k.pops} popped</em></div>`).join('')}</div>`;
+    resultsEl.innerHTML = `<div class="k3-card"><h2>🎈 Balloon Pop</h2>${order.map((k, i) => `<div class="row${i === 0 ? ' lead' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1}</span><i style="background:${k.color}"></i>${esc(k.name)}${k.cpu ? '<small>CPU</small>' : ''}<em>${balloonsHtml(k)} · ${k.pops} popped</em></div>`).join('')}</div>`;
     resultsEl.classList.add('show');
     relay();
     const stats: Record<string, { hits: number; pops: number }> = {}, names: Record<string, string> = {};
@@ -269,7 +269,7 @@ export function startBattle(el: HTMLElement, o: BattleOpts, cb: KartCallbacks) {
   return {
     id: o.id,
     input(pid: string, s: Partial<Input>) { if (s && typeof s === 'object') setArenaInput(st, pid, s); },
-    setCam() { /* one camera in Battle */ },
+    setCam() { /* one camera in Balloon Pop */ },
     state: st,
     stop() {
       stopped = true; cancelAnimationFrame(raf); clearTimeout(doneTimer); ro.disconnect();

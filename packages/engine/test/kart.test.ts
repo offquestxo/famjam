@@ -25,10 +25,10 @@ describe('PartyKart settings and garage', () => {
     expect(['meadow', 'beach', 'snow', 'candy', 'desert', 'space']).toContain(hv(sim).track);
   });
   it('the host picks the mode and the track; nonsense is ignored', () => {
-    const { sim } = setup({ kartMode: 'battle', kartTrack: 'snow' });
+    const { sim } = setup({ kartMode: 'balloon', kartTrack: 'snow' });
     sim.send({ t: 'control', now: sim.now, by: { role: 'host' }, msg: { t: 'settings', patch: { kartMode: 'drag', kartTrack: 'moon' } } });
     sim.start('party-kart');
-    expect([hv(sim).mode, hv(sim).modeName, hv(sim).track]).toEqual(['battle', 'Battle', 'snow']);
+    expect([hv(sim).mode, hv(sim).modeName, hv(sim).track]).toEqual(['balloon', 'Balloon Pop', 'snow']);
   });
   it('garage: phones pick a body; the race starts when everyone is ready', () => {
     const { sim, bots } = setup();
@@ -65,15 +65,15 @@ describe('PartyKart scoring and awards', () => {
     return { sim, ids };
   };
   it('places score with the Race table in every mode (CPUs take places too)', () => {
-    for (const mode of ['race', 'battle', 'coins']) {
+    for (const mode of ['race', 'balloon', 'coins']) {
       const { sim, ids } = play(mode, () => ({}));
       const score = (id: string) => sim.state.players.find(p => p.id === id)!.score;
       expect([score(ids[2]), score(ids[0]), score(ids[1])]).toEqual([PLACE_POINTS[0], PLACE_POINTS[2], PLACE_POINTS[3]]);
     }
   });
   const awards = (sim: Sim) => (sim.state.final?.awards || []).map((a: any) => [a.title, a.player.name]);
-  it('Battle: Balloon Buster', () => {
-    const { sim } = play('battle', ids => ({ [ids[0]]: { pops: 4, hits: 4 }, [ids[1]]: { pops: 1 } }));
+  it('Balloon Pop: Balloon Buster', () => {
+    const { sim } = play('balloon', ids => ({ [ids[0]]: { pops: 4, hits: 4 }, [ids[1]]: { pops: 1 } }));
     expect(awards(sim)).toContainEqual(['Balloon Buster', 'Ann']);
     expect(awards(sim).map(a => a[0])).not.toContain('Coin Collector');
   });
@@ -81,8 +81,8 @@ describe('PartyKart scoring and awards', () => {
     const { sim } = play('coins', ids => ({ [ids[1]]: { coins: 30 }, [ids[2]]: { coins: 12 } }));
     expect(awards(sim)).toContainEqual(['Coin Collector', 'Ben']);
   });
-  it('Race: Comeback Kart (was Comeback Kid)', () => {
+  it('Race: no Comeback Kart (awards go to top performers only)', () => {
     const { sim } = play('race', ids => ({ [ids[1]]: { climb: 4 } }));
-    expect(awards(sim)).toContainEqual(['Comeback Kart', 'Ben']);
+    expect(awards(sim).map(a => a[0])).not.toContain('Comeback Kart');
   });
 });

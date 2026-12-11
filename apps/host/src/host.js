@@ -2,7 +2,7 @@
 // The React shell (src/App.tsx) owns the lobby, settings and final screens and shows
 // this one only while a game is running.
 import { startKart } from './kart3d.ts';
-import { startBattle } from './battle3d.ts';
+import { startBalloonPop } from './balloon3d.ts';
 import { BODIES, TRACK_DEFS } from '@famjam/kart';
 
 (function () {
@@ -150,7 +150,8 @@ import { BODIES, TRACK_DEFS } from '@famjam/kart';
 
   function renderFooter(v) {
     const inGame = state.state === 'game';
-    $footer.innerHTML = `<span class="logo">Fam<b>Jam</b></span>
+    // Short form of the name (owner: "Good Company & Ette" in full, "Good Company" where space is tight).
+    $footer.innerHTML = `<span class="logo">Good <b>Company</b></span>
       <span class="muted">Join at <b style="color:#fff">${esc(location.host)}/play</b> · code</span><span class="code">${esc(state.code)}</span>
       <span class="pill">👥 ${state.players.filter(p => p.connected).length}</span><span class="grow"></span>
       ${inGame ? `<button class="btn ghost" data-act="next">Skip ▶</button><button class="btn ghost" data-act="end">End game</button>` : ''}
@@ -587,7 +588,7 @@ import { BODIES, TRACK_DEFS } from '@famjam/kart';
       if (v.phase === 'garage') {
         if (race) { race.stop(); race = null; }
         header(v);
-        const trackName = v.mode === 'battle' ? `${TRACK_DEFS[v.track].name} arena` : TRACK_DEFS[v.track].name;
+        const trackName = v.mode === 'balloon' ? `${TRACK_DEFS[v.track].name} arena` : TRACK_DEFS[v.track].name;
         const rows = v.racers.map(r => {
           const b = BODIES.find(x => x.id === r.body) || BODIES[0];
           return `<div class="garage-row${r.ready ? ' ready' : ''}" data-pid="${esc(r.id)}">${avatar(r)}<b>${esc(r.name)}</b>
@@ -604,8 +605,8 @@ import { BODIES, TRACK_DEFS } from '@famjam/kart';
       const opts = { id: v.raceId, racers: v.racers, laps: v.laps, track: v.track, seed: v.seed, sfx: FJ.sfx, mode: v.mode,
         autopilot: new URLSearchParams(location.search).has('autopilot') };
       const cbs = { tick: m => socket.emit('hostfast', m), done: r => socket.emit('hostact', { t: 'kartDone', ...r }) };
-      race = v.mode === 'battle'
-        ? startBattle($main.querySelector('.kartstage'), { ...opts, theme: v.track }, cbs)
+      race = v.mode === 'balloon'
+        ? startBalloonPop($main.querySelector('.kartstage'), { ...opts, theme: v.track }, cbs)
         : startKart($main.querySelector('.kartstage'), opts, cbs);
       FJ.race = race; // read by test/kart_test.py
     },

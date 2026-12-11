@@ -1,4 +1,5 @@
-/* FamJam themes (HANDOFF.md section 4). Set data-theme on a .fj element:
+/* Good Company & Ette themes (HANDOFF.md section 4). Set data-theme on a .fj element:
+     sunny  – the lobby (owner, Phase 9: Sunny Studio, Family or Bible mode from body[data-mode]; see the end of this file)
      light  – family layout C: soft lavender ground, white cards (menus, lobby, phones)
      stage  – family layout A: deep purple stage, glossy cards (in-game TV moments)
      bible  – parchment and gold; Lora italic for scripture
@@ -112,3 +113,65 @@
 /* ---------- Modal ---------- */
 .fj-modal { position: fixed; inset: 0; z-index: 40; background: rgba(20, 12, 40, .45); display: flex; align-items: center; justify-content: center; padding: 24px; }
 .fj-modal > .fj-card { width: min(1100px, 100%); max-height: 100%; overflow: auto; }
+
+/* ---------- Sunny Studio (owner, Phase 9): the lobby look, in two modes ----------
+   The page root says which mode: <body data-mode="family|bible"> (the TV's Family / Bible tabs set it).
+   Flat cartoon to match Ette: thick #111111 outlines, hard offset shadows, no gradients on cards.
+   Every Sunny Studio colour is a token here, so the phone controller can reuse them later. */
+:root {
+  --ss-outline: #111111; --ss-border: 3px; --ss-radius: 20px; --ss-radius-sm: 14px;
+  --ss-shadow: 6px 6px 0 #111111; --ss-shadow-sm: 4px 4px 0 #111111;
+  --ss-fade: 400ms;
+  /* Family page: cream, three big flat circles peeking in from the corners (hard edges, no blur). */
+  --ss-family-page: #FFF3DC; --ss-family-sun: #F5BF12; --ss-family-belly: #F9AC5E; --ss-family-soft: #FFE3A8;
+  /* Bible page: warm parchment, two-tone sunrise rays from just above the top centre, two olive hills.
+     Light only: no figures, crosses, halos, stained glass or symbols in the sky. */
+  --ss-bible-page: #F4E4BE; --ss-bible-ray-1: #F8ECCD; --ss-bible-ray-2: #F1DFB2; --ss-bible-hill-front: #A9A45A; --ss-bible-hill-back: #8E8F46;
+}
+body, body[data-mode='family'] {
+  --ss-page: var(--ss-family-page); --ss-card: #FFFFFF; --ss-well: #FFF3DC;
+  --ss-accent: #F4533F; --ss-accent-ink: #FFFFFF; --ss-ink: #111111; --ss-ink-soft: #4A4036;
+}
+body[data-mode='bible'] {
+  --ss-page: var(--ss-bible-page); --ss-card: #FFF8E6; --ss-well: #F6E7C4;
+  --ss-accent: #9A6A12; --ss-accent-ink: #FFFFFF; --ss-ink: #3A2A14; --ss-ink-soft: #5E4A2C;
+}
+/* The page backdrop: both modes are drawn, and the Bible one fades in over the Family one. */
+.ss-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--ss-family-page); }
+.ss-bg > i { position: absolute; inset: 0; }
+.ss-bg-family {
+  background:
+    radial-gradient(circle at 104% -6%, var(--ss-family-sun) 0 23vmax, transparent calc(23vmax + 1px)),
+    radial-gradient(circle at -5% 106%, var(--ss-family-belly) 0 19vmax, transparent calc(19vmax + 1px)),
+    radial-gradient(circle at 56% 118%, var(--ss-family-soft) 0 17vmax, transparent calc(17vmax + 1px)),
+    var(--ss-family-page);
+}
+.ss-bg-bible {
+  opacity: 0; transition: opacity var(--ss-fade) ease;
+  background:
+    radial-gradient(62% 20% at 26% 104%, var(--ss-bible-hill-front) 0 99.4%, transparent 100%),
+    radial-gradient(72% 27% at 80% 108%, var(--ss-bible-hill-back) 0 99.4%, transparent 100%),
+    repeating-conic-gradient(from 90deg at 50% -12%, var(--ss-bible-ray-1) 0deg 7.5deg, var(--ss-bible-ray-2) 7.5deg 15deg),
+    var(--ss-bible-page);
+}
+body[data-mode='bible'] .ss-bg-bible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .ss-bg-bible { transition: none; } }
+
+/* Existing building blocks (cards, chips, pills, tabs, buttons) take the Sunny Studio look under data-theme='sunny'. */
+[data-theme='sunny'] {
+  --bg: var(--ss-page); --bg-grad: none; --surface: var(--ss-card); --surface-2: var(--ss-well); --line: var(--ss-outline);
+  --ink: var(--ss-ink); --ink-soft: var(--ss-ink-soft); --accent: var(--ss-accent); --accent-ink: var(--ss-accent-ink);
+  --home: var(--ss-accent); --gold: var(--ss-accent); --shadow: var(--ss-shadow); --press: none; --r-lg: var(--ss-radius);
+  background: none; position: relative; z-index: 1;
+}
+[data-theme='sunny'] .fj-card { border: var(--ss-border) solid var(--ss-outline); border-radius: var(--ss-radius); box-shadow: var(--ss-shadow); }
+[data-theme='sunny'] .fj-btn { background: var(--ss-accent); color: var(--ss-accent-ink); border: var(--ss-border) solid var(--ss-outline);
+  border-radius: var(--ss-radius-sm); box-shadow: var(--ss-shadow-sm); font-size: 20px; font-weight: 700; }
+[data-theme='sunny'] .fj-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ss-outline); }
+[data-theme='sunny'] .fj-seg { background: var(--ss-card); border: var(--ss-border) solid var(--ss-outline); border-radius: var(--ss-radius); box-shadow: var(--ss-shadow); padding: 6px; gap: 6px; }
+[data-theme='sunny'] .fj-seg button { color: var(--ss-ink); font-weight: 700; font-size: 20px; border-radius: var(--ss-radius-sm); border: var(--ss-border) solid transparent; }
+[data-theme='sunny'] .fj-seg button.on { background: var(--ss-accent); color: var(--ss-accent-ink); border-color: var(--ss-outline); }
+[data-theme='sunny'] .fj-pill { background: var(--ss-well); border: 2px solid var(--ss-outline); color: var(--ss-ink); }
+[data-theme='sunny'] .fj-chip { border: 2px solid var(--ss-outline); box-shadow: var(--ss-shadow-sm); }
+[data-theme='sunny'] .fj-bubble { border: var(--ss-border) solid var(--ss-outline); box-shadow: var(--ss-shadow-sm); }
+[data-theme='sunny'] .fj-toast { color: #fff; background: #111111; }

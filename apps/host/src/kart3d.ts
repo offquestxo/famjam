@@ -21,7 +21,7 @@ export interface KartOpts {
   id: string; racers: KartRacer[]; laps: number; track: TrackId; seed: number; mode?: Exclude<KartMode, never>;
   sfx?: (k: string) => void; autopilot?: boolean;
 }
-export interface KartResult { order: string[]; names: Record<string, string>; stats: Record<string, { hits: number; climb?: number; time?: number | null; pops?: number; coins?: number }> }
+export interface KartResult { order: string[]; names: Record<string, string>; stats: Record<string, { hits: number; time?: number | null; pops?: number; coins?: number }> }
 export interface KartCallbacks {
   /** Private phone state + mini-map, about 10 times a second. */
   tick(msg: unknown): void;
@@ -616,7 +616,7 @@ export function startKart(el: HTMLElement, o: KartOpts, cb: KartCallbacks) {
     const stats: KartResult['stats'] = {}, names: Record<string, string> = {};
     for (const k of st.karts) {
       names[k.id] = k.name;
-      if (human.has(k.id)) stats[k.id] = coins ? { hits: k.hits, coins: k.coins } : { hits: k.hits, climb: Math.max(0, k.lowPlace - k.place), time: k.done };
+      if (human.has(k.id)) stats[k.id] = coins ? { hits: k.hits, coins: k.coins } : { hits: k.hits, time: k.done };
     }
     doneTimer = window.setTimeout(() => { if (!stopped) cb.done({ order: order.map(k => k.id), names, stats }); }, 5000);
   }

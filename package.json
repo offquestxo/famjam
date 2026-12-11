@@ -17,9 +17,11 @@
     "typecheck": "tsc -p packages/engine && tsc -p packages/kart && tsc -p packages/content && tsc -p packages/ui && tsc -p apps/host && tsc -p apps/controller && tsc -p workers/party",
     "test:engine": "npm test -w @famjam/engine",
     "test:party": "npm test -w @famjam/party",
-    "test:all": "npm run typecheck && npm run test:engine && npm run test:kart && npm run build && npm run test:party",
+    "test:all": "npm run typecheck && npm run test:art && npm run test:engine && npm run test:kart && npm run build && npm run test:party",
     "art:manifest": "node scripts/art-manifest.ts",
+    "art:strip-checker": "node scripts/strip-checker.mjs",
     "test:kart": "npm test -w @famjam/kart",
+    "test:art": "node scripts/check-tiles.mjs",
     "test:kart-browser": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/kart_test.py",
     "test:kart-modes": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/kart_modes_test.py",
     "test:draw": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/draw_test.py",
@@ -32,6 +34,7 @@
     "review:phase7": "node scripts/review-phase7.ts"
   },
   "devDependencies": {
+    "sharp": "0.35.5",
     "typescript": "^7.0.2"
   },
   "engines": {

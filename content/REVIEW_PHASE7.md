@@ -461,7 +461,7 @@ ASV, WEB and KJV were typed from memory: please check each one word for word aga
 
 ## Bible Timeline sets (26)
 
-Events are listed in the order players must put them. Players never see dates. Book order follows the usual Protestant order.
+Events are listed in the order players must put them. Players never see dates. Book order follows the usual 66-book order.
 
 ### 51. Noah and the flood · One story · Old Testament
 1. 🛠️ God tells Noah to build an ark (Genesis 6:14) · era: Beginnings
@@ -555,11 +555,11 @@ Events are listed in the order players must put them. Players never see dates. B
 5. 🧺 Twelve baskets of leftovers (John 6:13) · era: Jesus
 
 ### 64. Shipwrecked · One story · New Testament
-1. ⛵ Paul sails for Rome as a prisoner (Acts 27:1) · era: Early church
-2. 🌪️ A great storm hits the ship (Acts 27:14) · era: Early church
-3. 💬 An angel tells Paul everyone will live (Acts 27:23-24) · era: Early church
-4. 💥 The ship runs aground (Acts 27:41) · era: Early church
-5. 🐍 A snake bites Paul’s hand on Malta (Acts 28:3) · era: Early church
+1. ⛵ Paul sails for Rome as a prisoner (Acts 27:1) · era: First Christians
+2. 🌪️ A great storm hits the ship (Acts 27:14) · era: First Christians
+3. 💬 An angel tells Paul everyone will live (Acts 27:23-24) · era: First Christians
+4. 💥 The ship runs aground (Acts 27:41) · era: First Christians
+5. 🐍 A snake bites Paul’s hand on Malta (Acts 28:3) · era: First Christians
 
 ### 65. Jesus’ life · One person’s life · New Testament
 1. 👶 Jesus is born in Bethlehem (Luke 2:7) · era: Jesus
@@ -573,14 +573,14 @@ Events are listed in the order players must put them. Players never see dates. B
 2. 🌊 Peter walks on the water (Matthew 14:29) · era: Jesus
 3. 💬 Peter says Jesus is the Christ (Matthew 16:16) · era: Jesus
 4. 🐓 Peter denies Jesus three times (Matthew 26:74-75) · era: Jesus
-5. 📣 Peter preaches at Pentecost (Acts 2:14) · era: Early church
+5. 📣 Peter preaches at Pentecost (Acts 2:14) · era: First Christians
 
 ### 67. Paul’s life · One person’s life · New Testament
-1. 🧥 Saul watches the coats at Stephen’s stoning (Acts 7:58) · era: Early church
-2. ✨ A light shines on the road to Damascus (Acts 9:3) · era: Early church
-3. 🧺 Saul escapes over a wall in a basket (Acts 9:25) · era: Early church
-4. 🎶 Paul and Silas sing in prison (Acts 16:25) · era: Early church
-5. ⛵ Paul is shipwrecked (Acts 27:41) · era: Early church
+1. 🧥 Saul watches the coats at Stephen’s stoning (Acts 7:58) · era: First Christians
+2. ✨ A light shines on the road to Damascus (Acts 9:3) · era: First Christians
+3. 🧺 Saul escapes over a wall in a basket (Acts 9:25) · era: First Christians
+4. 🎶 Paul and Silas sing in prison (Acts 16:25) · era: First Christians
+5. ⛵ Paul is shipwrecked (Acts 27:41) · era: First Christians
 
 ### 68. Gospels and Acts · Order of books · New Testament
 1. 📖 Matthew
@@ -608,14 +608,14 @@ Events are listed in the order players must put them. Players never see dates. B
 2. 👑 Joseph rules in Egypt (Genesis 41:41) · era: Abraham’s family
 3. 🧱 The walls of Jericho fall (Joshua 6:20) · era: Out of Egypt
 4. 🏛️ Solomon builds the temple (1 Kings 6:14) · era: Kings
-5. 🔥 Tongues of fire at Pentecost (Acts 2:3) · era: Early church
+5. 🔥 Tongues of fire at Pentecost (Acts 2:3) · era: First Christians
 
 ### 72. Journeys · Across the Bible · Whole Bible
 1. 🧳 Abram leaves his home (Genesis 12:4) · era: Abraham’s family
 2. 🌊 Israel crosses the Red Sea (Exodus 14:22) · era: Out of Egypt
 3. 🎺 Gideon’s 300 blow their trumpets (Judges 7:20) · era: Judges
 4. 🦁 Daniel in the lions’ den (Daniel 6:16) · era: Exile & return
-5. ⛵ Paul sails for Rome (Acts 27:1) · era: Early church
+5. ⛵ Paul sails for Rome (Acts 27:1) · era: First Christians
 
 ### 73. God speaks · Across the Bible · Whole Bible
 1. 🍎 Adam and Eve in the garden (Genesis 2:15) · era: Beginnings
@@ -632,7 +632,7 @@ Events are listed in the order players must put them. Players never see dates. B
 5. 👑 David becomes king (2 Samuel 5:3) · era: Kings
 6. 🦁 Daniel in the lions’ den (Daniel 6:16) · era: Exile & return
 7. 👶 Jesus is born (Luke 2:7) · era: Jesus
-8. 🔥 Pentecost (Acts 2:1-4) · era: Early church
+8. 🔥 Pentecost (Acts 2:1-4) · era: First Christians
 
 ### 75. Grand Timeline: from the garden to Rome · Grand Timeline · Whole Bible
 1. 🍎 Adam and Eve in the garden (Genesis 2:15) · era: Beginnings
@@ -642,7 +642,7 @@ Events are listed in the order players must put them. Players never see dates. B
 5. 🧱 The walls of Jericho fall (Joshua 6:20) · era: Out of Egypt
 6. 🏛️ Solomon builds the temple (1 Kings 6:14) · era: Kings
 7. 🐟 Jesus feeds five thousand (John 6:11) · era: Jesus
-8. ⛵ Paul is shipwrecked (Acts 27:41) · era: Early church
+8. ⛵ Paul is shipwrecked (Acts 27:41) · era: First Christians
 
 ### 76. Grand Timeline: kings and callings · Grand Timeline · Whole Bible
 1. 👶 Jacob and Esau are born (Genesis 25:25-26) · era: Abraham’s family
@@ -652,7 +652,7 @@ Events are listed in the order players must put them. Players never see dates. B
 5. 🔥 Elijah on Mount Carmel (1 Kings 18:38) · era: Kings
 6. 🏚️ Jerusalem falls to Babylon (2 Kings 25:10) · era: Exile & return
 7. 💧 Jesus is baptized (Matthew 3:16) · era: Jesus
-8. ✨ Saul meets Jesus on the road to Damascus (Acts 9:3-4) · era: Early church
+8. ✨ Saul meets Jesus on the road to Damascus (Acts 9:3-4) · era: First Christians
 
 ## Ette lines (11)
 
