@@ -31,7 +31,10 @@
     "test:sketch": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/sketch_test.py",
     "test:doodle": "BASE_URL=${BASE_URL:-http://127.0.0.1:8787} python3 test/doodle_test.py",
     "content:tags": "node scripts/sketch-tags.ts",
-    "review:phase7": "node scripts/review-phase7.ts"
+    "review:phase7": "node scripts/review-phase7.ts",
+    "site:build": "npm run build && node hosting/build.mjs",
+    "site:start": "node hosting/server.mjs",
+    "test:site": "node hosting/test.mjs"
   },
   "devDependencies": {
     "sharp": "0.35.5",

@@ -1,0 +1,23 @@
+# Test site (owner, Dec 13): https://test.goodcompanyandette.business on Render's free plan.
+# Branch test-site only. Not a launch. See hosting/README.md.
+services:
+  - type: web
+    name: goodcompany-test
+    runtime: node
+    plan: free
+    branch: test-site
+    autoDeploy: true
+    buildCommand: npm ci --include=dev && npm run build && node hosting/build.mjs
+    startCommand: node hosting/server.mjs
+    healthCheckPath: /healthz
+    domains:
+      - test.goodcompanyandette.business
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SHOW_DRAFTS
+        value: "true"
+      - key: TEST_PASSWORD
+        sync: false # set it in the Render dashboard
+      - key: SESSION_SECRET
+        sync: false # set it in the Render dashboard

@@ -10,3 +10,4 @@ workers/party/public/
 test/shots-do/
 test/shots-legacy/
 *.zip
+hosting/dist/

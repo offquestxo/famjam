@@ -111,7 +111,7 @@ export type Prompt = string;
 export interface Served<P> { id: string; pack: string; ageTier: AgeTier; payload: P }
 export interface Tiered<T> { easy: T[]; medium: T[]; hard: T[] }
 
-// TONIGHT-ONLY (Dec 13 house test, owner): hide content-filter flags (birthdays, gambling, monsters,
+// TONIGHT-ONLY (Dec 13 house test, owner): hide content-filter flags (birthdays, lottery, monsters,
 // zombies, unicorn) by marking them cut. No text changed. Delete this regex and its use below to undo.
 const TONIGHT_HIDE = /birthday|lottery|as a monster|zombie|millionaire|million dollars|unicorn/i;
 
