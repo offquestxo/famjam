@@ -7,7 +7,8 @@ import { lineText, lineFile, isAnnouncer } from './lines.ts';
 // Placeholder until the real actor takes are in. It uses the browser's built-in speech voices,
 // so no voice is recorded, licensed or shipped. Any line with a real file never reaches this.
 // To retire it: set STAND_IN_VOICE to false (lines without a file then stay silent).
-export const STAND_IN_VOICE = true;
+// Muted for the Dec 13 house-party test (owner: stand-in voice sounds bad). Set back to true to turn it on.
+export const STAND_IN_VOICE = false;
 /** Devices don't label a voice's gender: pick a known male English voice by name, if there is one. */
 const MALE_VOICES = /\b(daniel|alex|fred|tom|aaron|arthur|david|mark|guy|george|james|ryan|male)\b/i;
 function maleVoice(synth: SpeechSynthesis): SpeechSynthesisVoice | null {

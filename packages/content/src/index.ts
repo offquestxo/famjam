@@ -111,13 +111,17 @@ export type Prompt = string;
 export interface Served<P> { id: string; pack: string; ageTier: AgeTier; payload: P }
 export interface Tiered<T> { easy: T[]; medium: T[]; hard: T[] }
 
+// TONIGHT-ONLY (Dec 13 house test, owner): hide content-filter flags (birthdays, gambling, monsters,
+// zombies, unicorn) by marking them cut. No text changed. Delete this regex and its use below to undo.
+const TONIGHT_HIDE = /birthday|lottery|as a monster|zombie|millionaire|million dollars|unicorn/i;
+
 function wrap<P>(game: string, pack: string, ageTier: AgeTier, list: readonly P[], notes = 'prototype sample'): ContentItem<P>[] {
   return list.map((payload, i) => ({
     id: `${game}/${pack}/${ageTier}/${i}`,
     game, pack, ageTier, payload,
     refs: (payload as { ref?: string }).ref ? [(payload as { ref?: string }).ref as string] : [],
     notes,
-    status: 'draft',
+    status: (TONIGHT_HIDE.test(JSON.stringify(payload)) ? 'cut' : 'draft') as Status,
     reviewedBy: null,
     reviewedAt: null,
   }));

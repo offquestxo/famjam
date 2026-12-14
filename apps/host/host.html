@@ -3,4 +3,24 @@
 <title>Good Company &amp; Ette · Host</title></head>
 <body data-screen="shell"><div id="shell"></div>
 <div class="host" id="legacy"><header id="header"></header><main id="main"></main><footer id="footer"></footer></div>
+<!-- TONIGHT-ONLY (Dec 13 house test): PROTOTYPE badge + opening scene. Delete this block to remove. -->
+<style>.fj-proto{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;pointer-events:none;background:#F4533F;color:#fff;font:800 13px/1 system-ui,sans-serif;letter-spacing:.18em;padding:6px 12px;border-radius:999px;opacity:.9}
+#fj-hello{position:fixed;inset:0;z-index:99998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#FFF3DC;color:#111;text-align:center;font-family:system-ui,sans-serif;cursor:pointer;transition:opacity .8s}
+#fj-hello h1{margin:0;font-size:clamp(56px,9vw,140px);font-weight:900;color:#F4533F;animation:fjpop .9s ease-out both}
+#fj-hello h2{margin:0;font-size:clamp(34px,5vw,80px);font-weight:800;animation:fjpop .9s .6s ease-out both}
+#fj-hello p{margin:0;font-size:22px;opacity:.6;animation:fjpop .9s 1.4s ease-out both}
+#fj-hello .bar{width:min(420px,60vw);height:10px;border-radius:9px;background:#F5BF12}
+@keyframes fjpop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}</style>
+<div class="fj-proto">PROTOTYPE</div>
+<div id="fj-hello"><h1>Hello Friends!</h1><div class="bar"></div><h2>How was the Assembly?</h2><p>Tap the screen or press any key to start</p></div>
+<script>(function(){
+// Startup music: drop the file in apps/host/public/ as startup.mp3 (or .m4a / .wav). The first tap starts it
+// (browsers block sound before a tap); the welcome screen stays 8 s more, the music plays to its end.
+var el=document.getElementById('fj-hello'),stage=0,song=null;
+['startup.mp3','startup.m4a','startup.wav'].reduce(function(p,f){return p.then(function(u){return u||fetch('/'+f,{method:'HEAD'}).then(function(r){return r.ok&&!/text\/html/.test(r.headers.get('content-type')||'')?'/'+f:null}).catch(function(){return null})})},Promise.resolve(null)).then(function(u){if(u){song=window.fjStartupSong=new Audio(u);song.volume=0.8}});
+function hide(){if(stage===2)return;stage=2;el.style.opacity='0';setTimeout(function(){el.remove()},800)}
+function go(){if(stage)return hide();stage=1;try{window.FJ&&FJ.unlockAudio&&FJ.unlockAudio()}catch(e){}
+if(song){song.play().catch(function(){});el.querySelector('p').textContent='';setTimeout(hide,8000)}else hide()}
+el.addEventListener('click',go);addEventListener('keydown',function(e){if(stage<2)go()});})();</script>
+<!-- END TONIGHT-ONLY -->
 <script type="module" src="/src/main.tsx"></script></body></html>

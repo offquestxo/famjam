@@ -33,6 +33,11 @@ import { BODIES, TRACK_DEFS } from '@famjam/kart';
     }
     if (v.players.length > lastPlayers && v.state === 'lobby') FJ.sfx('join');
     lastPlayers = v.players.length;
+    // TONIGHT-ONLY: the startup music (host.html) fades out when a game starts.
+    if (v.state === 'game' && window.fjStartupSong && !window.fjStartupSong.fading) {
+      const a = window.fjStartupSong; a.fading = true;
+      const t = setInterval(() => { a.volume = Math.max(0, a.volume - 0.08); if (a.volume <= 0) { a.pause(); clearInterval(t); } }, 100);
+    }
     render();
   });
   // Drawings arrive one per message; merge those for the same round.
